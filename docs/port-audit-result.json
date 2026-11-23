@@ -1,0 +1,2193 @@
+{
+  "dateUtc": "2026-11-23T04:16:18.9170108\u002B00:00",
+  "sourceModules": 237,
+  "sourceLines": 56201,
+  "fullGamePortComplete": false,
+  "completeModules": 0,
+  "partialModules": 125,
+  "pendingModules": 112,
+  "missingSource": [],
+  "changedSource": [],
+  "newSource": [],
+  "missingImplementationFiles": [],
+  "modules": [
+    {
+      "module": "account_entitlements_m813.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "account_lifecycle.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "admin_accounts.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "admin_buff.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "admin_buff_launcher.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "angel_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/AngelSourceKit.cs"
+      ]
+    },
+    {
+      "module": "apocalypse_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/ApocalypseSourceKit.cs"
+      ]
+    },
+    {
+      "module": "app.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "aquaman_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/AquamanSourceKit.cs"
+      ]
+    },
+    {
+      "module": "assassin_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Isolation damage excludes AP/EN stat inflation; stealth exits, guaranteed critical handling,3charged roll/recast tracking/pierce, root-recovery locks, source-owned versioned marks/kill resets.324\u002B324own and324\u002B324Assassin-Giong plus26\u002B26edge PASS; multi-actor/ownerhotbar/mark/root/cursor tests PASS.",
+      "remaining": "Full397checks and nineteen-kit/17nativecycles original-JS backend regression PASS. Wider modes/AI/skins/browser visual acceptance and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/AssassinSourceKit.cs"
+      ]
+    },
+    {
+      "module": "athena_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Shield refunds only its own absorption threshold before break, lowest-health eligible tank passive/HoT, three-second death floor/versioned blessing heal, charged MP-gated visible enemy mark. Actual-source324own/324mixed each naked/frozen-build plus targeted edge fixtures and support-batch multi-actor contracts.",
+      "remaining": "Full610checks/39kit37nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/AthenaSourceKit.cs"
+      ]
+    },
+    {
+      "module": "auth_store.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "ASP.NET cookie auth, PBKDF2 accounts",
+      "remaining": "Native login/token/TCP wire and original-save credential migration are not ported.",
+      "implementation": [
+        "src/BangBang.Infrastructure/SqliteAccounts.cs"
+      ]
+    },
+    {
+      "module": "base_mode.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "battle_entry.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Native self/others/TankInfo/Props layouts with lossless out-of-range fire interval correction; map101 entry adapter.",
+      "remaining": "Map101 lacks verified art/dependency manifest in M6; client now refuses unsupported assets before scene acknowledgement. PK/PvE static world/score/flags/intro and complete recovery pending.",
+      "implementation": [
+        "src/BangBang.Application/NativeCombatWire.cs",
+        "src/BangBang.Application/NativeBattlePresentation.cs"
+      ]
+    },
+    {
+      "module": "battle_levels.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "battle_map.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "72 static map definitions (71 source settings \u002B map101), separate bullet/movement/NPC layers, spatial bins, source grid occupancy, dash landing/recovery and instance-local object removal. 1047 Python map vectors pass.",
+      "remaining": "Map101 wired to native combat; other maps lack their runtime controllers. Destructible/temporary geometry and complete landing/recovery trace coverage remain. Optional C\u002B\u002B acceleration not used.",
+      "implementation": [
+        "src/BangBang.Domain/SourceBattleMap.cs",
+        "src/BangBang.Infrastructure/SourceMaps.cs",
+        "tools/BangBang.Migration/SourceMapImport.cs"
+      ]
+    },
+    {
+      "module": "battle_participants.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "battle_persistence.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "battle_runtime.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Explicit-time map101 kernel with nineteen explicit source kits; actor/buff/shield/HP/respawn, custom flights and actor hooks for stats/speed, existed-aware removals, signed stat loans, damage floors and live form/lethal separation. Optional range/armor/crit/vamp policies retain previous defaults. Actual-source checkpoints compare state, object presentation and RNG consumption where required. No generic fallback.",
+      "remaining": "PK/PvE controllers, remaining kits, broader redirects/death-prevention/hooks and all-mode interactions pending. Map101 lacks renderer art; backend tests are not browser playable.",
+      "implementation": [
+        "src/BangBang.Domain/SourceBattleArena.cs",
+        "src/BangBang.Domain/SourceActorState.cs",
+        "src/BangBang.Domain/SourceDamageConditions.cs",
+        "src/BangBang.Domain/SourceControlRules.cs",
+        "src/BangBang.Domain/SourceProjectileRules.cs",
+        "src/BangBang.Domain/SourceTimeline.cs"
+      ]
+    },
+    {
+      "module": "baymax_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Ally tether MP/one-second healing/recast/range/version cancellation, ally rescue windup/tracking dash/guard cleanup/both shields/form area, source emergency rescue after committed hits and charged point lobs/versioned MP refunds. Allied Baymax-Athena324x2 source fixtures. Actual-source324own/324mixed each naked/frozen-build plus targeted edge fixtures and support-batch multi-actor contracts.",
+      "remaining": "Full610checks/39kit37nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/BaymaxSourceKit.cs"
+      ]
+    },
+    {
+      "module": "boosters.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Starter helper/chips, equip, feed, strengthen/rank/transfer transaction; helper attribute/score and frozen-build arithmetic staged;3830 attribute/score vectors PASS",
+      "remaining": "Attribute/score arithmetic has3830source vectors; PvE-only battle binding/transport entry still pending. Overlap-dose safety guard is explicit local hardening.",
+      "implementation": [
+        "src/BangBang.Domain/HelperRules.cs",
+        "src/BangBang.Application/PlayerProfiles.cs",
+        "src/BangBang.Domain/FrozenBuildRules.cs"
+      ]
+    },
+    {
+      "module": "borrowed_e.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "borrowed_e_rules.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai01.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai02.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai03.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai04.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai05.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai06.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai07.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai08.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai09.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai10.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai11.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai12.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai13.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai14.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai15.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai16.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai17.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai18.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai19.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_ai20.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_cosmetics.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_elite.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_engagement.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_execution.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_guild_ai.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_loadouts.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_obstacles.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_policy.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_pro_hazards.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_pro_navigation.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "bot_setup.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Per-account persisted source mode/map/count/level/AI settings, bot seats rolled on room creation.",
+      "remaining": "Actual bot controllers/loadouts/mode rules not enabled; source cosmetic fallback details and test_desert fixed roster still pending.",
+      "implementation": [
+        "src/BangBang.Domain/BotSetup.cs",
+        "src/BangBang.Application/NativeRooms.cs"
+      ]
+    },
+    {
+      "module": "bot_teamwork.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "caocao_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge source state and hotbar parity. Kakashi includes90canonical borrowed E executors.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified.",
+      "implementation": [
+        "src/BangBang.Domain/CaoCaoSourceKit.cs"
+      ]
+    },
+    {
+      "module": "capi.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "captain_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Command/inspire ally auras, interrupted courage, version-bound shield decay/dependent removal, two charged outward/return shield flights and allied R1250ms.324\u002B324own-kit and324\u002B324Captain/Pea actual-source state checkpoints PASS.",
+      "remaining": "Full nine-kit native regression and edge checks PASS. Broader multi-actor/mode/AI and visual acceptance pending.",
+      "implementation": [
+        "src/BangBang.Domain/CaptainSourceKit.cs"
+      ]
+    },
+    {
+      "module": "character_info.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "character_rename.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "NFC names, card consumption, owned snapshot and uniqueness in transaction",
+      "remaining": "Unicode case-fold has OrdinalIgnoreCase difference; native full S1016 not ported.",
+      "implementation": [
+        "src/BangBang.Domain/GarageRules.cs",
+        "src/BangBang.Infrastructure/SqlitePlayerProfiles.cs"
+      ]
+    },
+    {
+      "module": "characters.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Persisted C# identities and owned profile snapshots",
+      "remaining": "Native AUTH/GATE/CHAT and captured seed migration pending. C# uses explicit lv6 test starter.",
+      "implementation": [
+        "src/BangBang.Infrastructure/SqlitePlayerProfiles.cs"
+      ]
+    },
+    {
+      "module": "chopper_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Shield epoch/recovery, allied heal/aura, two charged waves with source134contact radius, unique object hit ledger and push.324\u002B324own-kit and324\u002B324Chopper/Panda checkpoints plus edge scenarios.",
+      "remaining": "Wider multi-ally target/mode and visual acceptance pending; source radius and push remain provisional.",
+      "implementation": [
+        "src/BangBang.Domain/ChopperSourceKit.cs"
+      ]
+    },
+    {
+      "module": "chudu_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "MP-gated independently timed steerable channel/manual stop, bounded contagion/versioned DOT, charged E/orbs/ground fire, visible-target delayed Space, once-per-life kill reward. Native untargeted orb HP/buff identities and reconnect serialization. Actual-source324own\u002B324mixed checkpoints each naked/build and edge traces; batch direct multi-actor/presentation regression.",
+      "remaining": "Full498checks/29kit27nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/ChuDuSourceKit.cs"
+      ]
+    },
+    {
+      "module": "combat_data.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Indexed immutable source table lookup and last-wins policy only for Skill/BulletExhibit; detached all91tank stats; preloading and strengthen row application.",
+      "remaining": "World-boss overlay source injection and native full-game startup/runtime binding remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/SourceCombatData.cs"
+      ]
+    },
+    {
+      "module": "combat_geometry.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Moving circles, swept rectangles, clamp/ray-clip/landing pure primitives",
+      "remaining": "Wired to the scoped map101 kernel only; broader kit/mode geometry acceptance remains. Source contact radius36 is provisional.",
+      "implementation": [
+        "src/BangBang.Domain/SourceGeometry.cs"
+      ]
+    },
+    {
+      "module": "combat_math.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "60 significant digit base10 half-up arithmetic; source stats/armor/damage/shields/heal/lifesteal/ratio/split/timers/charges/skin row rules staged. 706 Python differential vectors pass.;1500 source damage-condition vectors exact final damage;1200 control/speed and1200 projectile launch vectors PASS",
+      "remaining": "Connected to source Zoro/Ichigo map101 executors; broader invalid-input/scale boundaries and all-mode runtime regression remain. Source rules are balance_v1_provisional, not recovered commercial-server formulas.",
+      "implementation": [
+        "src/BangBang.Domain/SourceDecimal.cs",
+        "src/BangBang.Domain/SourceCombatMath.cs"
+      ]
+    },
+    {
+      "module": "combat_protocol.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Native serializers for committed facts, private reflection aim, S1579changed skill/S1572CD, C514beam aim and camp-filtered object presentation.67source ABI vectors; custom kit regression.",
+      "remaining": "Scoped load/respawn, private reflection, live object/projectile snapshot checks exist. Complete for-viewer traces, readying/motion recovery and all-mode result serializers remain pending.",
+      "implementation": [
+        "src/BangBang.Application/NativeCombatWire.cs",
+        "src/BangBang.Application/NativeBattlePresentation.cs",
+        "src/BangBang.Domain/SourceBattleFacts.cs"
+      ]
+    },
+    {
+      "module": "cosmetic_shop.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Permanent cosmetic purchase at100silver, ownership/equip validation, wallet transaction",
+      "remaining": "Legacy XML catalogue/native full bootstrap not migrated; supported UI uses source public catalog.",
+      "implementation": [
+        "src/BangBang.Application/PlayerProfiles.cs",
+        "src/BangBang.Infrastructure/PresentationCatalog.cs"
+      ]
+    },
+    {
+      "module": "cow_objectives.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "cpp_backend.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "crystal_combat.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "crystals.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Boards/names/assignment, craft/drop weights/guarantees, dismantle/exchange, durable RNG receipts; validated board attribute freeze staged",
+      "remaining": "Frozen battle_build and native auth-gate login are pending; typed full snapshots replace some delta transport.",
+      "implementation": [
+        "src/BangBang.Domain/CrystalRules.cs",
+        "src/BangBang.Application/PlayerProfiles.cs",
+        "src/BangBang.Domain/FrozenBuildRules.cs"
+      ]
+    },
+    {
+      "module": "daredevil_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge source state and hotbar parity. Kakashi includes90canonical borrowed E executors.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified.",
+      "implementation": [
+        "src/BangBang.Domain/DaredevilSourceKit.cs"
+      ]
+    },
+    {
+      "module": "darkknight_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/DarkKnightSourceKit.cs"
+      ]
+    },
+    {
+      "module": "deadpool_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/DeadpoolSourceKit.cs"
+      ]
+    },
+    {
+      "module": "death_city.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "death_mode.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "diaochan_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Five-contact nonrecursive mark burst, lifesteal/owned charm displacement, finite ally-visible flowers, three charged outward/return fan projectiles/current-life guard and source float-round cooldown refunds. Actual-source324own/324mixed each naked/frozen-build plus targeted edge fixtures and support-batch multi-actor contracts.",
+      "remaining": "Full610checks/39kit37nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/DiaoChanSourceKit.cs"
+      ]
+    },
+    {
+      "module": "display_locale.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "doraemon_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge source state and hotbar parity. Kakashi includes90canonical borrowed E executors.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified.",
+      "implementation": [
+        "src/BangBang.Domain/DoraemonSourceKit.cs"
+      ]
+    },
+    {
+      "module": "dracula_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge source state and hotbar parity. Kakashi includes90canonical borrowed E executors.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified.",
+      "implementation": [
+        "src/BangBang.Domain/DraculaSourceKit.cs"
+      ]
+    },
+    {
+      "module": "economy_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Source exact reference and protection guards used for box consumption; durable transactions",
+      "remaining": "Sell, helper dismantle and feed-v1 preview/apply/status remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/ShopRules.cs"
+      ]
+    },
+    {
+      "module": "edwina_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "MP paid mobile E/stop, protected sword windup and persistent six-second field, incoming/outgoing combat epochs, idle healing and versioned ward recovery. Actual-source324own/324mixed naked\u002Bbuilds, authored edge and multi-actor checks.",
+      "remaining": "Composite720C#checks/accountadapter\u002B49kit47nativecycles PASS. Wider modes, AI, skins, browser art, PK results and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/EdwinaSourceKit.cs"
+      ]
+    },
+    {
+      "module": "elsa_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/ElsaSourceKit.cs"
+      ]
+    },
+    {
+      "module": "erlang_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge source state and hotbar parity. Kakashi includes90canonical borrowed E executors.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified.",
+      "implementation": [
+        "src/BangBang.Domain/ErlangSourceKit.cs"
+      ]
+    },
+    {
+      "module": "escort_mode.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "falcon_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Native ammunition/reload token, enhanced-five basic mode, exact precision counter/inverse armor, four-versioned mark explosions, trap-disarming radar and source28digit stat arithmetic. Actual-source324own/324mixed naked\u002Bbuilds, authored edge and multi-actor checks.",
+      "remaining": "Composite720C#checks/accountadapter\u002B49kit47nativecycles PASS. Wider modes, AI, skins, browser art, PK results and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/FalconSourceKit.cs"
+      ]
+    },
+    {
+      "module": "fastfood_map.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "firegod_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "One refreshed burn clock/5stacks/confusion cooldown, actual burn-count damage/defense conditions, death explosion/lava lifetimes, jump and three melee stages. Actual-source324own\u002B324mixed checkpoints each naked/build and edge traces; batch direct multi-actor/presentation regression.",
+      "remaining": "Full498checks/29kit27nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/FireGodSourceKit.cs"
+      ]
+    },
+    {
+      "module": "fox_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Independent E/Space stocks, per-shared-wave/per-life decay, five-stack finite foxfire, two-sided blink and current-life healing. Actual-source324own/324mixed naked\u002Bbuilds, authored edge and multi-actor checks.",
+      "remaining": "Composite720C#checks/accountadapter\u002B49kit47nativecycles PASS. Wider modes, AI, skins, browser art, PK results and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/FoxSourceKit.cs"
+      ]
+    },
+    {
+      "module": "ghost_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Hook pull, judgment channel cleanup, flame missingHP snapshot, lethal150percentHP soul/ember revival and actualdeath flame.324\u002B324own and324\u002B324Ghost-Spider plus25\u002B25edge checkpoints PASS. Form maxHP/no-fake-respawn/movement/channel direct checks PASS.",
+      "remaining": "Twelve-kit/ten-match native backend, source edge and30interaction checks PASS. Wider mode/AI/browser visual acceptance and full readying/motion recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/GhostSourceKit.cs"
+      ]
+    },
+    {
+      "module": "gilgamesh_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Forty distinct source weapons and RNG offsets, protected windup/interruption, ten persistent field ticks and seven-hit versioned passive. Differential source own/mixed/edge\u002BNPC scenarios and direct multi-actor checks.",
+      "remaining": "Source-backend acceptance batch59 passed. Full modes, AI, skins, browser battle art and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/GilgameshSourceKit.cs"
+      ]
+    },
+    {
+      "module": "giong_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Third-cast bamboo including misses, radial falloff/basic lifesteal policies,3consumed extended-range basics, piercingE and interceptable homingSpace/snapshotted missingHP.324\u002B324own and324\u002B324Giong-Legolas plus24\u002B24edge PASS; interception/targetdeath/counter/range direct tests PASS.",
+      "remaining": "Full397checks and nineteen-kit/17nativecycles original-JS backend regression PASS. Wider modes/AI/skins/browser visual acceptance and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/GiongSourceKit.cs"
+      ]
+    },
+    {
+      "module": "groot_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Regrowth, delayed field/defense strip/skill-conversion, movement marks, mobile drain and signed expiring stat loans.324\u002B324own and324\u002B324Groot/Captain actual-source snapshots plus21\u002B21edge PASS.",
+      "remaining": "Eleven-kit/nine-match native regression and source/edge/multi-actor checks PASS. Wider mode/AI/visual acceptance pending.",
+      "implementation": [
+        "src/BangBang.Domain/GrootSourceKit.cs"
+      ]
+    },
+    {
+      "module": "guild_combat.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "guild_protocol.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "guilds.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "gundam_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Energy combo, primary/E/R proc policy, deterministic25percent extra homing missile, interrupted laser and recoil.324checkpoints without builds and324with frozen builds plus edge scenarios.",
+      "remaining": "All PK/PvE controllers, bot acceptance and visual gameplay remain unverified.",
+      "implementation": [
+        "src/BangBang.Domain/GundamSourceKit.cs"
+      ]
+    },
+    {
+      "module": "hades_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/HadesSourceKit.cs"
+      ]
+    },
+    {
+      "module": "hikari_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Ally projectile ward, charged E/missing-HP hit/anti-shield, persistent eye/versioned DOT, three mobile temple pulses/end-based cooldown. Actual-source324own\u002B324mixed checkpoints each naked/build and edge traces; batch direct multi-actor/presentation regression.",
+      "remaining": "Full498checks/29kit27nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/HikariSourceKit.cs"
+      ]
+    },
+    {
+      "module": "html5_bridge.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "hulk_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Actual basic HP-loss healing/CDrefund during rage, missing-HP healing bonus/passive, eight versioned rage heal ticks including last expiry tick, bounded leap/warning cancellation/landing strike. Actual-source324own/324mixed each naked/frozen-build plus targeted edge fixtures and support-batch multi-actor contracts.",
+      "remaining": "Full610checks/39kit37nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/HulkSourceKit.cs"
+      ]
+    },
+    {
+      "module": "hulu_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Allied finite healing field/passive, versioned remaining-shield conversion including fifth expiry tick, native targetable NPC20017 fixed turret with halfHP/captured stats/reveal/one-second ray/ten-second lifetime/tombstone cleanup. Source NPC golden20x2 and allied fixtures. Actual-source324own/324mixed each naked/frozen-build plus targeted edge fixtures and support-batch multi-actor contracts.",
+      "remaining": "Full610checks/39kit37nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/HuluSourceKit.cs"
+      ]
+    },
+    {
+      "module": "ichigo_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Source Ichigo charged E, energy, empowered blade, Bankai and four generation-bound cuts;324 actual Python map101 checkpoints match both without builds and with frozen military/crystal/regen/vamp builds.",
+      "remaining": "More mixed-kit/airborne/cleanse edge cases, network and live visual QA remain; does not certify every mode/controller.",
+      "implementation": [
+        "src/BangBang.Domain/IchigoSourceKit.cs"
+      ]
+    },
+    {
+      "module": "inventory.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Persistent bags, bounded item layout and native serialization",
+      "remaining": "Original historical starter inventory and explicit admin material grant are not migrated.",
+      "implementation": [
+        "src/BangBang.Domain/PlayerState.cs",
+        "src/BangBang.Application/PlayerProfiles.cs"
+      ]
+    },
+    {
+      "module": "ironman_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Human passive shield break/epoch restore, persistent E area, aimable/cancellable beam, R marks.324\u002B324source checkpoints plus interruption/shield/death/aim scenarios.",
+      "remaining": "Bot beam rotation intentionally rejected; all-mode and visual acceptance pending.",
+      "implementation": [
+        "src/BangBang.Domain/IronManSourceKit.cs"
+      ]
+    },
+    {
+      "module": "joker_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Captured-stat full-health NPC shadow, two-second exactly-once death explosion, guarded healing/CD refund and version-bound24px movement tears. Actual-source324own/324mixed naked\u002Bbuilds, authored edge and multi-actor checks.",
+      "remaining": "Composite720C#checks/accountadapter\u002B49kit47nativecycles PASS. Wider modes, AI, skins, browser art, PK results and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/JokerSourceKit.cs"
+      ]
+    },
+    {
+      "module": "kakashi_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge source state and hotbar parity. Kakashi includes90canonical borrowed E executors.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified.",
+      "implementation": [
+        "src/BangBang.Domain/KakashiSourceKit.cs",
+        "src/BangBang.Domain/SourceBorrowSession.cs"
+      ]
+    },
+    {
+      "module": "kakashi_borrowing.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "kaneki_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/KanekiSourceKit.cs"
+      ]
+    },
+    {
+      "module": "kirito_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Whole-hit lethal rejection before shield/HP commit, carried dash/water identity, empowered pellets, divided fifteen-cut budget, aimed final and protected blink landing. Differential source own/mixed/edge\u002BNPC scenarios and direct multi-actor checks.",
+      "remaining": "Source-backend acceptance batch59 passed. Full modes, AI, skins, browser battle art and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/KiritoSourceKit.cs"
+      ]
+    },
+    {
+      "module": "kurumi_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/KurumiSourceKit.cs"
+      ]
+    },
+    {
+      "module": "laclongquan_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge source state and hotbar parity. Kakashi includes90canonical borrowed E executors.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified.",
+      "implementation": [
+        "src/BangBang.Domain/LacLongQuanSourceKit.cs"
+      ]
+    },
+    {
+      "module": "legolas_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Owner-specific consumable marks,50percentmarklifesteal,400msAoEblast, three charged piercingE/push, delayed root and released rain surviving owner death.324\u002B324own/Legolas-Pikachu and24\u002B24edge actual-source snapshots PASS; multi-caster/field timing checks PASS.",
+      "remaining": "Full338checks, fifteen-kit/thirteen-cycle original-JS native backend regression PASS. Wider PK/PvE/AI/skins/live visual acceptance and complete effect recovery pending.",
+      "implementation": [
+        "src/BangBang.Domain/LegolasSourceKit.cs"
+      ]
+    },
+    {
+      "module": "lightning_map.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "lubu_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Native MP costs, per-cast shield/empower, one landed E free recast, one area-basic resource/CD refund per volley and protected/cancellable Space landing. Actual-source324own/324mixed naked\u002Bbuilds, authored edge and multi-actor checks.",
+      "remaining": "Composite720C#checks/accountadapter\u002B49kit47nativecycles PASS. Wider modes, AI, skins, browser art, PK results and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/LuBuSourceKit.cs"
+      ]
+    },
+    {
+      "module": "luffy_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "No R; precommit low-health gate preserving one HP, five punch channel, one collision per pushed actor pair and water reclip identity. Actual-source324own/324mixed naked\u002Bbuilds, authored edge and multi-actor checks.",
+      "remaining": "Composite720C#checks/accountadapter\u002B49kit47nativecycles PASS. Wider modes, AI, skins, browser art, PK results and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/LuffySourceKit.cs"
+      ]
+    },
+    {
+      "module": "magneto_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge source state and hotbar parity. Kakashi includes90canonical borrowed E executors.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified.",
+      "implementation": [
+        "src/BangBang.Domain/MagnetoSourceKit.cs"
+      ]
+    },
+    {
+      "module": "mail_rewards.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Shop reward grant planning/stacking/unique ownership/capacity",
+      "remaining": "Mailbox/send/claim, reward descriptor discovery and all entitlement rules not ported.",
+      "implementation": [
+        "src/BangBang.Domain/ShopRules.cs"
+      ]
+    },
+    {
+      "module": "map_objects.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "map_portals.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "maya_map.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "medusa_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Two stock snake and at most five distinct bounces; owner/version curse/penetration stacks, MP draining/refill, paid interruptible aimed channel, gaze literal-area target policy. Actual-source324own/324mixed naked\u002Bbuilds, authored edge and multi-actor checks.",
+      "remaining": "Composite720C#checks/accountadapter\u002B49kit47nativecycles PASS. Wider modes, AI, skins, browser art, PK results and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/MedusaSourceKit.cs"
+      ]
+    },
+    {
+      "module": "melee_common.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Source aimed/cone/strip and forced-motion handoff plus piercing contact geometry staged in the kernel.",
+      "remaining": "Borrowed water-reclip lineage, more source trace coverage and all other kits/modes remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/SourceMeleeRules.cs",
+        "src/BangBang.Domain/SourceProjectileRules.cs"
+      ]
+    },
+    {
+      "module": "mermaid_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Owned-mark proc, death-persistent geyser, piercing Space, R once-per-cast refund/shield across splash victims. Actual-source324own\u002B324mixed checkpoints each naked/build and edge traces; batch direct multi-actor/presentation regression.",
+      "remaining": "Full498checks/29kit27nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/MermaidSourceKit.cs"
+      ]
+    },
+    {
+      "module": "mikasa_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Terrain-only thin hook/rope lifetime, independent MP/E/Space clocks, inverse physical armor, shield-bound R reload/cleanse and safe dash contacts. Differential source own/mixed/edge\u002BNPC scenarios and direct multi-actor checks.",
+      "remaining": "Source-backend acceptance batch59 passed. Full modes, AI, skins, browser battle art and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/MikasaSourceKit.cs"
+      ]
+    },
+    {
+      "module": "military_rank.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Cumulative rank attribute groups/count stars and frozen flat modifiers ported as pure domain rules.;198 source threshold vectors PASS",
+      "remaining": "Original achievement timestamp/ranking/login patch and all-mode battle binding pending; map101 scoped native session freezes stats.",
+      "implementation": [
+        "src/BangBang.Domain/FrozenBuildRules.cs"
+      ]
+    },
+    {
+      "module": "minion_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Captured60percentHP turret NPCs with20ticks, two E reserves/MP, one owner-life component on expiry/death, passive turret marks, shield decay and device NPC20007. Differential source own/mixed/edge\u002BNPC scenarios and direct multi-actor checks.",
+      "remaining": "Source-backend acceptance batch59 passed. Full modes, AI, skins, browser battle art and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/MinionSourceKit.cs"
+      ]
+    },
+    {
+      "module": "mulan_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Three scheduled per-cast swing hitsets, manual charged rectangle, persistent sword slow field and bounded observed-target recast. Differential source own/mixed/edge\u002BNPC scenarios and direct multi-actor checks.",
+      "remaining": "Source-backend acceptance batch59 passed. Full modes, AI, skins, browser battle art and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/MulanSourceKit.cs"
+      ]
+    },
+    {
+      "module": "multiplayer_battle.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Authenticated actor binding/load barrier for map101; explicit nineteen-kit/56active registry and C514 aim. Original-JS real sockets passed17load/damage/leave/newroom cycles and same-room reconnect preserving HP. Local two-human cookie WebSocket scope, not victory/results-controller acceptance.",
+      "remaining": "Global room lock still needs scale/soak; full mode controllers/checkpoints/results/AI pending. Map101 cannot be rendered with current source assets.",
+      "implementation": [
+        "src/BangBang.Application/NativeBattleSession.cs",
+        "src/BangBang.Application/NativeRooms.cs",
+        "src/BangBang.Server/NativeBattleWorker.cs"
+      ]
+    },
+    {
+      "module": "multiplayer_gate.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "multiplayer_rooms.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Cookie-authenticated native binary WebSocket rooms, ten seats/two camps, six-digit codes, readiness, host transfer, revision-checked team/bot changes, invitations and selection with original JS reducers.",
+      "remaining": "Rank queue/reservations, complete replay cache, settlement and complete mode-specific reconnect are pending. Start opens only map101 two-human Zoro/Ichigo trial; other kits/modes remain blocked.",
+      "implementation": [
+        "src/BangBang.Domain/MatchRoom.cs",
+        "src/BangBang.Application/NativeRooms.cs",
+        "src/BangBang.Application/NativeRoomWire.cs",
+        "src/BangBang.Server/NativeGameSocket.cs"
+      ]
+    },
+    {
+      "module": "naruto_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/NarutoSourceKit.cs"
+      ]
+    },
+    {
+      "module": "natsu_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Fourth active consumes three stored casts/CDrefund, enhanced E/R slots,500ms inner/outer aura, missing-HP snapshots and death cleanup. Actual-source324own\u002B324mixed checkpoints each naked/build and edge traces; batch direct multi-actor/presentation regression.",
+      "remaining": "Full498checks/29kit27nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/NatsuSourceKit.cs"
+      ]
+    },
+    {
+      "module": "nezha_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/NezhaSourceKit.cs"
+      ]
+    },
+    {
+      "module": "nightwing_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/NightWingSourceKit.cs"
+      ]
+    },
+    {
+      "module": "noel_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge source state and hotbar parity. Kakashi includes90canonical borrowed E executors.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified.",
+      "implementation": [
+        "src/BangBang.Domain/NoelSourceKit.cs"
+      ]
+    },
+    {
+      "module": "normal_shop.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "207offers, source pricing, signed preview/apply/status, owner/session proof, receipts",
+      "remaining": "Original GATE transport and some historical runtime catalog guards pending; no original active combat unlock claim.",
+      "implementation": [
+        "src/BangBang.Domain/ShopRules.cs",
+        "src/BangBang.Application/ShopTransactions.cs"
+      ]
+    },
+    {
+      "module": "occupy_rules.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "offline_mail.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "optimus_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Live rage speed/fire interval, per-target basic proc, independent sword areas, dash contact sets and finite eight-second melee form. Differential source own/mixed/edge\u002BNPC scenarios and direct multi-actor checks.",
+      "remaining": "Source-backend acceptance batch59 passed. Full modes, AI, skins, browser battle art and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/OptimusSourceKit.cs"
+      ]
+    },
+    {
+      "module": "ox_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "HP-loss-only cry thresholds/armor policy, carrying dash with interruption release, five shield-to-heal conversions, charged R and versioned control followups. Actual-source324own\u002B324mixed checkpoints each naked/build and edge traces; batch direct multi-actor/presentation regression.",
+      "remaining": "Full498checks/29kit27nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/OxSourceKit.cs"
+      ]
+    },
+    {
+      "module": "panda_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Pull-stun-damage order, shield/cleanse, mobile drain aura, original attacker-AP reflection and swept roll.324\u002B324own-kit and324\u002B324Panda/Gundam mixed checkpoints plus edge scenarios.",
+      "remaining": "Other kit interactions, every-mode and visual acceptance remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/PandaSourceKit.cs"
+      ]
+    },
+    {
+      "module": "panther_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "E two-stage carry/interrupt release, homing R/cached aim/five bombs, six Space melee phases and exactly-once final; visual375310 never damage. Actual-source324own\u002B324mixed checkpoints each naked/build and edge traces; batch direct multi-actor/presentation regression.",
+      "remaining": "Full498checks/29kit27nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/PantherSourceKit.cs"
+      ]
+    },
+    {
+      "module": "pea_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Source resource/Gatling/charges/photosynthesis/armed trap camp privacy/carried bomb port;324\u002B324actual-source checkpoints,324\u002B324Pea/Panda mixed checkpoints and interruption/death/movement fixtures.",
+      "remaining": "Full regression and native publication checks include stationary-photo movement, allied trap privacy and death cleanup; broader multi-actor/map/AI/visual acceptance pending.",
+      "implementation": [
+        "src/BangBang.Domain/PeaSourceKit.cs"
+      ]
+    },
+    {
+      "module": "pegasus_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Three counted wards by attack identity/pellet group, current-combat five-second idle refresh, vanish/recast/appearance protection,12meteor per-victim decay/shared counts, assist Erefund/kill ward and charged piercingR. Actual-source324own/324mixed each naked/frozen-build plus targeted edge fixtures and support-batch multi-actor contracts.",
+      "remaining": "Full610checks/39kit37nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/PegasusSourceKit.cs"
+      ]
+    },
+    {
+      "module": "phoenix_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "One refreshed burn clock, first-dash-granted recast, finite trail fields/one damage pervictim persecond acrossfields, shield-gated egg completion before timeout and cancellation on shield break. Actual-source324own/324mixed each naked/frozen-build plus targeted edge fixtures and support-batch multi-actor contracts.",
+      "remaining": "Full610checks/39kit37nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/PhoenixSourceKit.cs"
+      ]
+    },
+    {
+      "module": "pikachu_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Five-mark detonation, mobile four-second contact/dash, five-second periodic Space with30percentlifesteal, two charged piercingR and one-secondrefill per hit life.324\u002B324own/Pikachu-Thor and25\u002B25edge actual-source snapshots PASS; charge/mark/lifesteal/death checks PASS.",
+      "remaining": "Full338checks, fifteen-kit/thirteen-cycle original-JS native backend regression PASS. Wider PK/PvE/AI/skins/live visual acceptance and complete effect recovery pending.",
+      "implementation": [
+        "src/BangBang.Domain/PikachuSourceKit.cs"
+      ]
+    },
+    {
+      "module": "pk_rules.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "player_settings.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "C79/C88 persist flags/options, preserve explicit empty quick-cast list",
+      "remaining": "HTTP owner adapter tested; native login snapshot routing not yet present.",
+      "implementation": [
+        "src/BangBang.Application/PlayerProfiles.cs"
+      ]
+    },
+    {
+      "module": "policy.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "portable_launcher.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "prebattle_selection.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Owned match-only tank selection, source 60-second selection/deadline model and native S1721/S1727/S1728 serializer.",
+      "remaining": "Deadline worker/lock/load barrier are wired for the map101 trial; all-mode snapshots and broad failure/visual acceptance remain. Primary garage selection stays persisted separately.",
+      "implementation": [
+        "src/BangBang.Domain/MatchRoom.cs",
+        "src/BangBang.Application/NativeRoomWire.cs"
+      ]
+    },
+    {
+      "module": "pumpkin_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/PumpkinSourceKit.cs"
+      ]
+    },
+    {
+      "module": "pve_balance.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_bio.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_bomb_puzzles.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_boss_tactics.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_boss_tactics_v2.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_bosses.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_catalog.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_chapter1.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_chapter2.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_chapter3.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_chapter4.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_chapter5.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_chapter6.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_chapter7.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_chapter8_9.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_dooku.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_factory505.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_final_attacks.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_hazards.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_local_late.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_local_mechanics.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_movement.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_npc.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_progress.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_rules.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_scoring.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_shots.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_spawn_exits.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_stamina.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_support.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_tactics.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "pve_transport_traps.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "quanvu_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge source state and hotbar parity. Kakashi includes90canonical borrowed E executors.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified.",
+      "implementation": [
+        "src/BangBang.Domain/QuanVuSourceKit.cs"
+      ]
+    },
+    {
+      "module": "quanvu_hint.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "quicksand_map.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "ranked_matches.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "robo_actions.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "saitama_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Separate basic/skill proc clocks, HP-loss stacks, finite serious mode/healing, manual protected charge and owned push/wall impact. Differential source own/mixed/edge\u002BNPC scenarios and direct multi-actor checks.",
+      "remaining": "Source-backend acceptance batch59 passed. Full modes, AI, skins, browser battle art and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/SaitamaSourceKit.cs"
+      ]
+    },
+    {
+      "module": "sasuke_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/SasukeSourceKit.cs"
+      ]
+    },
+    {
+      "module": "scorpion_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "One poison clock per owned/versioned target mark,10stacks, charged Space consumes marks once, piercing empowered primary/mobile spray. Actual-source324own\u002B324mixed checkpoints each naked/build and edge traces; batch direct multi-actor/presentation regression.",
+      "remaining": "Full498checks/29kit27nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/ScorpionSourceKit.cs"
+      ]
+    },
+    {
+      "module": "server_logging.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "shadowblade_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/ShadowbladeSourceKit.cs"
+      ]
+    },
+    {
+      "module": "shop_boxes.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "All25source box outcome lists,10/90draw, every-branch preflight and one-box consume",
+      "remaining": "Need live original inventory/animation review and full native game parity.",
+      "implementation": [
+        "src/BangBang.Domain/ShopRules.cs"
+      ]
+    },
+    {
+      "module": "simayi_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/SimayiSourceKit.cs"
+      ]
+    },
+    {
+      "module": "sixcube_server.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Cookie-authenticated binary GATE rooms/selection/map101, original JS reducers and explicit tested kit allowlist. Original AUTH/CHAT/TCP remain incomplete.",
+      "remaining": "Original TCP AUTH/GATE/CHAT, full character sync and all-mode battle dispatch remain pending; map101 cookie-authenticated WebSocket dispatch is enabled. Not full native-client compatibility.",
+      "implementation": [
+        "src/BangBang.Application/NativeRoomWire.cs",
+        "src/BangBang.Server/NativeGameSocket.cs"
+      ]
+    },
+    {
+      "module": "skin_catalog_m34.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Exact reviewed HaiLinh item membership and pinned source presentation",
+      "remaining": "Source effects/scene/NPC aliases await native battle serializer.",
+      "implementation": [
+        "src/BangBang.Infrastructure/PresentationCatalog.cs"
+      ]
+    },
+    {
+      "module": "skin_catalog_m35.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Exact source item metadata clone/preimage guards and Fire Dance split identity",
+      "remaining": "Combat presentation maps/effect serializer not ported.",
+      "implementation": [
+        "src/BangBang.Infrastructure/SourceItemOverlay.cs",
+        "src/BangBang.Infrastructure/PresentationCatalog.cs"
+      ]
+    },
+    {
+      "module": "skin_catalog_overrides.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "M33 exact reviewed sidecar item membership plus M34/M35 palette",
+      "remaining": "Original settings preimage/effect-map full implementation pending.",
+      "implementation": [
+        "src/BangBang.Infrastructure/PresentationCatalog.cs"
+      ]
+    },
+    {
+      "module": "skin_effects.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "sniper_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Stationary aim/conceal epoch, three source special shots, own-camp hidden mine/recovery and shared Falcon radar removal, versioned marks/wall pushes. Differential source own/mixed/edge\u002BNPC scenarios and direct multi-actor checks.",
+      "remaining": "Source-backend acceptance batch59 passed. Full modes, AI, skins, browser battle art and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/SniperSourceKit.cs"
+      ]
+    },
+    {
+      "module": "songoku_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "No R; one-second target-life teleport and cast-time enemy-count form with corrected damage/stat separation and defense stripping. Differential source own/mixed/edge\u002BNPC scenarios and direct multi-actor checks.",
+      "remaining": "Source-backend acceptance batch59 passed. Full modes, AI, skins, browser battle art and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/SongokuSourceKit.cs"
+      ]
+    },
+    {
+      "module": "sontinh_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Shared-hit scatter fan, normal and armor-ignoring stone impacts with post-hit missingHP, saved originalHP/formdeath interception/gatheringfloor1, released curses/versioned petrify and burst.324\u002B324own and324\u002B324SonTinh-Assassin plus28\u002B28edge PASS;12form/scatter/curse checks PASS.",
+      "remaining": "Full397checks and nineteen-kit/17nativecycles original-JS backend regression PASS. Wider modes/AI/skins/browser visual acceptance and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/SonTinhSourceKit.cs"
+      ]
+    },
+    {
+      "module": "spider_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Resource-gated dash/web recycle, three R charges, empowered pull, periodic webs, field accelerated cooldown/refills and source damage-dealt buff hook.324\u002B324own/324\u002B324Spider-Groot and23\u002B23edge actual-source snapshots PASS.",
+      "remaining": "Eleven-kit/nine-match native regression and source/edge/multi-actor checks PASS. Wider mode/AI/visual acceptance pending.",
+      "implementation": [
+        "src/BangBang.Domain/SpiderSourceKit.cs"
+      ]
+    },
+    {
+      "module": "sponge_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Source E/Space only, point lobs, one passive per damaging area cast, persistent soap pickup/allied heal/enemy slip. No invented R. Actual-source324own\u002B324mixed checkpoints each naked/build and edge traces; batch direct multi-actor/presentation regression.",
+      "remaining": "Full498checks/29kit27nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/SpongeSourceKit.cs"
+      ]
+    },
+    {
+      "module": "starlord_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Replaceable burn clocks, mobile sweep survives ordinary interrupt/stops on death, floating-speed jump/protection, per-cast E refund. Actual-source324own\u002B324mixed checkpoints each naked/build and edge traces; batch direct multi-actor/presentation regression.",
+      "remaining": "Full498checks/29kit27nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/StarLordSourceKit.cs"
+      ]
+    },
+    {
+      "module": "starter_appearance.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "stonegod_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/StoneGodSourceKit.cs"
+      ]
+    },
+    {
+      "module": "storage.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Account-scoped transactional SQLite, versioned snapshots and receipts",
+      "remaining": "Full original schema and battle checkpoint compatibility pending.",
+      "implementation": [
+        "src/BangBang.Infrastructure/SqlitePlayerProfiles.cs"
+      ]
+    },
+    {
+      "module": "storage_import.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "98 static tables and source item/tank ABI",
+      "remaining": "No original account/capture import. Full wire parity needs original character sync.",
+      "implementation": [
+        "tools/BangBang.Migration/Program.cs",
+        "src/BangBang.Application/PlayerProfiles.cs"
+      ]
+    },
+    {
+      "module": "strange_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/StrangeSourceKit.cs"
+      ]
+    },
+    {
+      "module": "superman_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "No R; one-second capped human-count aura, identity-bounded dash contacts/push and delayed target-life landing. Actual-source324own/324mixed naked\u002Bbuilds, authored edge and multi-actor checks.",
+      "remaining": "Composite720C#checks/accountadapter\u002B49kit47nativecycles PASS. Wider modes, AI, skins, browser art, PK results and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/SupermanSourceKit.cs"
+      ]
+    },
+    {
+      "module": "swordgod_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Actual walking-only energy, idle reset, E stock and cast-time damage/speed snapshots, versioned refund/Space mark consumption and hostile-control cleanse. Differential source own/mixed/edge\u002BNPC scenarios and direct multi-actor checks.",
+      "remaining": "Source-backend acceptance batch59 passed. Full modes, AI, skins, browser battle art and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/SwordGodSourceKit.cs"
+      ]
+    },
+    {
+      "module": "tank_halos.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Source5halo allowlist, permanent ownership and equip transaction",
+      "remaining": "Original room/battle appearance synchronization and visual QA pending.",
+      "implementation": [
+        "src/BangBang.Domain/GarageRules.cs"
+      ]
+    },
+    {
+      "module": "tank_skins.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Owned skin checks, explicit M33-M35 approved items, level looks, base restore",
+      "remaining": "Temporary legacy fallback settings and in-battle visual serializer remain pending.",
+      "implementation": [
+        "src/BangBang.Application/PlayerProfiles.cs",
+        "src/BangBang.Infrastructure/PresentationCatalog.cs"
+      ]
+    },
+    {
+      "module": "tank_upgrade.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Source recipes, prerequisites,100percent verified rates, materials and level/strength persistence",
+      "remaining": "Need wider original in-game upgrade regression and frozen battle stat application.",
+      "implementation": [
+        "src/BangBang.Domain/GarageRules.cs"
+      ]
+    },
+    {
+      "module": "teddy_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Source E/Space only, basic debuffs, healing/cleanse, custom distance-speed bomb and split216damage/144debuff radii.324\u002B324own-kit and324\u002B324Teddy/Chopper checkpoints plus edge scenarios.",
+      "remaining": "Other kit interactions/all-mode/visual acceptance remain pending; no invented R.",
+      "implementation": [
+        "src/BangBang.Domain/TeddySourceKit.cs"
+      ]
+    },
+    {
+      "module": "thachsanh_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Per-victim shared225percent raw five-arrow budget, snapshotted basic crit/vamp/no double crystal contributions, kill-extendedSpace(\u002B5sec remaining per kill), control-only rollcleanse/Ereset.324\u002B324own and324\u002B324ThachSanh-SonTinh plus24\u002B24edge snapshots/RNGconsumption PASS;8directcap/crit/vamp/extension/roll tests PASS.",
+      "remaining": "Full397checks and nineteen-kit/17nativecycles original-JS backend regression PASS. Wider modes/AI/skins/browser visual acceptance and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/ThachSanhSourceKit.cs"
+      ]
+    },
+    {
+      "module": "thor_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Charged five-target chain with per-bounce75percent raw, shock stages/3percentHP, interrupted hammer, source500msvisual/600msstrike and four-second fields surviving owner death.324\u002B324own/Thor-Ghost and25\u002B25edge actual-source snapshots PASS; multi-actor timing checks PASS.",
+      "remaining": "Full338checks, fifteen-kit/thirteen-cycle original-JS native backend regression PASS. Wider PK/PvE/AI/skins/live visual acceptance and complete effect recovery pending.",
+      "implementation": [
+        "src/BangBang.Domain/ThorSourceKit.cs"
+      ]
+    },
+    {
+      "module": "thuytinh_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Five marks/freeze-version one-time R reward, lethal protected ice/heal/life-preserving recovery, native water obstacles with occupancy pushes/skip fixed NPC/reclip lineages, movement/blink/walk/projectile blocking/cancel/expiry and finite healing/damage field. Actual-source324own/324mixed each naked/frozen-build plus targeted edge fixtures and support-batch multi-actor contracts.",
+      "remaining": "Full610checks/39kit37nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/ThuyTinhSourceKit.cs"
+      ]
+    },
+    {
+      "module": "timegoddess_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge source state and hotbar parity. Kakashi includes90canonical borrowed E executors.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified.",
+      "implementation": [
+        "src/BangBang.Domain/TimeGoddessSourceKit.cs"
+      ]
+    },
+    {
+      "module": "timehunter_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Absolute rewind HP/position and two-second silence resistance, successful50ms portal recast with one committed wormhole explosion, interruptible ten-pulse field and owned-motion cleanup, basic-hit passive. Actual-source324own/324mixed each naked/frozen-build plus targeted edge fixtures and support-batch multi-actor contracts.",
+      "remaining": "Full610checks/39kit37nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/TimeHunterSourceKit.cs"
+      ]
+    },
+    {
+      "module": "totem_objectives.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "transformer_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Owner-bound E/R reaction consumption, two charged piercingR/refill/CDrefund, source skill windups/delayed marked beam with exactly-once native object removal. Actual-source324own/324mixed each naked/frozen-build plus targeted edge fixtures and support-batch multi-actor contracts.",
+      "remaining": "Full610checks/39kit37nativecycles original-JS backend PASS. Wider modes/AI/skins/browser visual acceptance, PK results and complete presentation recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/TransformerSourceKit.cs"
+      ]
+    },
+    {
+      "module": "tsubasa_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/TsubasaSourceKit.cs"
+      ]
+    },
+    {
+      "module": "wolf_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge state parity, explicit finite summons/forms and native presentation facts.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified. Original commercial-server balance not established.",
+      "implementation": [
+        "src/BangBang.Domain/WolfSourceKit.cs"
+      ]
+    },
+    {
+      "module": "world_boss_data.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "world_boss_mode.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "world_boss_store.py",
+      "sourceUnchanged": true,
+      "status": "pending",
+      "scope": null,
+      "remaining": null,
+      "implementation": null
+    },
+    {
+      "module": "wukong_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "One consumed empowered sweep, skill-only reactive shield, E dash handoff, protected vanish and delayed landing. Actual-source324own/324mixed naked\u002Bbuilds, authored edge and multi-actor checks.",
+      "remaining": "Composite720C#checks/accountadapter\u002B49kit47nativecycles PASS. Wider modes, AI, skins, browser art, PK results and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/WukongSourceKit.cs"
+      ]
+    },
+    {
+      "module": "zhaoyun_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Independent E/R stocks, actual HP-loss rage/lifesteal, aimed five-stab channel, nondamaging Space root/captured-life pull. Actual-source324own/324mixed naked\u002Bbuilds, authored edge and multi-actor checks.",
+      "remaining": "Composite720C#checks/accountadapter\u002B49kit47nativecycles PASS. Wider modes, AI, skins, browser art, PK results and complete recovery remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/ZhaoYunSourceKit.cs"
+      ]
+    },
+    {
+      "module": "zhuge_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Level6 map101 human kit; own/mixed/edge source state and hotbar parity. Kakashi includes90canonical borrowed E executors.",
+      "remaining": "All skins/levels, full battle AI/modes and browser rendering not certified.",
+      "implementation": [
+        "src/BangBang.Domain/ZhugeSourceKit.cs"
+      ]
+    },
+    {
+      "module": "zoro_actions.py",
+      "sourceUnchanged": true,
+      "status": "partial",
+      "scope": "Source Zoro basic/scatter/marks/charged Space/E blink/R reflection controller;252 actual Python map101 checkpoints match both without builds and with frozen military/crystal/regen/vamp builds. Real native Space damage and private reflection recovery checked.",
+      "remaining": "More mixed-kit/network/visual acceptance and all PK/PvE modes/AI interactions remain pending.",
+      "implementation": [
+        "src/BangBang.Domain/ZoroSourceKit.cs"
+      ]
+    }
+  ]
+}

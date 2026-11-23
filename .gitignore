@@ -1,0 +1,37 @@
+**/bin/
+**/obj/
+.dotnet/
+.packages/
+.vs/
+.run/
+data/
+content/*
+!content/maps/
+artifacts/
+*.user
+*.log
+
+# Copied original public assets. Restore with tools/Import-Client.ps1.
+client/www/
+client/import-manifest.json
+
+# Credentials, local databases, signing material and machine-local settings.
+.env
+.env.*
+!.env.example
+**/secrets.json
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.pfx
+*.p12
+*.pem
+*.key
+*.dmp
+*.zip
+*.7z

@@ -1,0 +1,1614 @@
+{
+  "method": "AST-extracted pure Python functions, no module import/runtime/SQLite",
+  "sources": {
+    "inventory.py": {
+      "sha256": "c669cac37c448027a8b3b2a4470f345ecca060b199aedf3bd0707cad3daa7e27",
+      "symbols": [
+        "FIELDS",
+        "ITEM",
+        "item_payload",
+        "list_payload",
+        "parse_list"
+      ]
+    },
+    "storage_import.py": {
+      "sha256": "774d7238c3a1d70f4f1d6e04be4499f17ec555ab618eae4228aa62900d824f0c",
+      "symbols": [
+        "GARAGE_FIELDS",
+        "tank_instance_payload"
+      ]
+    },
+    "crystals.py": {
+      "sha256": "f44c7cebf83eec7e6a8b68769864ae6d20bca7dfb840689d85d166b2911ef280",
+      "symbols": [
+        "pstr",
+        "board_packets",
+        "limit_packet",
+        "award_packet"
+      ]
+    },
+    "tank_upgrade.py": {
+      "sha256": "d8bb0cf7c6605c09476b785a79c8ce2524a18e1a68dba3e5af110105ea72c7d8",
+      "symbols": [
+        "costs"
+      ]
+    },
+    "tank_skins.py": {
+      "sha256": "40cddb52dcf85dbd800ad50091bbce45c5a8d72e66e2a57d569590045cac56ff",
+      "symbols": [
+        "LEVEL_LOOK_PREFIX",
+        "LEVEL_LOOKS",
+        "level_look_external"
+      ]
+    },
+    "character_rename.py": {
+      "sha256": "f95f0f42f9d92eca17bb9a2a1e7a0df591097a46a550cf06b140cac61e37ed1b",
+      "symbols": [
+        "normalized",
+        "request"
+      ]
+    },
+    "shop_boxes.py": {
+      "sha256": "669d061eafa7e9064ba2dd9ae639265bc7736ff2cdb1f39437bef8ae964369c0",
+      "symbols": [
+        "outcomes"
+      ]
+    }
+  },
+  "wire": [
+    {
+      "name": "inventory-item-0",
+      "bytes": "0900666978747572652d30759a550000000000010000000100000000009cffffff00feffffff03000000393000000000",
+      "input": {
+        "template_id": 5610101,
+        "life_time": 0,
+        "ext_flag": 1,
+        "count": 1,
+        "level": 0,
+        "up_level": 0,
+        "exp": -100,
+        "rank": 0,
+        "up_cost": -2,
+        "rank_cost": 3,
+        "create_time": 12345,
+        "slot_no": 0,
+        "uuid": "fixture-0"
+      }
+    },
+    {
+      "name": "inventory-item-1",
+      "bytes": "0900666978747572652d31769a5500e8030000010000000200000001019cffffff01feffffff03000000393000000100",
+      "input": {
+        "template_id": 5610102,
+        "life_time": 1000,
+        "ext_flag": 1,
+        "count": 2,
+        "level": 1,
+        "up_level": 1,
+        "exp": -100,
+        "rank": 1,
+        "up_cost": -2,
+        "rank_cost": 3,
+        "create_time": 12345,
+        "slot_no": 1,
+        "uuid": "fixture-1"
+      }
+    },
+    {
+      "name": "inventory-item-2",
+      "bytes": "0900666978747572652d32779a5500e8030000010000000300000002029cffffff02feffffff03000000393000000200",
+      "input": {
+        "template_id": 5610103,
+        "life_time": 1000,
+        "ext_flag": 1,
+        "count": 3,
+        "level": 2,
+        "up_level": 2,
+        "exp": -100,
+        "rank": 2,
+        "up_cost": -2,
+        "rank_cost": 3,
+        "create_time": 12345,
+        "slot_no": 2,
+        "uuid": "fixture-2"
+      }
+    },
+    {
+      "name": "inventory-list",
+      "bytes": "0a00000003000900666978747572652d30759a550000000000010000000100000000009cffffff00feffffff030000003930000000000900666978747572652d31769a5500e8030000010000000200000001019cffffff01feffffff030000003930000001000900666978747572652d32779a5500e8030000010000000300000002029cffffff02feffffff0300000039300000020003"
+    },
+    {
+      "name": "tank-instance",
+      "bytes": "0e00746573742d636861722d74616e6bc0969800060c0000000200000003cf01000000000000000000000000000000000062ec5300000000000000000000000200000000000000000000",
+      "input": {
+        "uuid": "test-char-tank",
+        "tank_id": 10000064,
+        "level": 6,
+        "n_exp": 12,
+        "ext_flag": 2,
+        "stth_level": 3,
+        "external_id": 463,
+        "war_count": 0,
+        "week_war_count": 0,
+        "cont_type": 0,
+        "cash_hire": 0,
+        "coin_hire": 0,
+        "exist_time": 0,
+        "halo_id": 5500002,
+        "skin_frame_type": 0,
+        "own_time": 0,
+        "stth_count": 0,
+        "com_skill_id": 0,
+        "crystal_scheme_id": 2,
+        "tal_page_uuid": "",
+        "prof_val": 0,
+        "battle_gains": 0
+      }
+    },
+    {
+      "name": "boards-1455",
+      "bytes": "0200010000000b0054e1baa56e2063c3b46e6702000000040054657374",
+      "messageId": 1455
+    },
+    {
+      "name": "boards-1454",
+      "bytes": "02000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000759a55000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "messageId": 1454
+    },
+    {
+      "name": "award-duplicates",
+      "bytes": "13000000000000000000000000000000000000000100000000000300759a550001000000759a550001000000799a55000100000000000000000000000100000000",
+      "messageId": 1104
+    }
+  ],
+  "boards": {
+    "boards": {
+      "1": {
+        "name": "Tấn công",
+        "items": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "2": {
+        "name": "Test",
+        "items": [
+          5610101,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "rolls": [
+      7,
+      9
+    ]
+  },
+  "costs": [
+    {
+      "row": {
+        "nItemId1": "1",
+        "iItemCount1": "5",
+        "nItemId2": "1",
+        "iItemCount2": "2",
+        "nItemId3": "2",
+        "iItemCount3": "0"
+      },
+      "expected": {
+        "1": 7
+      }
+    }
+  ],
+  "boxes": [
+    {
+      "itemId": 2009302,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "tank",
+              "id": 10000052,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2009300,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "tank",
+              "id": 10000043,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2010007,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "tank",
+              "id": 10000002,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2003017,
+      "outcomes": [
+        {
+          "name": "fixed",
+          "rewards": [
+            {
+              "kind": "currency",
+              "id": "golden",
+              "quantity": 10000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005001,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4440001,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005002,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4440002,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005003,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4440003,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005004,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4411002,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005005,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4420002,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005006,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4431002,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005007,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4411003,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005008,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4420003,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005009,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4431003,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005011,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4420004,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005013,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4411005,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005014,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4420005,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005015,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4431005,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005018,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4410005,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4421005,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4430005,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005019,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4411006,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005020,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4420006,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005021,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4431006,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005022,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4441003,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005023,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4411007,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005024,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4420007,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "itemId": 2005025,
+      "outcomes": [
+        {
+          "name": "main",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 4431007,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000148,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000147,
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000052,
+              "quantity": 5
+            }
+          ]
+        },
+        {
+          "name": "material",
+          "rewards": [
+            {
+              "kind": "item",
+              "id": 3000001,
+              "quantity": 10
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

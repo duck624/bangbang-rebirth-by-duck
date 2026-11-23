@@ -1,0 +1,60 @@
+using BangBang.Domain;
+using BangBang.Infrastructure;
+
+static class MeleeBatchKitChecks
+{
+    public static void Run(string root,Action<bool,string> check)
+    {
+        var tables=new SourceTables(Path.Combine(root,"content","templates"));var data=new SourceCombatData(tables);var maps=new SourceMaps(Path.Combine(root,"client","reference","battle-maps-source.json"),tables);
+        SourceActorInfo A(int id,int tank,int camp,int x,int y=612)=>new(id,30000000+id,"Batch49 "+id,tank,6,camp,new(x,y));
+        SourceBattleArena W(params SourceActorInfo[] a)=>new(new(maps.Get(101)),data,a,1000,SourceKitRegistry.Create,()=>.5);
+        SourceBattleArena Pair(int tank,int x=588)=>W(A(1,tank,1,444),A(2,10000032,2,x));
+        void Cast(SourceBattleArena w,int slot,long now=1001)=>w.Cast(1,slot,w.Actor(2)!.PositionAt(now),2,now);
+
+        var sup=Pair(10000053);var hero=sup.Actor(1)!;sup.Advance(1000);
+        check(!hero.Kit.Slots.ContainsKey(10)&&!hero.Cooldowns.ContainsKey(10)&&hero.HasBuff(328101,1000),"Superman has no invented R; nearby enemy tank installs the first aura tier");
+        sup.Actor(2)!.Position=new(1188,804);sup.Advance(2000);check(!hero.HasBuff(328101,2000)&&!hero.HasBuff(328111,2000),"Superman aura removes obsolete tier when the nearby human count changes");
+        var dash=Pair(10000053);Cast(dash,1);dash.Advance(1401);var struck=dash.Actor(2)!.Hp;dash.Advance(1801);check(struck<dash.Actor(2)!.MaxHp&&dash.Actor(2)!.Hp==struck,"Superman dash contacts one enemy life only once");
+        var land=Pair(10000053);Cast(land,2);land.Actor(1)!.Damage(land.Actor(2)!,1000000,1002,school:"true");land.Advance(2001);check(land.Objects.Count==0,"Superman removes the landing warning even when the captured target life dies");
+
+        var med=Pair(10000058);med.Actor(2)!.Hidden=true;Cast(med,1);check(med.Actor(1)!.Kit.Status(1,1001).Count==2,"Medusa cannot consume a snake charge against an untargetable target");
+        Cast(med,10,1002);med.Advance(1502);check(med.Actor(2)!.Hp<med.Actor(2)!.MaxHp,"Medusa gaze follows the source area loop and can hit a hidden target");
+        var snakes=W(A(1,10000058,1,444),A(2,10000032,2,516),A(3,10000032,2,588),A(4,10000032,2,660),A(5,10000032,2,732),A(6,10000032,2,804),A(7,10000032,2,876));Cast(snakes,1);snakes.Advance(5000);
+        check(snakes.Actors.Count(a=>a.Camp==2&&a.Hp<a.MaxHp)==5,"Medusa snake stops after five distinct target lives rather than bouncing indefinitely");
+        var chan=Pair(10000058,1188);Cast(chan,2);int mp=chan.Actor(1)!.Mp;chan.Advance(1501);check(chan.Actor(1)!.Mp==mp-25,"Medusa channel spends exactly25MP on the first500ms pulse");chan.Actor(1)!.Kit.Interrupt(1501);chan.Advance(2501);check(chan.Actor(1)!.Mp==mp-25&&chan.Actor(1)!.Cooldowns[2]==16501,"Medusa interrupted channel stops its scheduled pulses and starts the15second cooldown");
+
+        var joker=Pair(10000071);Cast(joker,10);var clone=joker.Actors.Single(a=>a.Info.Summon is not null);
+        check(clone.MaxHp==joker.Actor(1)!.MaxHp&&clone.Cooldowns.Count==0&&clone.Info.Summon!.Template==451401,"Joker clone uses captured full health and an NPC identity with no player hotbar");
+        var cloneId=clone.Id;joker.Actor(2)!.Position=new(444,612);joker.Actor(2)!.Motion=null;joker.Drain();joker.Advance(3001);var det=joker.Drain();var enemyHp=joker.Actor(2)!.Hp;
+        check(det.Count(e=>e.Fact is SkillFact {Skill:451411})==1&&enemyHp<joker.Actor(2)!.MaxHp,"Joker clone expiry emits one explosion and applies actual area damage");joker.Advance(8001);check(joker.Actor(2)!.Hp==enemyHp&&!joker.Actors.Any(a=>a.Id==cloneId),"Joker clone cannot explode twice and its unused tombstone retires");
+        var tear=Pair(10000071);Cast(tear,2);tear.Advance(2101);var markTarget=tear.Actor(2)!;var beforeWalk=markTarget.Hp;markTarget.SetMotion(markTarget.PositionAt(2101),new(828,612),240,2101,0);tear.Advance(2601);check(markTarget.Hp<beforeWalk,"Joker soul tear damages movement by travelled24px steps");
+
+        var fox=Pair(10000086);Cast(fox,1);fox.Advance(2200);check(fox.Actor(1)!.Kit.Status(1,2200).Count==2&&fox.Actor(1)!.HasBuff(360104,2200),"Fox three wave contacts keep per-wave decay and count three passive stacks");
+        var blink=Pair(10000086);Cast(blink,2);check(blink.Actor(2)!.Hp<blink.Actor(2)!.MaxHp&&blink.Actor(1)!.Kit.CastLocked,"Fox blink damages its origin immediately and locks only during the50ms windup");blink.Actor(1)!.Kit.Interrupt(1026);blink.Advance(1801);check(!blink.Actor(1)!.Kit.CastLocked&&blink.Objects.Count==0&&blink.Actor(1)!.PositionAt(1801)==new MapPoint(444,612),"Fox cancelled blink releases control and expires its origin object without teleporting");
+        var charges=Pair(10000086,1188);Cast(charges,1);Cast(charges,2,1002);check(charges.Actor(1)!.Kit.Status(1,1002).Count==2&&charges.Actor(1)!.Kit.Status(2,1002).Count==2&&charges.Actor(1)!.Kit.Status(1,1002).NextCharge!=charges.Actor(1)!.Kit.Status(2,1002).NextCharge,"Fox E and Space recharge clocks remain independent");
+
+        var fal=Pair(10000104,924);fal.Actor(1)!.Mp=0;fal.Advance(1000);fal.Advance(2000);check(fal.Actor(1)!.Mp==(int)fal.Actor(1)!.BaseStat("iMp").TruncateInt64(),"Falcon reload completes on its own1000ms token and restores bounded ammunition");
+        var cancel=Pair(10000104);Cast(cancel,1);cancel.Actor(1)!.Kit.Interrupt(1101);cancel.Advance(1451);check(cancel.Actor(1)!.Kit.Status(0,1451).Skill==379100,"Falcon interrupted dash does not grant delayed enhanced bullets");
+        var enhanced=Pair(10000104);Cast(enhanced,1);enhanced.Advance(1451);check(enhanced.Actor(1)!.Kit.Status(0,1451).Skill==379211,"Falcon successful dash changes the actual basic-attack hotbar to enhanced ammunition");
+        var radar=W(A(1,10000104,1,444),A(2,10000033,2,588));radar.Cast(2,1,new(492,612),1,1001);radar.Advance(2001);var peaHp=radar.Actor(2)!.Hp;radar.Cast(1,10,new(492,612),0,2002);check(radar.Objects.Values.All(o=>o.Template!=307211)&&radar.Actor(2)!.Hp==peaHp,"Falcon radar disarms hidden Pea traps without triggering their damage");
+
+        var wk=Pair(10000036);Cast(wk,1);wk.Advance(1401);var monkey=wk.Actor(1)!;wk.Actor(2)!.Damage(monkey,100,1401,basic:true);check(monkey.HasBuff(310204,1401),"Wukong reactive guard ignores basic damage");wk.Actor(2)!.Damage(monkey,100,1401);check(!monkey.HasBuff(310204,1401)&&monkey.Shields.Any(s=>s.Id=="310223"),"Wukong consumes one reactive guard on skill damage and grants its25percent shield");int countShields=monkey.Shields.Count;wk.Actor(2)!.Damage(monkey,100,1401);check(monkey.Shields.Count==countShields,"Wukong later skill hits cannot repeatedly stack the same E guard");
+        var vanish=Pair(10000036);Cast(vanish,2);var vanished=vanish.Actor(1)!;var hp=vanished.Hp;vanish.Actor(2)!.Damage(vanished,1000,1002,school:"true");vanish.Actor(2)!.Buff(301204,1002,vanished);check(vanished.Hidden&&vanished.Immune&&vanished.Hp==hp&&!vanished.HasBuff(301204,1002),"Wukong vanish rejects hostile control and damage until its actual landing");vanish.Advance(1701);check(!vanished.Hidden&&!vanished.Immune&&!vanished.Kit.CastLocked&&vanished.HasBuff(310111,1701),"Wukong landing clears protection and grants one empowered basic");
+
+        var luf=Pair(10000046);var rubber=luf.Actor(1)!;luf.Actor(2)!.Damage(rubber,1000000,1000,school:"true");check(rubber.Hp==1&&rubber.Generation==0&&rubber.HasBuff(320101,1000)&&!rubber.Kit.Slots.ContainsKey(10),"Luffy low-health passive prevents the triggering lethal hit without inventing an R");luf.Advance(31000);luf.Actor(2)!.Damage(rubber,1000000,31000,school:"true");check(rubber.Hp==1&&rubber.Generation==0,"Luffy passive may activate again only after the30second gate");
+        var punch=Pair(10000046);Cast(punch,2);punch.Advance(2001);int hits=punch.Drain().Count(e=>e.Fact is SkillFact{Skill:320201});check(hits==5&&!punch.Actor(1)!.Kit.CastLocked,"Luffy finishes exactly five punches and then releases its channel lock");
+
+        var ed=Pair(10000066);Cast(ed,1);var knight=ed.Actor(1)!;int initialMp=knight.Mp;ed.Advance(1501);check(knight.Mp==initialMp-10&&knight.Kit.Status(1,1501).Skill==341221,"Edwina E spends10MP per500ms and exposes its stop button");knight.Kit.Interrupt(1501);ed.Advance(2001);check(knight.Mp==initialMp-20,"Edwina mobile E survives an ordinary interrupt while alive");Cast(ed,1,2001);var stoppedMp=knight.Mp;ed.Advance(2501);check(knight.Mp==stoppedMp&&knight.Kit.Status(1,2501).Skill==341201,"Edwina accepted E recast cancels the paid channel and restores the normal button");
+        var idle=Pair(10000066);var healer=idle.Actor(1)!;idle.Actor(2)!.Damage(healer,1000,1000,school:"true");healer.Mp=0;idle.Advance(5000);check(!healer.HasBuff(341111,5000)&&healer.Mp==0,"Edwina incoming damage suppresses idle regeneration during the five-second combat epoch");var idleHp=healer.Hp;idle.Advance(6000);check(healer.Hp>idleHp&&healer.Mp==5&&healer.HasBuff(341111,6000),"Edwina idle regeneration resumes with source HP and MP recovery after combat");
+        var field=Pair(10000066);Cast(field,2);field.Advance(1501);field.Actor(2)!.Damage(field.Actor(1)!,1000000,1502,school:"true");var fieldHp=field.Actor(2)!.Hp;field.Advance(2001);check(field.Actor(2)!.Hp<fieldHp&&field.Objects.Count==1,"Edwina committed sword field keeps damaging after its caster dies");field.Advance(7501);check(field.Objects.Count==0,"Edwina persistent sword field still retires at its six-second expiry");
+
+        var zhao=Pair(10000067);Cast(zhao,2);var rootTarget=zhao.Actor(2)!;var untouched=rootTarget.Hp;zhao.Advance(1101);check(rootTarget.Hp==untouched&&rootTarget.HasBuff(342304,1101),"Zhao Yun Space applies a root without fabricated direct damage");zhao.Advance(2101);check(rootTarget.Hp==untouched&&rootTarget.PositionAt(2101)==new MapPoint(684,612),"Zhao Yun delayed Space pulls the captured life to the field centre without damage");
+        var rage=Pair(10000067);var lancer=rage.Actor(1)!;lancer.AddShield(304111,1000,1000);rage.Actor(2)!.Damage(lancer,100,1000,school:"true");check(!lancer.HasBuff(342102,1000),"Zhao Yun rage ignores shield absorption with no HP loss");rage.Actor(2)!.Damage(lancer,1000,1000,school:"true");check(lancer.HasBuff(342102,1000)&&lancer.Buffs.Get(342102,1000)!.Stacks==1,"Zhao Yun rage counts real HP-loss events");
+        var twoStocks=Pair(10000067);Cast(twoStocks,1);twoStocks.Actor(1)!.Kit.Interrupt(1101);Cast(twoStocks,10,2501);check(twoStocks.Actor(1)!.Kit.Status(1,2501).Count==1&&twoStocks.Actor(1)!.Kit.Status(10,2501).Count==1&&twoStocks.Actor(1)!.Kit.Status(1,2501).NextCharge==9001&&twoStocks.Actor(1)!.Kit.Status(10,2501).NextCharge==10501,"Zhao Yun E and R retain independent two-stock charge clocks");
+
+        var lu=Pair(10000075);var warrior=lu.Actor(1)!;int originalMp=warrior.Mp;Cast(lu,1);lu.Advance(1051);check(warrior.Mp==originalMp-30&&warrior.Kit.Status(1,1051).Skill==349211,"Lu Bu successful E hit grants exactly its free second-cast window");lu.Cast(1,1,new(612,612),2,1051);check(warrior.Mp==originalMp-30&&warrior.Kit.Status(1,1051).Skill==349201,"Lu Bu free E recast consumes its marker without another MP cost");var casts=lu.Drain().Count(e=>e.Fact is SkillFact);Cast(lu,1,1052);check(lu.Drain().All(e=>e.Fact is not SkillFact),"Lu Bu cannot repeat the free recast beyond its one accepted marker");
+        var volley=W(A(1,10000075,1,444),A(2,10000032,2,588),A(3,10000032,2,612,636));volley.Actor(1)!.Mp=0;Cast(volley,0);volley.Advance(2001);check(volley.Actor(1)!.Mp==5&&volley.Actor(2)!.Hp<volley.Actor(2)!.MaxHp&&volley.Actor(3)!.Hp<volley.Actor(3)!.MaxHp,"Lu Bu area basic damages multiple victims but refunds MP once per volley");
+        var luCancel=Pair(10000075);Cast(luCancel,2);luCancel.Drain();luCancel.Actor(1)!.Kit.Interrupt(1101);var cleanup=luCancel.Drain();luCancel.Advance(2001);check(!luCancel.Actor(1)!.Hidden&&!luCancel.Actor(1)!.Immune&&luCancel.Objects.Count==0&&cleanup.All(e=>e.Fact is not ObjectRemovedFact{Destroyed:true}),"Lu Bu cancelled landing clears protection and expires its marker without faking an impact");
+    }
+}
+

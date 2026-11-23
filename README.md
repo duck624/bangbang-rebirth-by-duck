@@ -1,1 +1,125 @@
-# bangbang-rebirth-by-duck
+# Bang Bang Rebirth — C# / ASP.NET Core
+
+Source riêng tại `D:\source game\BangBang-CSharp`. Bản Python và Duck Arena cũ giữ nguyên.
+
+**Tiến độ map hiện tại (23/11/2026):** map4,7,34 đã qua kiểm tra hai client JavaScript gốc với backend C#; map7 đã kiểm sát thương từ xa. Hồi quy C# đạt1.546 kiểm tra. Chưa nghiệm thu hình ảnh trực tiếp; các map/chế độ khác và AI vẫn đang chuyển tiếp. Xem `CHECKPOINT.md` để biết phạm vi đã kiểm.
+
+
+**Tên game: Bang Bang Rebirth. Mốc M3: đã chuyển thêm logic từng tank và kiểm trận qua backend; việc chuyển toàn bộ game Python CHƯA hoàn thành.** Không chạy hoặc proxy Python phía sau. Map101 hiện thiếu tài nguyên trận trong renderer gốc, nên chưa chơi trực tiếp bằng giao diện này được.
+
+**Mốc mới: 91 tank / 268 ô skill chủ động đã kiểm backend.** Đã hoàn tất đợt 12 tank còn lại: Lạc Long Quân, Magneto, Time Goddess, Quan Vũ, Gia Cát Lượng, Nhị Lang Thần, Noel, Dracula, Doraemon, Tào Tháo, Daredevil và Kakashi. 1.370 kiểm tra C#, adapter tài khoản JavaScript gốc, kiểm ảnh garage tĩnh và 89 vòng trận bằng hai client gốc đều PASS trong `.run/smoke-cd3285916f8241b9a3de22a8b72aa79e`. Đợt này có 252 bộ đối chiếu với 28.692 trạng thái từ Python nguồn và 29 kiểm tra tình huống riêng; bao gồm Kakashi mượn chiêu E của 90 tank khác. Build không có cảnh báo/lỗi. Phạm vi là tank cấp6 và backend map101; chưa nghiệm thu toàn bộ skin, AI, chế độ chơi hoặc trận có hình trên trình duyệt.
+
+Đã sửa 13 ô tank cấp6 bị trống ảnh: bổ sung đúng ánh xạ ảnh tạm đã có trong nguồn Python, không đổi tank/skin hoặc dữ liệu đã lưu. Đã rà đủ91 bản ghi menu và kiểm hình 13 ô bằng garage gốc với dữ liệu thử riêng; ảnh lớn Groot, Kirito và Tsubasa hiển thị khi chọn.
+
+## Chạy thử giao diện gốc
+
+```powershell
+Set-Location -LiteralPath 'D:\source game\BangBang-CSharp'
+.\Start-Dev.ps1
+```
+
+Hoặc nhấp `Bang-Bang-Rebirth.cmd` (hoặc `CHOI-THU.cmd`), rồi mở **http://127.0.0.1:5091**. Địa chỉ này chuyển đến `/html5/`, dùng menu, bố cục, ảnh và chuyển động menu từ bản JavaScript gốc. Giữ terminal server mở; Ctrl+C để dừng.
+
+Ở màn đăng nhập, nhập tên mới (3–32 ký tự a-z/A-Z/0-9/_) và mật khẩu 8–128 ký tự, bấm **Tạo tài khoản C#**. Với tài khoản đã có, bấm **Vào game**. Tài khoản Python không được chép sang. Nếu server cũ đang chạy, dừng bằng Ctrl+C và chạy launcher lại để dùng code mới; tải lại trang sau khi server khởi động.
+
+Đã nối C#: tài khoản/phiên, sảnh, kho, chọn tank/ngoại hình, công thức nâng cấp tank, tinh thể, avatar/nền, thiết lập phím và các thao tác nuôi trợ thủ. Garage nay lưu instance theo tài khoản. Chính sách khởi đầu của bản C# là **91 tank cấp6 để thử, ví0 và túi trống**; sau đó nguồn cấp một trợ thủ khởi đầu cùng10chip một lần. Không sao chép ví/vật phẩm của nhân vật đã capture trong bản Python.
+
+Cửa hàng dùng207offer và25hộp được allowlist trong `normal_shop_catalog.json`: giữ giá nguồn, xem trước chỉ đọc, ký xác nhận, trừ tiền/cấp đồ cùng transaction, lưu biên nhận để đối soát khi mất phản hồi. Không bán lại món vĩnh viễn đã sở hữu, không quay lại hộp để né phần thưởng trùng. Các lựa chọn trên garage, kho, tinh thể và trợ thủ được server xác nhận trước khi hiển thị kết quả.
+
+Tài khoản `aiduc0602` đã nhận một lần100.000Xu,1.000.000Bạc,100.000Xu khóa theo yêu cầu để thử mua sắm. Grant có receipt riêng, không tự cộng lại mỗi lần đăng nhập.
+
+Phòng **Kiểm tra kết nối C# · Map101 · Chưa có hình trận** chỉ dùng kiểm kết nối/chọn tank. Bộ renderer M6 không có map101 và manifest phụ thuộc của nó; chỉ có ảnh nhỏ ở bước chọn map. Client đã chặn xác nhận vào scene khi thiếu tài nguyên, giữ thông báo lỗi và đường rời phòng. Không coi việc hai client test trao đổi được đạn/sát thương là người dùng đã chơi được trên trình duyệt. Theo yêu cầu hiện tại, ưu tiên chuyển tank trước, nối map có hình và kiểm trực tiếp sau.
+
+Các executor đã được đưa vào danh sách kiểm backend: **Zoro, Ichigo, Gundam, Iron Man, Panda, Chopper, Teddy, Pea Shooter, Captain, Groot, Người Nhện, Ghost Rider, Thor, Pikachu, Legolas, Thánh Gióng, Sát Thủ, Sơn Tinh, Thạch Sanh, Panther, Sponge, Scorpion, Star Lord, Natsu, Mermaid, Ox King, Hikari, Fire God, Chu Du, Hồ Lô, Baymax, Athena, Hulk, Time Hunter, Pegasus, Phoenix, Điêu Thuyền, Thủy Tinh, Transformer, Superman, Medusa, Joker, Fox, Falcon, Wukong, Luffy, Edwina, Triệu Vân, Lữ Bố, Mikasa, Gilgamesh, Kirito, Mulan, Sniper, Saitama, Songoku, SwordGod, Minion, Optimus, Nezha, Naruto, Angel, Deadpool, Kaneki, Hades, Sasuke, Pumpkin, Kurumi, DarkKnight, Wolf, Shadowblade, StoneGod, Aquaman, NightWing, Apocalypse, Strange, Simayi, Elsa, Tsubasa, Lạc Long Quân, Magneto, Time Goddess, Quan Vũ, Gia Cát Lượng, Nhị Lang Thần, Noel, Dracula, Doraemon, Tào Tháo, Daredevil và Kakashi**. Từng bộ có golden trace lấy từ đúng class Python, gồm bộ không trang bị và bộ quân hàm/tinh thể; một số cặp tank được kiểm tương tác chéo. Có thêm ca ngắt chiêu, vỡ khiên, đổi hướng tia, chết/hồi sinh. Phạm vi vẫn là map101, hai người; chưa mở bot toàn trận. Trụ triệu hồi Hồ Lô có bộ xử lý NPC riêng, đã kiểm vòng đời, tấn công, không bị kéo đi và snapshot kết nối lại. Teddy, Sponge, Superman, Luffy và Songoku chỉ có2chiêu chủ động theo nguồn. Iron Man bot chưa có bộ xoay tia, vì vậy executor từ chối bot. Chưa chứng nhận toàn bộ skin/map/AI hoặc cân bằng của máy chủ thương mại nguyên bản.
+
+**Chưa chuyển xong:** toàn bộ Sixcube AUTH/CHAT/TCP, bot, tank/NPC đặc thù của các chế độ khác, luật PK/PvE/boss, Guild, mailbox và một số giao dịch kho. GATE hiện dùng WebSocket với cookie C# cùng origin, không phải tương thích đầy đủ dịch vụ gốc. Trận thử có chỉ số tinh thể/quân hàm được đóng băng lúc bắt đầu; các hook Guild, trợ thủ PvE, skin đặc biệt và kiểm hình trực tiếp vẫn còn việc. Bản Python vẫn dùng để chơi toàn bộ và đối chiếu. Việc khôi phục phòng sau ngắt mạng mới kiểm ở phạm vi map101; chưa phục hồi từ disk sau khi server tắt.
+
+Sân kiểm tra backend trước đây vẫn ở **http://127.0.0.1:5091/dev-lab/**, tách khỏi giao diện game mặc định. Đây là lab Zoro/Ichigo bắn bia, chưa phải trận nguyên tác. WASD di chuyển, giữ chuột trái bắn. Phần này chỉ kiểm simulation, quyền phòng và WebSocket C#.
+
+## Build và kiểm tra
+
+```powershell
+$env:DOTNET_CLI_HOME = 'D:\source game\BangBang-CSharp\.dotnet'
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+dotnet restore .\BangBang.sln --locked-mode
+dotnet build .\BangBang.sln --no-restore -m:1
+.\tools\Check.ps1
+```
+
+Test executable kiểm simulation/domain, protocol framing, permissions và SQLite bằng DB tạm. Có thể thêm URL server vào cuối lệnh test để kiểm HTTP/WebSocket thật; dùng data directory riêng như `tools/Smoke.ps1`, không tạo user test trong DB đang chơi.
+
+## Import lại tài nguyên tĩnh
+
+Đã import sẵn vào `content`. Khi dữ liệu Python có cập nhật:
+
+```powershell
+.\tools\Import-Content.ps1 -SourceDirectory 'D:\source game\BangBang_Offline'
+```
+
+Công cụ C# đọc database nguồn readonly, chỉ xuất static template tables và ảnh. Không copy tài khoản/mật khẩu/sessions/admin key; không gọi modulePython game. Không chạy import trong lúc server C# đang dùng catalog cũ; restart server sau import. Không xóa bản Python vì vẫn cần đối chiếu skill/mode chưa port.
+
+## Tổ chức source
+
+```text
+src/
+  BangBang.Domain/          Logic thuần, stats, training simulation, math
+  BangBang.Contracts/       DTO và codec khung giao thức
+  BangBang.Application/     Use cases, port repository, room/session
+  BangBang.Infrastructure/  SQLite, password hash, file catalog
+  BangBang.Server/          ASP.NET Core API, WebSocket, hosting và adapter UI
+client/www/                Bản sao giao diện/tài nguyên gốc, không phụ thuộc Python runtime
+tools/BangBang.Migration/   Import tĩnh từ nguồn bằng C#
+tests/BangBang.Checks/      Kiểm tra logic/storage/protocol/HTTP
+content/                   Cấu hình và ảnh đã copy, tái tạo bằng importer
+data/                      DB mới + cookie keys riêng; không gửi công khai
+docs/                      Kiến trúc, phạm vi, việc tiếp theo
+```
+
+Xem [kiến trúc](docs/ARCHITECTURE.md) và [phạm vi chuyển đổi](docs/MIGRATION.md). Cấu hình mặc định bindlocalhost, không mở router/firewall, không chạy dịch vụ trả phí. Không đưa `data/`, `.dotnet/`, `bin/obj/` vào Git. Khi chia sẻ source có thể import lại `content` từ bản nguồn; content hiện được giữ ngoài Git để tránh nhầm code với asset.
+
+## Tiếng Việt
+
+Tên và mô tả tank/skill đang xuất hiện trong danh mục đã dùng bản dịch Việt có sẵn và các bổ sung đã kiểm. Import hiện có30.680fielddịch,5.182fieldthamchiếu chưa cóbảndịch (không phải5.182skill). Các fieldchưa dịch được đánh dấu chờdịch bằng thamchiếu, không đưa chữTrung làm fallback. Xem [quy tắc Việt hóa](docs/LOCALIZATION.md) và `content/localization-todo.json`. Đây chưa phải cam kết đã dịch trọn mọi nội dung sựkiện/nhiệmvụ/vậtphẩm hoặc chữ ghép sẵn trongảnh.
+
+## Bộ giao diện JavaScript gốc
+
+`client/www/html5` và `client/www/rez` chứa tài nguyên tĩnh đã sao chép độc lập. Bộ này khoảng 3,03 GiB, không phải Python server, tài khoản hay dữ liệu admin. Tài nguyên nguồn được giữ nguyên để không làm hỏng SHA trong các catalog và ngoại hình/animation. `client/import-manifest.json` ghi SHA256 từng file. Không chạy importer khi đang phục vụ giao diện.
+
+```powershell
+.\tools\Import-Client.ps1 -SourceDirectory 'D:\source game\BangBang_Offline'
+.\tools\Smoke.ps1
+```
+
+Các thay đổi frontend nằm trong `src/BangBang.Server/wwwroot/html5`: `app.js` chỉ đổi hai import sang `csharp_connection.js` và `csharp_ui.js`. HTTP server ưu tiên lớp này trước tài nguyên gốc. Import lại client không ghi đè adapter. `OriginalClientFiles.cs` quản lý static hosting/CSP, không trỏ toàn bộ thư mục Python ra web.
+
+Importmap inline dùng CSP theo SHA256 chính xác; không bật script inline tùy ý. WASM và inline style được cho phép để renderer/menu gốc hoạt động. CSP chỉ cho kết nối cùng origin; không có cơ chế tải tài nguyên thiếu từ server ngoài. Cấu hình `.cub` của server cũ, admin và DB không được phục vụ.
+
+Smoke cần Node (máy hiện có Node24) để chạy test adapter không DOM, ngoài các kiểm tra .NET. Node không phải runtime của backend khi chơi. Kiểm HTTP/test adapter không chứng minh bố cục, Ruffle hay hình ảnh đã đạt; cần mở trình duyệt kiểm trực tiếp.
+
+Bản dịch tiếng Việt gốc `m81331_locale_catalog.json` vẫn đi theo giao diện. Trường tham chiếu `native*`, tên file, ID và hash nguồn trong bộ vendor được giữ nguyên; không thay chữ hàng loạt làm hỏng lookup. Những phần còn thiếu bản dịch vẫn phải được rà tiếp, không tính là đã Việt hóa trọn bộ.
+
+## Rà thiếu sót khi chuyển toàn bộ
+
+```powershell
+.\tools\Audit-Port.ps1
+```
+
+`docs/python-port-inventory.json` thống kê237modulePython,56.201dòng/3.396hàm kèmSHA256. `docs/port-progress.json` ghi phạm vi đã chuyển và phần còn thiếu từng module; `docs/port-audit-result.json` đối chiếu hash nguồn với fileC# thực có. Không suy ra phần trăm hoàn thiện từ số ảnh hay số dòng.
+
+Bộ golden fixtures lấy bằng cách trích đúng hàm Python thuần để sinh kết quả; quá trình chơi và kiểm tra thường ngày không chạy Python. Tests kiểm wire tank/vật phẩm/bảng tinh thể,25hộp,500bộ dữ liệu hình học, giao dịch/rollback/idempotency và HTTP với dữ liệu riêng. Đây chưa phải kiểm thử hình ảnh hoặc trận nguyên tác.
+
+Thư mục source vẫn là `BangBang-CSharp`; tham chiếu `BangBang_Offline` trong importer/audit chỉ đường dẫn bản nguồn gốc, không phải tên hiển thị game. Tiêu đề HTML và màn đăng nhập là **Bang Bang Rebirth**; launcher mới `Bang-Bang-Rebirth.cmd`, launcher cũ vẫn dùng được. Tài nguyên/pinned catalog nguồn không bị thay byte chỉ để đổi thương hiệu.
+
+## Source trên GitHub
+
+Repo chứa code C#, lớp tích hợp JavaScript, tài liệu và golden fixtures. Không chứa DB tài khoản, mật khẩu người chơi, khóa cookie, file build hoặc bộ ảnh/âm thanh `client/www` và phần dữ liệu sinh tự động trong `content`. Hai cấu hình map tĩnh trong `content/maps` được quản lý cùng code.
+
+Sau khi clone, cần .NET SDK theo `global.json`, Node để chạy kiểm thử và bản nguồn được giữ cục bộ để nhập lại tài nguyên:
+
+```powershell
+.\tools\Import-Content.ps1 -SourceDirectory 'D:\source game\BangBang_Offline'
+.\tools\Import-Client.ps1 -SourceDirectory 'D:\source game\BangBang_Offline'
+.\Start-Dev.ps1
+```
+
+Giữ repo riêng tư khi chia sẻ source trong nhóm. Không thêm `data/`, `.run/` hoặc các khóa vào Git. Chỉ clone repo này chưa đủ ảnh/âm thanh để chạy giao diện game.

@@ -1,0 +1,618 @@
+{
+  "scope": "Source backend differential states only. Not browser art, all skins/modes, original-commercial-server certification or live Internet play.",
+  "newKits": [
+    "superman",
+    "medusa",
+    "joker",
+    "fox",
+    "falcon",
+    "wukong",
+    "luffy",
+    "edwina",
+    "zhaoyun",
+    "lubu"
+  ],
+  "cases": [
+    {
+      "file": "python-edwina-builds-duel-golden.json",
+      "sha256": "855e33a03b7f5182492777a144a6b0dec0f43602a4318506a89959e58b69c510",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "edwina": "72d9073db66165de0682d9de80cb114d21475d5109b7a72066f841be5ba2429d"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-edwina-duel-golden.json",
+      "sha256": "3bc8a305eb53bf13008302b58fa8e0b50e02d676f6ebfc4a7c40e50d22e1e6fa",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "edwina": "72d9073db66165de0682d9de80cb114d21475d5109b7a72066f841be5ba2429d"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-edwina-edge-builds-duel-golden.json",
+      "sha256": "3ba5b806da50ef20ad443890b1288a1463f4539cbe5dcacc75f9a2b71d718565",
+      "checkpoints": 22,
+      "sourceSha256": {
+        "edwina": "72d9073db66165de0682d9de80cb114d21475d5109b7a72066f841be5ba2429d"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-edwina-edge-duel-golden.json",
+      "sha256": "2e2e28e5ba57abd6ee048930d476ccbdbea3b244863b9fc27019195b20e19ee5",
+      "checkpoints": 22,
+      "sourceSha256": {
+        "edwina": "72d9073db66165de0682d9de80cb114d21475d5109b7a72066f841be5ba2429d"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-edwina-luffy-builds-duel-golden.json",
+      "sha256": "f9888297227f9e4c50c87aaaf26fe6455210340e0823a751e7b51fedd371484f",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "luffy": "88e76bd2aca8191653e3afcd4e03b3525b4cf9f1d63f449009bceec25676ca90",
+        "edwina": "72d9073db66165de0682d9de80cb114d21475d5109b7a72066f841be5ba2429d"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-edwina-luffy-duel-golden.json",
+      "sha256": "efea1086a01063bc44aa38573270aead1744a88e6f89e9f8292f0f0aa57e9db0",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "luffy": "88e76bd2aca8191653e3afcd4e03b3525b4cf9f1d63f449009bceec25676ca90",
+        "edwina": "72d9073db66165de0682d9de80cb114d21475d5109b7a72066f841be5ba2429d"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-falcon-builds-duel-golden.json",
+      "sha256": "256b4445006008b1cdf32a3fba6e0a793663dd610971742dcc912ffc4c3c2a1b",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "falcon": "c0e909e0fe583e29e9d9a02d1ab9f5db758c2fd3b3913da3dab114d7f05da776"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-falcon-duel-golden.json",
+      "sha256": "3164536d1f87967dc294d6b4a445478968ebbc01ba71d9ce43c28300c9458aef",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "falcon": "c0e909e0fe583e29e9d9a02d1ab9f5db758c2fd3b3913da3dab114d7f05da776"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-falcon-edge-builds-duel-golden.json",
+      "sha256": "cd6ee30e3ad7e2fbcde6acd0a6ace2ab34dc0c5800e65ae8d8e042cc1230865c",
+      "checkpoints": 25,
+      "sourceSha256": {
+        "falcon": "c0e909e0fe583e29e9d9a02d1ab9f5db758c2fd3b3913da3dab114d7f05da776"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-falcon-edge-duel-golden.json",
+      "sha256": "19c249add4f8629656303b58178c90b78cf8c603e1ab25843b1994bb5772da81",
+      "checkpoints": 25,
+      "sourceSha256": {
+        "falcon": "c0e909e0fe583e29e9d9a02d1ab9f5db758c2fd3b3913da3dab114d7f05da776"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-falcon-fox-builds-duel-golden.json",
+      "sha256": "6b32a07dc43373a3e5850eb4b6249725bfe68a3f24208866003e04ebc22aa1d4",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "fox": "cd3245d3a23d9eda010356d5a8d77852d2fb9f7f7458ca43ee6ce6abe099c06a",
+        "falcon": "c0e909e0fe583e29e9d9a02d1ab9f5db758c2fd3b3913da3dab114d7f05da776"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-falcon-fox-duel-golden.json",
+      "sha256": "b83ee9da08e0cb62f878608838be151fecfc57b073ea31ef18c5986e92fe6e5f",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "falcon": "c0e909e0fe583e29e9d9a02d1ab9f5db758c2fd3b3913da3dab114d7f05da776",
+        "fox": "cd3245d3a23d9eda010356d5a8d77852d2fb9f7f7458ca43ee6ce6abe099c06a"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-fox-builds-duel-golden.json",
+      "sha256": "749455192032e829806209eea3b362b5f37524d84efa3db5faa99c17911a72b5",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "fox": "cd3245d3a23d9eda010356d5a8d77852d2fb9f7f7458ca43ee6ce6abe099c06a"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-fox-duel-golden.json",
+      "sha256": "701ea1531c5ed62ec2318c51055475af8869ccfd5410838d96f81e342e9907bf",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "fox": "cd3245d3a23d9eda010356d5a8d77852d2fb9f7f7458ca43ee6ce6abe099c06a"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-fox-edge-builds-duel-golden.json",
+      "sha256": "70ef3f56226f922bbe36d2b26557b2b917e105e15cc0dc8f91390366c1d8713f",
+      "checkpoints": 23,
+      "sourceSha256": {
+        "fox": "cd3245d3a23d9eda010356d5a8d77852d2fb9f7f7458ca43ee6ce6abe099c06a"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-fox-edge-duel-golden.json",
+      "sha256": "e08e8616e7fa43614ff4efc4a259846acc8b10d307c201444a73fd55a59ea94a",
+      "checkpoints": 23,
+      "sourceSha256": {
+        "fox": "cd3245d3a23d9eda010356d5a8d77852d2fb9f7f7458ca43ee6ce6abe099c06a"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-fox-joker-builds-duel-golden.json",
+      "sha256": "d64f8dfaea309806546710a23fca97b04c2e95d4fedfe52ada52b7ad11185f2a",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "fox": "cd3245d3a23d9eda010356d5a8d77852d2fb9f7f7458ca43ee6ce6abe099c06a",
+        "joker": "a9feab5899bb609eafebcaaf7176e840f9b1b5d6b228810b651793cd530669be"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-fox-joker-duel-golden.json",
+      "sha256": "3888118d2e54a35e87d3c762533cd79d89310b6b3338acb8f534463c82d8f3a8",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "fox": "cd3245d3a23d9eda010356d5a8d77852d2fb9f7f7458ca43ee6ce6abe099c06a",
+        "joker": "a9feab5899bb609eafebcaaf7176e840f9b1b5d6b228810b651793cd530669be"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-joker-builds-duel-golden.json",
+      "sha256": "939e0ead54a998e753ca3e80a941249ce93159264778fbf2fdfdbad109fe30a2",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "joker": "a9feab5899bb609eafebcaaf7176e840f9b1b5d6b228810b651793cd530669be"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-joker-duel-golden.json",
+      "sha256": "73d145bd34b444072f6a0ba660a1647d0048f568cc6c5ac8e040dd5a98ce2375",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "joker": "a9feab5899bb609eafebcaaf7176e840f9b1b5d6b228810b651793cd530669be"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-joker-edge-builds-duel-golden.json",
+      "sha256": "5730796697ee0fbb4555fc741e007b9f3a30efb3a808928c276090d238c232a9",
+      "checkpoints": 21,
+      "sourceSha256": {
+        "joker": "a9feab5899bb609eafebcaaf7176e840f9b1b5d6b228810b651793cd530669be"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-joker-edge-duel-golden.json",
+      "sha256": "aa04ca9875a29912ba3b810529c55b63d128559dac1621756671ab4ac9e41c5a",
+      "checkpoints": 21,
+      "sourceSha256": {
+        "joker": "a9feab5899bb609eafebcaaf7176e840f9b1b5d6b228810b651793cd530669be"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-joker-medusa-builds-duel-golden.json",
+      "sha256": "ed4531fdd37b5e68edbe50f2951d567a20b8a29f2fb455a57570b679b8ee3e01",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "joker": "a9feab5899bb609eafebcaaf7176e840f9b1b5d6b228810b651793cd530669be",
+        "medusa": "8606438d7be0a042ea303582b42784687bc37ffa12aa52ec81bb00fd094597da"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-joker-medusa-duel-golden.json",
+      "sha256": "0801dbc7fbf9ca91fab38517883d788da34997baa2105b40f2789391b220387b",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "medusa": "8606438d7be0a042ea303582b42784687bc37ffa12aa52ec81bb00fd094597da",
+        "joker": "a9feab5899bb609eafebcaaf7176e840f9b1b5d6b228810b651793cd530669be"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-joker-summons-builds-duel-golden.json",
+      "sha256": "c6a71b5205a37a92dd5e8f8675a627029d8c3566f8970a66d2ce6b8ef1f33dc5",
+      "checkpoints": 20,
+      "sourceSha256": {
+        "joker": "a9feab5899bb609eafebcaaf7176e840f9b1b5d6b228810b651793cd530669be"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-joker-summons-duel-golden.json",
+      "sha256": "53a91b288d8f142c014da79a31ac69f03ef1094476b3b848ab76ea8922ba0ebc",
+      "checkpoints": 20,
+      "sourceSha256": {
+        "joker": "a9feab5899bb609eafebcaaf7176e840f9b1b5d6b228810b651793cd530669be"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-lubu-builds-duel-golden.json",
+      "sha256": "07dcf5a1f76651cdaf5f250f5a04031e1a55c02e4e0005956be90bf5c8671240",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "lubu": "a8ef3d08f34e3df681c10db567a9ecd7e45cbdf0ab69ee9ccd7dc38167823e41"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-lubu-duel-golden.json",
+      "sha256": "80cd316a145593004109faa4d8ee332d8c7227c5d02f5c27a6b77e41973cb39f",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "lubu": "a8ef3d08f34e3df681c10db567a9ecd7e45cbdf0ab69ee9ccd7dc38167823e41"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-lubu-edge-builds-duel-golden.json",
+      "sha256": "113bf17c2a20392297cb660bfe2236a8492e3ac75dd660c433d9036a82d12e17",
+      "checkpoints": 22,
+      "sourceSha256": {
+        "lubu": "a8ef3d08f34e3df681c10db567a9ecd7e45cbdf0ab69ee9ccd7dc38167823e41"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-lubu-edge-duel-golden.json",
+      "sha256": "4d42edf4a93d417875f047aaabfb1035bf23d6ab73d7eb92f23fe1b0337b728a",
+      "checkpoints": 22,
+      "sourceSha256": {
+        "lubu": "a8ef3d08f34e3df681c10db567a9ecd7e45cbdf0ab69ee9ccd7dc38167823e41"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-lubu-zhaoyun-builds-duel-golden.json",
+      "sha256": "73a404df4aaa17847b30556ffac18749ff56fb265d2d37036457827cf504ce36",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "zhaoyun": "80ee3e9d67de953f2ec181c91a107238cffd1883299fd5a02c68c306d1adfa29",
+        "lubu": "a8ef3d08f34e3df681c10db567a9ecd7e45cbdf0ab69ee9ccd7dc38167823e41"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-lubu-zhaoyun-duel-golden.json",
+      "sha256": "8e349b0cb6b9a6b2e355f0dae863e336bae339dd6191112acd7f8524d6ca51bd",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "zhaoyun": "80ee3e9d67de953f2ec181c91a107238cffd1883299fd5a02c68c306d1adfa29",
+        "lubu": "a8ef3d08f34e3df681c10db567a9ecd7e45cbdf0ab69ee9ccd7dc38167823e41"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-luffy-builds-duel-golden.json",
+      "sha256": "d7f85546ce4a3197f7764ed0dadc1838ffc86ab72c48cdaf51a84d851daaef6e",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "luffy": "88e76bd2aca8191653e3afcd4e03b3525b4cf9f1d63f449009bceec25676ca90"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-luffy-duel-golden.json",
+      "sha256": "2fffcc20dadafb0d513b81103035f0d0baeac803793f35420696a184956d7235",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "luffy": "88e76bd2aca8191653e3afcd4e03b3525b4cf9f1d63f449009bceec25676ca90"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-luffy-edge-builds-duel-golden.json",
+      "sha256": "5f536d8d2cde17379d042fbafbce5470e3e0dfdc401ffdb301ebb179a258043b",
+      "checkpoints": 23,
+      "sourceSha256": {
+        "luffy": "88e76bd2aca8191653e3afcd4e03b3525b4cf9f1d63f449009bceec25676ca90"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-luffy-edge-duel-golden.json",
+      "sha256": "7f66378b005b68cce0ade33eb273e24a491335f3ea477fa7e34c60d1af515a6d",
+      "checkpoints": 23,
+      "sourceSha256": {
+        "luffy": "88e76bd2aca8191653e3afcd4e03b3525b4cf9f1d63f449009bceec25676ca90"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-luffy-wukong-builds-duel-golden.json",
+      "sha256": "b568e98248b95edf7bb7bd0cb0a8bff5768a3d9620595a765c9adb1cdffc6879",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "wukong": "e9d82f09f141a5bbf25a44be32cff4e6f6a4b496f36f94e8ad31ec3afb0c528e",
+        "luffy": "88e76bd2aca8191653e3afcd4e03b3525b4cf9f1d63f449009bceec25676ca90"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-luffy-wukong-duel-golden.json",
+      "sha256": "0ac016ae885972e13d66fa7c79dc4fc20d97220f6eda42e73efca5cfecabfca7",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "luffy": "88e76bd2aca8191653e3afcd4e03b3525b4cf9f1d63f449009bceec25676ca90",
+        "wukong": "e9d82f09f141a5bbf25a44be32cff4e6f6a4b496f36f94e8ad31ec3afb0c528e"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-medusa-builds-duel-golden.json",
+      "sha256": "b3a3bb81630b3a5efb564b54c895d351e19a642fd2c3dcd172f3205e9b0656f5",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "medusa": "8606438d7be0a042ea303582b42784687bc37ffa12aa52ec81bb00fd094597da"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-medusa-duel-golden.json",
+      "sha256": "3b027c812fddfb4d65823325de6c414c2f91ac2e75597102ed2f90df8ccdda3b",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "medusa": "8606438d7be0a042ea303582b42784687bc37ffa12aa52ec81bb00fd094597da"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-medusa-edge-builds-duel-golden.json",
+      "sha256": "c065e8533ecd0784d45596919704ea4358ed14be92a98285b6489d22b0411dc2",
+      "checkpoints": 24,
+      "sourceSha256": {
+        "medusa": "8606438d7be0a042ea303582b42784687bc37ffa12aa52ec81bb00fd094597da"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-medusa-edge-duel-golden.json",
+      "sha256": "33510399bab8033f93617cdd59b83041f6d725a132a76f8ae238ea62ba346f58",
+      "checkpoints": 24,
+      "sourceSha256": {
+        "medusa": "8606438d7be0a042ea303582b42784687bc37ffa12aa52ec81bb00fd094597da"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-medusa-superman-builds-duel-golden.json",
+      "sha256": "fbc36b482ba5b48556d448055f271e4a320de9759a1961ce1a2205d5f087884d",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "medusa": "8606438d7be0a042ea303582b42784687bc37ffa12aa52ec81bb00fd094597da",
+        "superman": "eefddd693fe847854503505be5fc67646ef204632f5f24fd2feef3ee4b974f11"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-medusa-superman-duel-golden.json",
+      "sha256": "5391524732f70ca3c79123b7722ced82fbed759f3cdcf6db9dd9346c708594f7",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "superman": "eefddd693fe847854503505be5fc67646ef204632f5f24fd2feef3ee4b974f11",
+        "medusa": "8606438d7be0a042ea303582b42784687bc37ffa12aa52ec81bb00fd094597da"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-superman-builds-duel-golden.json",
+      "sha256": "6624c92e35c0fbd247f104569d92ede3c7254e6c9ab79db1681b704bd8d3b336",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "superman": "eefddd693fe847854503505be5fc67646ef204632f5f24fd2feef3ee4b974f11"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-superman-duel-golden.json",
+      "sha256": "88d6b36e6d67f5de2cb087682088debaa3948d52d69e726d51c6f9133a88c209",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "superman": "eefddd693fe847854503505be5fc67646ef204632f5f24fd2feef3ee4b974f11"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-superman-edge-builds-duel-golden.json",
+      "sha256": "0dbfad1fdb815fcef7cf7860439d2301d5d858d370d962cde670d315b0ac7ed2",
+      "checkpoints": 21,
+      "sourceSha256": {
+        "superman": "eefddd693fe847854503505be5fc67646ef204632f5f24fd2feef3ee4b974f11"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-superman-edge-duel-golden.json",
+      "sha256": "c2c40d452624f4cf60886f4c13e83c5ec70e7a7b425d4e6af9caea9e51fc4fe7",
+      "checkpoints": 21,
+      "sourceSha256": {
+        "superman": "eefddd693fe847854503505be5fc67646ef204632f5f24fd2feef3ee4b974f11"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-superman-transformer-builds-duel-golden.json",
+      "sha256": "a2951ff07dde3fcd5b46dd71b08d83e44c1a23f3e8fd4cbacd4af61302f1085c",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "transformer": "0d67421fe05dd35a7f3f604bfd27ec786e8438dae3d78184729e05962badd190",
+        "superman": "eefddd693fe847854503505be5fc67646ef204632f5f24fd2feef3ee4b974f11"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-superman-transformer-duel-golden.json",
+      "sha256": "f64cc5d94c39fc88ea6ac1fdf6c5e8ffa005ce03bddde1117aa0b673372bfc0b",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "transformer": "0d67421fe05dd35a7f3f604bfd27ec786e8438dae3d78184729e05962badd190",
+        "superman": "eefddd693fe847854503505be5fc67646ef204632f5f24fd2feef3ee4b974f11"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-wukong-builds-duel-golden.json",
+      "sha256": "b06fe74db3b235f881f6ca83270723c0dfb6562736c695cc5185f9b944e557af",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "wukong": "e9d82f09f141a5bbf25a44be32cff4e6f6a4b496f36f94e8ad31ec3afb0c528e"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-wukong-duel-golden.json",
+      "sha256": "7b3c5eec95a35858c62257d7c6f3b7c08cec6044bcfed0bcb9274b33d6890a3d",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "wukong": "e9d82f09f141a5bbf25a44be32cff4e6f6a4b496f36f94e8ad31ec3afb0c528e"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-wukong-edge-builds-duel-golden.json",
+      "sha256": "7ef5ccbe1c60110dad63bd6a96229a46446e832cea72ed1a44a905570384a761",
+      "checkpoints": 22,
+      "sourceSha256": {
+        "wukong": "e9d82f09f141a5bbf25a44be32cff4e6f6a4b496f36f94e8ad31ec3afb0c528e"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-wukong-edge-duel-golden.json",
+      "sha256": "11e1cafdf8f828a3489a9243a3d3b5a818b00f9b43b509302ee5414607cf626f",
+      "checkpoints": 22,
+      "sourceSha256": {
+        "wukong": "e9d82f09f141a5bbf25a44be32cff4e6f6a4b496f36f94e8ad31ec3afb0c528e"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-wukong-falcon-builds-duel-golden.json",
+      "sha256": "b8892b731d8b27e856d3af66d1d0a8690d6909b5214b86792f5cda14ee26a880",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "falcon": "c0e909e0fe583e29e9d9a02d1ab9f5db758c2fd3b3913da3dab114d7f05da776",
+        "wukong": "e9d82f09f141a5bbf25a44be32cff4e6f6a4b496f36f94e8ad31ec3afb0c528e"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-wukong-falcon-duel-golden.json",
+      "sha256": "3de5f5f5d64e2cff364d0f45c774de720344c2772a8a33a0f2873405e31cc4e5",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "falcon": "c0e909e0fe583e29e9d9a02d1ab9f5db758c2fd3b3913da3dab114d7f05da776",
+        "wukong": "e9d82f09f141a5bbf25a44be32cff4e6f6a4b496f36f94e8ad31ec3afb0c528e"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-zhaoyun-builds-duel-golden.json",
+      "sha256": "198a3d9b134722a1281d702f95f065ba74d61e07497a8b377848b37255a6a347",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "zhaoyun": "80ee3e9d67de953f2ec181c91a107238cffd1883299fd5a02c68c306d1adfa29"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-zhaoyun-duel-golden.json",
+      "sha256": "1cc003eb6d3a160ed89c8c68f5fa79004aef04a174394e3bc694cd709e335dda",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "zhaoyun": "80ee3e9d67de953f2ec181c91a107238cffd1883299fd5a02c68c306d1adfa29"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-zhaoyun-edge-builds-duel-golden.json",
+      "sha256": "551ac89c17b8c60551d665aa7533869412ecf84ade1f002dde66ba4b0228b467",
+      "checkpoints": 24,
+      "sourceSha256": {
+        "zhaoyun": "80ee3e9d67de953f2ec181c91a107238cffd1883299fd5a02c68c306d1adfa29"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-zhaoyun-edge-duel-golden.json",
+      "sha256": "f986ff26edd669727dfda6fc50c90078e2cf12029e3e630f783aa5264c87046e",
+      "checkpoints": 24,
+      "sourceSha256": {
+        "zhaoyun": "80ee3e9d67de953f2ec181c91a107238cffd1883299fd5a02c68c306d1adfa29"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-zhaoyun-edwina-builds-duel-golden.json",
+      "sha256": "96be48779e54e0d0aa923ffa8cf0a25110e20114c84ba2eef591674afa50e989",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "edwina": "72d9073db66165de0682d9de80cb114d21475d5109b7a72066f841be5ba2429d",
+        "zhaoyun": "80ee3e9d67de953f2ec181c91a107238cffd1883299fd5a02c68c306d1adfa29"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-zhaoyun-edwina-duel-golden.json",
+      "sha256": "a3156797a905d25bbb94b17066de579b77fc206370a5f1604dfbcdcada18dbd2",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "zhaoyun": "80ee3e9d67de953f2ec181c91a107238cffd1883299fd5a02c68c306d1adfa29",
+        "edwina": "72d9073db66165de0682d9de80cb114d21475d5109b7a72066f841be5ba2429d"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-falcon-groot-builds-duel-golden.json",
+      "sha256": "8287ca6cc78c20415f66a7c3b75781fbcdac295a2c9c13953e7e5e7e783b7eda",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "groot": "f4fd066be813a1e0b00951bca4d71435bd2f62f74b161c51ba2f5749be9f1ba9",
+        "falcon": "c0e909e0fe583e29e9d9a02d1ab9f5db758c2fd3b3913da3dab114d7f05da776"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-falcon-groot-duel-golden.json",
+      "sha256": "f9d613498a6eb9a5e382d800ce3823b919ae2cb5e4b010c1ca7f9b59e34cc998",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "groot": "f4fd066be813a1e0b00951bca4d71435bd2f62f74b161c51ba2f5749be9f1ba9",
+        "falcon": "c0e909e0fe583e29e9d9a02d1ab9f5db758c2fd3b3913da3dab114d7f05da776"
+      },
+      "builds": false
+    }
+  ],
+  "caseCount": 64,
+  "stateCheckpoints": 14102,
+  "directChecks": 46
+}

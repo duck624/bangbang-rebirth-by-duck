@@ -1,0 +1,3326 @@
+{
+  "source_sha256": {
+    "ox": "1a9b01da3843e9d177bbe076bcb14552a76278cb5947a20f07bae9642dbd1742"
+  },
+  "actor_kits": [
+    "ox",
+    "ox"
+  ],
+  "scope": "map101 ox, explicit fixture build, exact source scripts/state; no public runtime",
+  "build": {
+    "crystals": [
+      [
+        4,
+        1,
+        "12"
+      ],
+      [
+        8,
+        1,
+        "8"
+      ],
+      [
+        12,
+        1,
+        "125"
+      ],
+      [
+        16,
+        2,
+        "-.05"
+      ],
+      [
+        26,
+        1,
+        "12"
+      ],
+      [
+        28,
+        2,
+        ".1"
+      ],
+      [
+        29,
+        2,
+        ".1"
+      ]
+    ],
+    "military": {
+      "stars": 455,
+      "rank": 38,
+      "name": "Nguy\u00ean So\u00e1i C\u1ea5p 2",
+      "attributes": [
+        [
+          1,
+          1,
+          "72.8"
+        ],
+        [
+          3,
+          1,
+          "72.8"
+        ],
+        [
+          6,
+          1,
+          "73.6"
+        ],
+        [
+          7,
+          1,
+          "72.8"
+        ],
+        [
+          12,
+          1,
+          "1080"
+        ],
+        [
+          14,
+          2,
+          "-0.050"
+        ]
+      ]
+    }
+  },
+  "random_values": [
+    0.1,
+    0.9,
+    0.2,
+    0.8,
+    0.01,
+    0.99
+  ],
+  "traces": [
+    {
+      "time": 1000,
+      "actor": 1,
+      "slot": 0,
+      "target": 2,
+      "aim": [
+        780,
+        804
+      ],
+      "operation": "place",
+      "value": [
+        444,
+        612
+      ],
+      "expected": [
+        {
+          "id": 1,
+          "hp": "7306",
+          "generation": 0,
+          "position": [
+            444,
+            612
+          ],
+          "speed": 155,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.6",
+            "iEgArmor": "401.8"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "7306",
+          "generation": 0,
+          "position": [
+            780,
+            804
+          ],
+          "speed": 155,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.6",
+            "iEgArmor": "401.8"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        false,
+        false
+      ]
+    },
+    {
+      "time": 1000,
+      "actor": 2,
+      "slot": 0,
+      "target": 1,
+      "aim": [
+        444,
+        612
+      ],
+      "operation": "place",
+      "value": [
+        588,
+        612
+      ],
+      "expected": [
+        {
+          "id": 1,
+          "hp": "7306",
+          "generation": 0,
+          "position": [
+            444,
+            612
+          ],
+          "speed": 155,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.6",
+            "iEgArmor": "401.8"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "7306",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 155,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.6",
+            "iEgArmor": "401.8"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        false,
+        false
+      ]
+    },
+    {
+      "time": 1001,
+      "actor": 1,
+      "slot": 1,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "cast",
+      "value": null,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "7306",
+          "generation": 0,
+          "position": [
+            444,
+            612
+          ],
+          "speed": 0,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "441.98"
+          },
+          "buffs": [
+            {
+              "template": 50353,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 6001,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 4001,
+              "stacks": 1,
+              "caster": 1
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "7192.942",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 147,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.6",
+            "iEgArmor": "401.8"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 6001,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 6001,
+              "stacks": 1,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        true,
+        false
+      ]
+    },
+    {
+      "time": 1501,
+      "actor": 1,
+      "slot": 0,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "advance",
+      "value": null,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "7306",
+          "generation": 0,
+          "position": [
+            516,
+            612
+          ],
+          "speed": 0,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [
+            {
+              "template": "378202",
+              "remaining": "1826.500",
+              "end": 5301
+            }
+          ],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "441.98"
+          },
+          "buffs": [
+            {
+              "template": 50353,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 6001,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378202,
+              "end": 5301,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378203,
+              "end": 5301,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 4001,
+              "stacks": 1,
+              "caster": 1
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "7192.942",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 147,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.6",
+            "iEgArmor": "401.8"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 6001,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 6001,
+              "stacks": 1,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        true,
+        false
+      ]
+    },
+    {
+      "time": 2501,
+      "actor": 1,
+      "slot": 0,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "damage",
+      "value": {
+        "raw": "500",
+        "school": "physical"
+      },
+      "expected": [
+        {
+          "id": 1,
+          "hp": "7306",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 155,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [
+            {
+              "template": "378202",
+              "remaining": "1174.831",
+              "end": 5301
+            }
+          ],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "441.98"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 6001,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378202,
+              "end": 5301,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378203,
+              "end": 5301,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 4001,
+              "stacks": 1,
+              "caster": 1
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "6826.633",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 39,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.6",
+            "iEgArmor": "401.8"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378213,
+              "end": 5601,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378503,
+              "end": 6001,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 6001,
+              "stacks": 1,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        false,
+        false
+      ]
+    },
+    {
+      "time": 6001,
+      "actor": 1,
+      "slot": 0,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "advance",
+      "value": null,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "7306",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 147,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "482.16"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 9000,
+              "stacks": 2,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 7000,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378503,
+              "end": 9000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378505,
+              "end": 9000,
+              "stacks": 1,
+              "caster": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "6708.616",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 140,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "441.98"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 9000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 7000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 9000,
+              "stacks": 2,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 9000,
+              "stacks": 2,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        false,
+        false
+      ]
+    },
+    {
+      "time": 6001,
+      "actor": 1,
+      "slot": 2,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "cast",
+      "value": null,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "7306",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 147,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "482.16"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 9000,
+              "stacks": 2,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 7000,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378503,
+              "end": 9000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378505,
+              "end": 9000,
+              "stacks": 1,
+              "caster": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "6708.616",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 140,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "441.98"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 9000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 7000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 9000,
+              "stacks": 2,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 9000,
+              "stacks": 2,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        false,
+        false
+      ]
+    },
+    {
+      "time": 6101,
+      "actor": 1,
+      "slot": 0,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "interrupt",
+      "value": null,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "7306",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 147,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "482.16"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 9000,
+              "stacks": 2,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 7000,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378503,
+              "end": 9000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378505,
+              "end": 9000,
+              "stacks": 1,
+              "caster": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "6708.616",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 140,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "441.98"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 9000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 7000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 9000,
+              "stacks": 2,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 9000,
+              "stacks": 2,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        false,
+        false
+      ]
+    },
+    {
+      "time": 12101,
+      "actor": 1,
+      "slot": 2,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "cast",
+      "value": null,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "6893.466",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 124,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "562.52"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 15000,
+              "stacks": 4,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 13000,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378503,
+              "end": 15000,
+              "stacks": 4,
+              "caster": 2
+            },
+            {
+              "template": 378505,
+              "end": 15000,
+              "stacks": 4,
+              "caster": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "6453.799",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 124,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "562.52"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 15000,
+              "stacks": 4,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 13000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 15000,
+              "stacks": 4,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 15000,
+              "stacks": 4,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        false,
+        false
+      ]
+    },
+    {
+      "time": 13201,
+      "actor": 1,
+      "slot": 10,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "cast",
+      "value": null,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "6750.447",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 0,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 16201
+          },
+          "charges": 1,
+          "nextCharge": 18601,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "642.88"
+          },
+          "buffs": [
+            {
+              "template": 50353,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 18201,
+              "stacks": 6,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 16201,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378503,
+              "end": 18000,
+              "stacks": 5,
+              "caster": 2
+            },
+            {
+              "template": 378505,
+              "end": 18000,
+              "stacks": 5,
+              "caster": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "6093.143",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 108,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "602.70"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 18000,
+              "stacks": 5,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 16000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 18201,
+              "stacks": 6,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 18201,
+              "stacks": 6,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        true,
+        false
+      ]
+    },
+    {
+      "time": 13211,
+      "actor": 1,
+      "slot": 0,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "damage",
+      "value": {
+        "raw": "2000",
+        "school": "physical"
+      },
+      "expected": [
+        {
+          "id": 1,
+          "hp": "5450.082",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 0,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 16201
+          },
+          "charges": 1,
+          "nextCharge": 18601,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "723.24"
+          },
+          "buffs": [
+            {
+              "template": 50353,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 18211,
+              "stacks": 8,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 16211,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378503,
+              "end": 18211,
+              "stacks": 6,
+              "caster": 2
+            },
+            {
+              "template": 378505,
+              "end": 18211,
+              "stacks": 6,
+              "caster": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "5797.854",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 93,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "642.88"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 18211,
+              "stacks": 6,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 16211,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 18211,
+              "stacks": 8,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 18211,
+              "stacks": 8,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        true,
+        false
+      ]
+    },
+    {
+      "time": 29211,
+      "actor": 1,
+      "slot": 0,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "advance",
+      "value": null,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "3749.791",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 78,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 16201
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 31000,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378503,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378505,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "3595.441",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 78,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 31000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        false,
+        false
+      ]
+    },
+    {
+      "time": 29211,
+      "actor": 1,
+      "slot": 1,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "cast",
+      "value": null,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "3749.791",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 78,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 16201
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 31000,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378503,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378505,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "3595.441",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 78,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 31000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        false,
+        false
+      ]
+    },
+    {
+      "time": 29221,
+      "actor": 1,
+      "slot": 0,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "buff",
+      "value": 301204,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "3749.791",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 78,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 16201
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 301204,
+              "end": 29721,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 31000,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378503,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378505,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "3595.441",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 78,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 31000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        false,
+        false
+      ]
+    },
+    {
+      "time": 29221,
+      "actor": 1,
+      "slot": 1,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "cast",
+      "value": null,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "3749.791",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 78,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 16201
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 301204,
+              "end": 29721,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 31000,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378503,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378505,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "3595.441",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 78,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 31000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        false,
+        false
+      ]
+    },
+    {
+      "time": 29421,
+      "actor": 1,
+      "slot": 0,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "damage",
+      "value": {
+        "raw": "1000000",
+        "school": "true"
+      },
+      "expected": [
+        {
+          "id": 1,
+          "hp": "0.000",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 155,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 16201
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.6",
+            "iEgArmor": "401.8"
+          },
+          "buffs": []
+        },
+        {
+          "id": 2,
+          "hp": "3970.420",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 78,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 31000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        false,
+        false
+      ]
+    },
+    {
+      "time": 31521,
+      "actor": 1,
+      "slot": 0,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "advance",
+      "value": null,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "7306",
+          "generation": 1,
+          "position": [
+            444,
+            612
+          ],
+          "speed": 155,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 16201
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.6",
+            "iEgArmor": "401.8"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "3982.420",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 78,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 36000,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 34000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 33000,
+              "stacks": 10,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        false,
+        false
+      ]
+    },
+    {
+      "time": 61521,
+      "actor": 1,
+      "slot": 0,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "advance",
+      "value": null,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "4656.122",
+          "generation": 1,
+          "position": [
+            444,
+            612
+          ],
+          "speed": 78,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 0,
+            "10": 16201
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 66421,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 64421,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378503,
+              "end": 66000,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378505,
+              "end": 66000,
+              "stacks": 10,
+              "caster": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "1332.542",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 78,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 66000,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 64000,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 66421,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 66421,
+              "stacks": 10,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        false,
+        false
+      ]
+    },
+    {
+      "time": 61521,
+      "actor": 1,
+      "slot": 2,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "cast",
+      "value": null,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "4401.741",
+          "generation": 1,
+          "position": [
+            444,
+            612
+          ],
+          "speed": 0,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 84021,
+            "10": 16201
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 50353,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 66521,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 64521,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378503,
+              "end": 66521,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378505,
+              "end": 66521,
+              "stacks": 10,
+              "caster": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "1078.161",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 78,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 66521,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 64521,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 66521,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 66521,
+              "stacks": 10,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        true,
+        false
+      ]
+    },
+    {
+      "time": 62121,
+      "actor": 1,
+      "slot": 0,
+      "target": 2,
+      "aim": [
+        588,
+        612
+      ],
+      "operation": "advance",
+      "value": null,
+      "expected": [
+        {
+          "id": 1,
+          "hp": "4401.741",
+          "generation": 1,
+          "position": [
+            444,
+            612
+          ],
+          "speed": 0,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 8201,
+            "2": 84021,
+            "10": 16201
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 50353,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378131,
+              "end": 66521,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378502,
+              "end": 64521,
+              "stacks": 1,
+              "caster": 1
+            },
+            {
+              "template": 378503,
+              "end": 66521,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378505,
+              "end": 66521,
+              "stacks": 10,
+              "caster": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "hp": "1078.161",
+          "generation": 0,
+          "position": [
+            588,
+            612
+          ],
+          "speed": 78,
+          "interval": 900,
+          "cooldowns": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "10": 0
+          },
+          "charges": 2,
+          "nextCharge": 0,
+          "mp": 0,
+          "hidden": false,
+          "immune": false,
+          "shields": [],
+          "max_hp": "7306",
+          "stats": {
+            "iAttack": "394.8",
+            "iEgAtk": "222.8",
+            "iArmor": "333.600",
+            "iEgArmor": "803.60"
+          },
+          "buffs": [
+            {
+              "template": 378111,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378112,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378113,
+              "end": 9223372036854775807,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378131,
+              "end": 66521,
+              "stacks": 10,
+              "caster": 2
+            },
+            {
+              "template": 378502,
+              "end": 64521,
+              "stacks": 1,
+              "caster": 2
+            },
+            {
+              "template": 378503,
+              "end": 66521,
+              "stacks": 10,
+              "caster": 1
+            },
+            {
+              "template": 378505,
+              "end": 66521,
+              "stacks": 10,
+              "caster": 1
+            }
+          ]
+        }
+      ],
+      "objects": [],
+      "random_calls": 0,
+      "ready": [
+        true,
+        false
+      ]
+    }
+  ]
+}

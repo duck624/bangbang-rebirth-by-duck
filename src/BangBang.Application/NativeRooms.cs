@@ -1,0 +1,408 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Channels;
+using BangBang.Contracts;
+using BangBang.Domain;
+
+namespace BangBang.Application;
+
+public sealed class NativePeer(PlayerProfileSnapshot profile)
+{
+    public PlayerProfileSnapshot Profile { get; set; } = profile;
+    public long Id => Profile.AccountId;
+    public string Generation { get; } = Guid.NewGuid().ToString("N");
+    public Channel<SixcubeFrame> Output { get; } = Channel.CreateBounded<SixcubeFrame>(new BoundedChannelOptions(128)
+    { SingleReader = true, FullMode = BoundedChannelFullMode.Wait, AllowSynchronousContinuations = false });
+    internal Dictionary<string, string> Requests { get; } = [];
+    public bool Connected { get; internal set; } = true;
+    internal long DisconnectedAt { get; set; }
+}
+
+/// <summary>Single authority for native rooms; no socket, database or timer in the room model.</summary>
+public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository catalog, ISourceTables tables, ISourceMaps maps, SourceCombatData battleData, FrozenBuildRules builds)
+{
+    private readonly object _guard = new();
+    private readonly Dictionary<long, NativePeer> _peers = [];
+    private readonly Dictionary<int, MatchRoom> _rooms = [];
+    private readonly Dictionary<long, int> _membership = [];
+    private readonly Dictionary<string, Invitation> _invites = [];
+    private readonly Dictionary<int, NativeBattleSession> _matches = [];
+    private long _joinOrder;
+    private long _botId = 88_900_000;
+    private sealed record Invitation(string Id, int RoomId, long From, long To, string Generation, string Name, int Camp, long Expires);
+    public NativePeer Connect(string username, long now)
+    {
+        var profile = profiles.Get(username);
+        lock (_guard)
+        {
+            Sweep(now);
+            if (_peers.TryGetValue(profile.AccountId, out var old) && old.Connected) throw new InvalidOperationException("Nhân vật đang mở trong phiên khác.");
+            if (_peers.Values.Count(p => p.Connected) >= 100) throw new InvalidOperationException("Máy chủ đã đủ người chơi.");
+            var peer = new NativePeer(profile); _peers[peer.Id] = peer;
+            var room = RoomFor(peer.Id);
+            if (room is not null)
+            {
+                var seat = room.Seat(peer.Id); seat.Connected = true;
+                if (room.Phase == "waiting") seat.Player = Human(peer) with { Joined = seat.Player.Joined };
+                room.Changed();
+                if (room.Phase == "battle" && _matches.TryGetValue(room.Id, out var match))
+                { match.Reconnecting(peer.Id); if (match.World?.Actor(match.ActorId(peer.Id)) is { } a) a.InRoom = true; Publish(peer, NativeRoomWire.Start(room)); }
+                else Publish(peer, room.Phase == "selecting" ? NativeRoomWire.Selection(room, now) : NativeRoomWire.Enter(room));
+            }
+            Publish(peer, Clock(now)); Notify(); return peer;
+        }
+    }
+    public void Disconnect(NativePeer peer, long now)
+    {
+        lock (_guard)
+        {
+            if (!Current(peer)) return;
+            peer.Connected = false; peer.DisconnectedAt = now; peer.Output.Writer.TryComplete();
+            var room = RoomFor(peer.Id);
+            if (room?.Phase == "waiting") Detach(peer.Id);
+            else if (room is not null) { room.Seat(peer.Id).Connected = false; room.Changed(); }
+            foreach (var key in _invites.Where(i => i.Value.From == peer.Id || i.Value.To == peer.Id).Select(i => i.Key).ToArray()) _invites.Remove(key);
+            Notify();
+        }
+    }
+    public (bool InRoom, bool Running) Presence(string username)
+    {
+        lock (_guard)
+        {
+            var peer = _peers.Values.SingleOrDefault(p => p.Profile.Username == username);
+            var room = peer is null ? null : RoomFor(peer.Id); return (room is not null, room?.Phase is "selecting" or "battle");
+        }
+    }
+    public T Outside<T>(string username, bool shopMutation, Func<T> execute, bool harmless = false)
+    {
+        lock (_guard)
+        {
+            var peer = _peers.Values.SingleOrDefault(p => p.Profile.Username == username);
+            var room = peer is null ? null : RoomFor(peer.Id);
+            if (!harmless && room is not null && (room.Phase != "waiting" || shopMutation)) throw new InvalidOperationException("Hãy rời phòng và về sảnh để đổi trang bị hoặc mua sắm.");
+            var result = execute();
+            if (peer is not null)
+            {
+                peer.Profile = profiles.Get(username);
+                if (room is not null && room.Phase == "waiting" && !harmless)
+                { var seat = room.Seat(peer.Id); seat.Player = Human(peer) with { Joined = seat.Player.Joined }; room.Changed(true); Broadcast(room, NativeRoomWire.Enter(room)); Notify(); }
+            }
+            return result;
+        }
+    }
+    public void Logout(string username)
+    {
+        lock (_guard)
+        {
+            var peer = _peers.Values.SingleOrDefault(p => p.Profile.Username == username);
+            if (peer is null) return; Detach(peer.Id); peer.Connected = false; peer.Output.Writer.TryComplete();
+            _peers.Remove(peer.Id);
+            foreach (string key in _invites.Where(i => i.Value.From == peer.Id || i.Value.To == peer.Id).Select(i => i.Key).ToArray()) _invites.Remove(key);
+            Notify();
+        }
+    }
+    public void Refresh(string username)
+    {
+        var profile = profiles.Get(username);
+        lock (_guard)
+        {
+            if (!_peers.TryGetValue(profile.AccountId, out var peer)) return;
+            var room = RoomFor(peer.Id);
+            if (room?.Phase is "selecting" or "battle") throw new InvalidOperationException("Không thể đổi trang bị khi đã chọn tank hoặc trong trận.");
+            peer.Profile = profile;
+            if (room is not null) { var seat = room.Seat(peer.Id); seat.Player = Human(peer) with { Joined = seat.Player.Joined }; room.Changed(true); Broadcast(room, NativeRoomWire.Enter(room)); }
+            Notify();
+        }
+    }
+    public void Handle(NativePeer peer, SixcubeFrame frame, long now)
+    {
+        lock (_guard)
+        {
+            if (!Current(peer) || !peer.Connected) throw new UnauthorizedAccessException("Phiên phòng đã hết hiệu lực.");
+            Sweep(now);
+            try { Dispatch(peer, frame, now); }
+            catch (Exception e) when (e is ArgumentException or InvalidOperationException or UnauthorizedAccessException or KeyNotFoundException or JsonException or OverflowException)
+            { Publish(peer, NativeRoomWire.Error(frame.MessageId, e.Message)); }
+        }
+    }
+    private bool Current(NativePeer p) => _peers.TryGetValue(p.Id, out var current) && ReferenceEquals(p, current);
+    private MatchRoom? RoomFor(long id) => _membership.TryGetValue(id, out int room) ? _rooms.GetValueOrDefault(room) : null;
+    private MatchRoom NeedRoom(NativePeer p) => RoomFor(p.Id) ?? throw new InvalidOperationException("Bạn chưa ở trong phòng.");
+    private RoomPlayer Human(NativePeer p)
+    {
+        var state = p.Profile.State;
+        var tank = state.Tanks.Single(t => t.ContainerType == 0 && t.TankId == state.SelectedTankId);
+        return new(p.Id, state.Name, state.AvatarId, Copy(tank), ++_joinOrder, MilitaryStars: FrozenBuildRules.CountStars(state.Tanks), DecorateId: state.DecorateId);
+    }
+    private static OwnedTank Copy(OwnedTank tank) => JsonSerializer.Deserialize<OwnedTank>(JsonSerializer.Serialize(tank, CatalogJson.Options), CatalogJson.Options)!;
+    private void Publish(NativePeer peer, SixcubeFrame frame)
+    {
+        if (peer.Connected && !peer.Output.Writer.TryWrite(frame))
+        { peer.Output.Writer.TryComplete(new IOException("Người chơi nhận dữ liệu quá chậm. Hãy kết nối lại.")); }
+    }
+    private static SixcubeFrame Clock(long now)
+    { using var w = new NativeWriter(); return new(1003, w.U64(checked((ulong)now)).U32(now / 1000).Bytes()); }
+    private void Broadcast(MatchRoom room, SixcubeFrame packet)
+    { foreach (var seat in room.Humans) if (_peers.TryGetValue(seat.Player.AccountId, out var peer)) Publish(peer, packet); }
+    private object? PublicRoom(MatchRoom? r) => r is null ? null : new
+    {
+        room_id = r.Id, code = r.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), owner_id = r.Owner,
+        revision = r.Revision, phase = r.Phase, ranked = false, map_id = r.MapId, mode = r.Mode, name = r.Name,
+        room_type = r.RoomType, bot_ai_camps = r.Policies,
+        seats = Enumerable.Range(0, 10).Select(i =>
+        {
+            var s = r.Seats[i]; var p = s?.Player;
+            return new { slot = i, camp = i < 5 ? 1 : 2, kind = p is null ? "empty" : p.Bot ? "bot" : "human", account_id = p?.AccountId ?? 0,
+                name = p?.Name ?? "", level = p is null ? 0 : 1, avatar_id = p?.AvatarId ?? 0, tank_id = p?.Tank.TankId ?? 0,
+                tank_level = p?.Tank.Level ?? 0, external_id = p?.Tank.ExternalId ?? 0, ready = s?.Ready ?? false, connected = s?.Connected ?? false };
+        }).ToArray(), human_count = r.Humans.Count(), bot_count = r.Occupied.Count(s => s.Player.Bot)
+    };
+    private SixcubeFrame Snapshot(NativePeer peer, string requestId, string action, long now, string? error = null)
+    {
+        var data = new
+        {
+            v = 1, request_id = requestId, action, ok = error is null, room = PublicRoom(RoomFor(peer.Id)), server_time_ms = now,
+            online = _peers.Values.Where(p => p.Connected).OrderBy(p => p.Id).Select(p => new
+            { account_id = p.Id, name = p.Profile.State.Name, avatar_id = p.Profile.State.AvatarId, level = 1,
+                status = RoomFor(p.Id)?.Phase ?? "lobby", can_invite = p.Id != peer.Id && RoomFor(p.Id) is null }).ToArray(),
+            invites = _invites.Values.Where(i => i.To == peer.Id && i.Generation == peer.Generation).Select(i => new
+            { invite_id = i.Id, room_id = i.RoomId, code = i.RoomId.ToString(System.Globalization.CultureInfo.InvariantCulture), from_id = i.From,
+                from_name = i.Name, camp = i.Camp, expires_at_ms = i.Expires }).ToArray(),
+            queue = new { active = false, status = "idle", wait_remaining_ms = 0 },
+            error = error is null ? null : new { code = "room_rejected", message = error }
+        };
+        using var w = new NativeWriter(); return new(60007, w.String(JsonSerializer.Serialize(data, CatalogJson.Options)).Bytes());
+    }
+    private long _now;
+    private void Notify() { foreach (var p in _peers.Values.Where(p => p.Connected)) Publish(p, Snapshot(p, "", "changed", _now)); }
+    private void Sweep(long now)
+    {
+        _now = now;
+        foreach (var key in _invites.Where(i => i.Value.Expires <= now || !_rooms.ContainsKey(i.Value.RoomId)).Select(i => i.Key).ToArray()) _invites.Remove(key);
+        foreach (var peer in _peers.Values.Where(p => !p.Connected && now - p.DisconnectedAt >= 120_000).ToArray())
+        { if (RoomFor(peer.Id) is not null) Detach(peer.Id); _peers.Remove(peer.Id); }
+    }
+    private void Detach(long id, bool kicked = false)
+    {
+        var room = RoomFor(id); if (room is null) return;
+        if (room.Phase == "selecting")
+        {
+            room.End();
+            foreach (var seat in room.Humans.Where(s => s.Player.AccountId != id))
+                if (_peers.TryGetValue(seat.Player.AccountId, out var p)) { Publish(p, new(1017, [])); }
+        }
+        if (_matches.TryGetValue(room.Id, out var active)) active.Leave(id);
+        room.Remove(id); _membership.Remove(id);
+        if (_peers.TryGetValue(id, out var peer))
+        { Publish(peer, NativeRoomWire.Operation(kicked ? 20 : 1, id, id)); Publish(peer, new(1017, [])); }
+        if (!room.Humans.Any()) { _rooms.Remove(room.Id); _matches.Remove(room.Id); }
+        else if (room.Phase == "waiting") Broadcast(room, NativeRoomWire.Enter(room));
+    }
+    private void Join(NativePeer peer, MatchRoom room, int? camp)
+    {
+        if (RoomFor(peer.Id) is not null) throw new InvalidOperationException("Hãy rời phòng hiện tại trước.");
+        room.Add(Human(peer), camp); _membership[peer.Id] = room.Id; Broadcast(room, NativeRoomWire.Enter(room));
+    }
+    private void StartBattle(MatchRoom room, long now)
+    {
+        var snapshots = room.Humans.ToDictionary(s => s.Player.AccountId, s => profiles.Get(_peers[s.Player.AccountId].Profile.Username));
+        var match = new NativeBattleSession(room, snapshots, maps, battleData, builds, now);
+        room.Start(now); _matches.Add(room.Id, match); Broadcast(room, NativeRoomWire.Start(room));
+    }
+    private void PublishBattle(MatchRoom room, NativeBattleSession match)
+    {
+        if (match.World is not { } world) return;
+        var facts = world.Drain(); if (facts.Count == 0) return;
+        foreach (var seat in room.Humans)
+            if (_peers.TryGetValue(seat.Player.AccountId, out var peer) && peer.Connected)
+                foreach (var packet in NativeBattlePresentation.ForViewer(world, match.ActorId(peer.Id), room.Id, facts)) Publish(peer, packet);
+    }
+    private void CancelSelectionOrMatch(MatchRoom room, string message)
+    {
+        _matches.Remove(room.Id); room.End(); Broadcast(room, NativeRoomWire.Error(610, message)); Broadcast(room, new(1017, [])); Broadcast(room, NativeRoomWire.Enter(room));
+    }
+    public void Tick(long now, Action<Exception>? fault = null)
+    {
+        lock (_guard)
+        {
+            Sweep(now); bool changed = false;
+            foreach (var room in _rooms.Values.ToArray())
+            {
+                if (room.Phase == "selecting" && room.SelectionDone(now))
+                {
+                    try { StartBattle(room, now); }
+                    catch (Exception e) when (e is ArgumentException or InvalidOperationException or KeyNotFoundException or InvalidDataException)
+                    { CancelSelectionOrMatch(room, e.Message); }
+                    changed = true;
+                }
+                if (!_matches.TryGetValue(room.Id, out var match)) continue;
+                if (!match.Running)
+                { if (now - match.Created > 60000) { CancelSelectionOrMatch(room, "Hết thời gian chờ tải map. Phòng đã trở lại bước chờ."); changed = true; } continue; }
+                try { match.World!.Advance(Math.Max(match.World.Now, now)); PublishBattle(room, match); }
+                catch (Exception e) when (e is not OutOfMemoryException)
+                { fault?.Invoke(e); CancelSelectionOrMatch(room, "Trận thử đã dừng do lỗi xử lý. Phòng được đưa về bước chờ; dữ liệu tài khoản được giữ nguyên."); changed = true; }
+            }
+            if (changed) Notify();
+        }
+    }
+    private RoomPlayer Bot(MatchRoom room, int level, int camp)
+    {
+        var used = room.Occupied.Where(s => s.Camp == camp).Select(s => s.Player.Tank.TankId).ToHashSet();
+        var pool = catalog.Catalog.Tanks.Where(t => !used.Contains(t.Id)).ToArray();
+        var selected = pool[RandomNumberGenerator.GetInt32(pool.Length)];
+        var row = SourceRules.Require(tables, "TankUpTemplate_table", ("nTankId", selected.Id), ("nLevel", level));
+        return new(++_botId, selected.Name, 0, new() { Uuid = $"room-bot-{_botId}", TankId = selected.Id, Level = level, ExternalId = row.Int("nExternal") }, ++_joinOrder, true);
+    }
+    private void Dispatch(NativePeer p, SixcubeFrame f, long now)
+    {
+        var r = new NativeReader(f.Payload);
+        switch (f.MessageId)
+        {
+            case 61: r.End(); Publish(p, Clock(now)); break;
+            case 607:
+                if (r.U8() != 1 || r.I32() != 0) throw new ArgumentException("Sảnh không hợp lệ."); r.End(); Publish(p, NativeRoomWire.Hall(_rooms.Values)); break;
+            case 600:
+                {
+                    int type = r.U8(), mode = r.U8(); r.Id(); int password = r.Id(); string name = r.String(240); r.Id(); r.End();
+                    if (type == 4 || password != 0 || mode is < 1 or > 255) throw new ArgumentException("Phòng PvE hoặc mật khẩu chưa chuyển xong.");
+                    if (RoomFor(p.Id) is not null) throw new InvalidOperationException("Hãy rời phòng hiện tại trước.");
+                    if (_rooms.Count >= 128) throw new InvalidOperationException("Máy chủ đã đủ phòng.");
+                    int id; do { id = RandomNumberGenerator.GetInt32(100000, 1000000); } while (_rooms.ContainsKey(id));
+                    var setup = p.Profile.State.BotSetup; setup.Validate();
+                    var room = new MatchRoom(id, string.IsNullOrWhiteSpace(name) ? "Phòng chơi cùng" : name, setup.MapId, setup.Mode == "test" ? 1 : 3, 2, p.Id);
+                    room.Policies["1"] = setup.Bot_ai_allies; room.Policies["2"] = setup.Bot_ai_enemies; room.Add(Human(p), 1);
+                    foreach (int level in setup.Enemies) room.Add(Bot(room, level, 2), 2);
+                    foreach (int level in setup.Allies) room.Add(Bot(room, level, 1), 1);
+                    _rooms.Add(id, room); _membership.Add(p.Id, id); Publish(p, NativeRoomWire.Enter(room)); Notify(); break;
+                }
+            case 601:
+                { int id = r.Id(); r.U8(); r.U8(); r.Id(); int password = r.Id(); r.Id(); r.End(); if (password != 0) throw new ArgumentException("Mật khẩu không hợp lệ.");
+                    Join(p, _rooms.GetValueOrDefault(id) ?? throw new ArgumentException("Không tìm thấy phòng."), null); Notify(); break; }
+            case 602:
+                {
+                    int op = r.U8(); long target = r.U32(); r.End(); var room = NeedRoom(p);
+                    if (op == 1) { room.Waiting(); Detach(p.Id); }
+                    else if (op is 2 or 3) { room.Ready(p.Id, op == 2); Broadcast(room, NativeRoomWire.Operation(op, p.Id, target)); }
+                    else throw new ArgumentException("Thao tác phòng này chưa chuyển xong."); Notify(); break;
+                }
+            case 610:
+                { int type = r.U8(); r.End(); var room = NeedRoom(p); if (type != room.RoomType) throw new ArgumentException("Loại phòng đã thay đổi.");
+                    room.Begin(p.Id, now); Broadcast(room, NativeRoomWire.Selection(room, now)); Notify(); break; }
+            case 215:
+                { int scene = r.Id(), tankId = r.Id(), container = r.Id(), type = r.U8(); r.End(); var room = NeedRoom(p);
+                    if (scene != room.Id || type != room.RoomType || container != 0) throw new ArgumentException("Lượt chọn tank không khớp phòng.");
+                    var tank = p.Profile.State.Tanks.SingleOrDefault(t => t.ContainerType == 0 && t.TankId == tankId) ?? throw new ArgumentException("Bạn không sở hữu tank này.");
+                    room.Select(p.Id, Copy(tank), now); Broadcast(room, NativeRoomWire.Selected(room.Seat(p.Id))); Notify(); break; }
+            case 614:
+                {
+                    int scene = r.Id(); r.End(); var room = NeedRoom(p);
+                    if (scene != room.Id || room.Phase != "selecting") throw new ArgumentException("Lượt chốt tank không khớp phòng.");
+                    NativeBattleSession.Preflight(room); room.Lock(p.Id); Broadcast(room, NativeRoomWire.Locked(room.Seat(p.Id)));
+                    if (room.SelectionDone(now)) StartBattle(room, now); Notify(); break;
+                }
+            case 605:
+                {
+                    int scene = r.Id(); long account = r.U32(); int delay = r.Id(), loaded = r.Id(); r.End(); var room = NeedRoom(p);
+                    if (scene != room.Id || account != p.Id || !_matches.TryGetValue(room.Id, out var match)) throw new ArgumentException("Tiến độ tải không thuộc trận của bạn.");
+                    Broadcast(room, match.Loaded(account, delay, loaded)); break;
+                }
+            case 552:
+                {
+                    int scene = r.Id(); r.End(); var room = NeedRoom(p);
+                    if (scene != room.Id || !_matches.TryGetValue(room.Id, out var match)) throw new ArgumentException("Không tìm thấy trận đang tải.");
+                    foreach (long account in match.Enter(p.Id, now)) if (_peers.TryGetValue(account, out var peer))
+                        foreach (var packet in match.Entry(account)) Publish(peer, packet);
+                    break;
+                }
+            case 501: case 503: case 510: case 514:
+                {
+                    var room = NeedRoom(p); if (!_matches.TryGetValue(room.Id, out var match)) throw new InvalidOperationException("Trận chưa bắt đầu.");
+                    match.Input(p.Id, f.MessageId, r, now); PublishBattle(room, match); break;
+                }
+            case 613:
+                {
+                    r.End();var room=RoomFor(p.Id);
+                    if(room is null){Publish(p,new(1017,[]));break;}
+                    if(!_matches.TryGetValue(room.Id,out var match)||match.World?.Match?.Finished!=true)throw new InvalidOperationException("Trận chưa có kết quả chính thức.");
+                    Detach(p.Id);Notify();break;
+                }
+            case 509:
+                { int scene = r.Id(); r.End(); var room = NeedRoom(p); if (scene != room.Id) throw new ArgumentException("Scene không hợp lệ."); Detach(p.Id); Notify(); break; }
+            case 60006: Extension(p, f.Payload, now); break;
+            default: throw new ArgumentException($"Lệnh trận C{f.MessageId} chưa chuyển sang C#.");
+        }
+    }
+    private void Extension(NativePeer peer, byte[] bytes, long now)
+    {
+        var r = new NativeReader(bytes); string text = r.String(4096); r.End();
+        using var doc = JsonDocument.Parse(text); var data = doc.RootElement;
+        if (data.ValueKind != JsonValueKind.Object || data.EnumerateObject().GroupBy(p => p.Name).Any(g => g.Count() > 1)) throw new ArgumentException("Gói phòng không hợp lệ.");
+        string action = data.GetProperty("action").GetString() ?? "", request = data.GetProperty("request_id").GetString() ?? "";
+        if (data.GetProperty("v").GetInt32() != 1 || request.Length is < 1 or > 64 || request.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('-' or '_')))
+            throw new ArgumentException("Mã yêu cầu phòng không hợp lệ.");
+        string[] fields = action switch
+        {
+            "status" or "subscribe" or "list" or "leave" or "rank_queue" or "rank_cancel" => [],
+            "join" => ["code", "camp"], "ready" => ["ready"], "team" => ["camp", "account_id", "revision"],
+            "kick" or "remove_bot" => ["slot", "expected_account_id", "revision"], "add_bot" => ["camp", "level", "revision"],
+            "bot_policy" => ["camp", "bot_ai", "revision"], "invite" => ["account_id", "camp", "revision"],
+            "accept" or "decline" => ["invite_id"], _ => throw new ArgumentException("Thao tác phòng không hợp lệ.")
+        };
+        if (data.EnumerateObject().Any(p => p.Name is not ("v" or "action" or "request_id") && !fields.Contains(p.Name))) throw new ArgumentException("Gói phòng chứa trường không được phép.");
+        string fingerprint = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+        if (peer.Requests.TryGetValue(request, out string? previous))
+        {
+            Publish(peer, Snapshot(peer, request, action, now, previous == fingerprint ? null : "Mã yêu cầu đã dùng cho thao tác khác.")); return;
+        }
+        string? error = null;
+        try
+        {
+            int Camp() => data.GetProperty("camp").GetInt32() is int camp && camp is 1 or 2 ? camp : throw new ArgumentException("Phe không hợp lệ.");
+            long Target() => data.TryGetProperty("account_id", out var id) ? id.GetInt64() : peer.Id;
+            MatchRoom Waiting(bool owner = false, bool revision = false)
+            { var room = NeedRoom(peer); room.Waiting(); if (owner) room.RequireOwner(peer.Id); if (revision) room.RequireRevision(data.GetProperty("revision").GetInt64()); return room; }
+            switch (action)
+            {
+                case "status": case "subscribe": case "list": break;
+                case "join":
+                    { string code = data.GetProperty("code").GetString() ?? ""; if (code.Length != 6 || !code.All(char.IsAsciiDigit)) throw new ArgumentException("Mã phòng gồm 6 chữ số.");
+                        Join(peer, _rooms.GetValueOrDefault(int.Parse(code, System.Globalization.CultureInfo.InvariantCulture)) ?? throw new ArgumentException("Không tìm thấy phòng."), data.TryGetProperty("camp", out _) ? Camp() : null); break; }
+                case "ready":
+                    { var room = Waiting(); bool ready = data.GetProperty("ready").GetBoolean(); room.Ready(peer.Id, ready); Broadcast(room, NativeRoomWire.Operation(ready ? 2 : 3, peer.Id, 0)); break; }
+                case "leave": Waiting(); Detach(peer.Id); break;
+                case "team":
+                    { var room = Waiting(revision: true); room.Move(peer.Id, Target(), Camp(), room.Revision); Broadcast(room, NativeRoomWire.Enter(room)); break; }
+                case "kick": case "remove_bot":
+                    { var room = Waiting(true, true); int slot = data.GetProperty("slot").GetInt32();
+                        var seat = slot is >= 0 and < 10 ? room.Seats[slot] : null;
+                        if (seat is null || seat.Player.AccountId != data.GetProperty("expected_account_id").GetInt64()) throw new InvalidOperationException("Vị trí đã đổi người.");
+                        if ((action == "remove_bot") != seat.Player.Bot || seat.Player.AccountId == peer.Id) throw new ArgumentException("Không thể xóa vị trí này.");
+                        if (seat.Player.Bot) room.Remove(seat.Player.AccountId); else Detach(seat.Player.AccountId, true);
+                        Broadcast(room, NativeRoomWire.Enter(room)); break; }
+                case "add_bot":
+                    { var room = Waiting(true, true); int camp = Camp(), level = data.GetProperty("level").GetInt32(); if (level is < 1 or > 6) throw new ArgumentException("Cấp bot không hợp lệ.");
+                        if (room.EmptySlot(camp) < 0) throw new InvalidOperationException("Phe đã đủ 5 vị trí."); room.Add(Bot(room, level, camp), camp); Broadcast(room, NativeRoomWire.Enter(room)); break; }
+                case "bot_policy":
+                    { var room = Waiting(true, true); int camp = Camp(); string policy = data.GetProperty("bot_ai").GetString() ?? "";
+                        if (policy is not ("legacy" or "elite_v1")) throw new ArgumentException("AI bot không hợp lệ."); room.Policies[camp.ToString(System.Globalization.CultureInfo.InvariantCulture)] = policy; room.Changed(true); break; }
+                case "invite":
+                    { var room = Waiting(true); long target = Target();
+                        if (target == peer.Id || !_peers.TryGetValue(target, out var recipient) || !recipient.Connected || RoomFor(target) is not null) throw new InvalidOperationException("Người chơi đang bận.");
+                        int slot = room.JoinSlot(data.TryGetProperty("camp", out _) ? Camp() : null);
+                        if (!_invites.Values.Any(i => i.RoomId == room.Id && i.To == target))
+                        { if (_invites.Values.Count(i => i.To == target) >= 10) throw new InvalidOperationException("Người chơi có quá nhiều lời mời.");
+                            string id = "inv-" + Guid.NewGuid().ToString("N"); _invites.Add(id, new(id, room.Id, peer.Id, target, recipient.Generation, peer.Profile.State.Name, slot < 5 ? 1 : 2, checked(now + 60000))); } break; }
+                case "accept": case "decline":
+                    { string id = data.GetProperty("invite_id").GetString() ?? "";
+                        if (!_invites.TryGetValue(id, out var invite) || invite.To != peer.Id || invite.Generation != peer.Generation || invite.Expires <= now) throw new InvalidOperationException("Lời mời hết hạn hoặc không thuộc phiên này.");
+                        if (action == "accept") Join(peer, _rooms[invite.RoomId], invite.Camp); _invites.Remove(id); break; }
+                default: throw new ArgumentException("Ghép hạng và thao tác này chưa chuyển xong.");
+            }
+            peer.Requests[request] = fingerprint;
+            if (peer.Requests.Count > 128) peer.Requests.Remove(peer.Requests.Keys.First());
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or UnauthorizedAccessException or KeyNotFoundException or FormatException or OverflowException) { error = e.Message; }
+        Publish(peer, Snapshot(peer, request, action, now, error)); Notify();
+    }
+}

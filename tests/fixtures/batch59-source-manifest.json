@@ -1,0 +1,598 @@
+{
+  "scope": "Source backend state only; not browser art/allskins/AI/fullgame/originalcommercialserver certification.",
+  "newKits": [
+    "gilgamesh",
+    "kirito",
+    "mikasa",
+    "minion",
+    "mulan",
+    "optimus",
+    "saitama",
+    "sniper",
+    "songoku",
+    "swordgod"
+  ],
+  "cases": [
+    {
+      "file": "python-gilgamesh-builds-duel-golden.json",
+      "sha256": "7bda52e8c4b322798c22ead6c6235d8f49f7f397a96f6080b67ff4e836b33ebd",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "gilgamesh": "06f5c174b56c4e689b81ed542456285e655f26fb172b10c50e843006ef7f4b6c"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-gilgamesh-duel-golden.json",
+      "sha256": "dd9285982629977e747048c4a5634d5f681b1b980cca6eab3e7a4389cf5e0358",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "gilgamesh": "06f5c174b56c4e689b81ed542456285e655f26fb172b10c50e843006ef7f4b6c"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-gilgamesh-edge-builds-duel-golden.json",
+      "sha256": "2dce7070323966c9672e209ab47f8461c2f9b0b49e690aa384a05259f14eeab5",
+      "checkpoints": 23,
+      "sourceSha256": {
+        "gilgamesh": "06f5c174b56c4e689b81ed542456285e655f26fb172b10c50e843006ef7f4b6c"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-gilgamesh-edge-duel-golden.json",
+      "sha256": "ea75cfafc37d44d9595aef94b6fbd892c7098e20645e78f8ca4ef79a7847f52d",
+      "checkpoints": 23,
+      "sourceSha256": {
+        "gilgamesh": "06f5c174b56c4e689b81ed542456285e655f26fb172b10c50e843006ef7f4b6c"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-gilgamesh-mikasa-builds-duel-golden.json",
+      "sha256": "f414ac4233907b0edd2c133e15ffc4098a84b367b8a2bbe0d327fc4188a79c8f",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "gilgamesh": "06f5c174b56c4e689b81ed542456285e655f26fb172b10c50e843006ef7f4b6c",
+        "mikasa": "9ecd8ba3790e8d7977fb41671e866fef9744835fe3fc494d053fdfb1bf4601b3"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-gilgamesh-mikasa-duel-golden.json",
+      "sha256": "af3dba1e3ea7467f37f37c210d8d1bc4c4220672105c67aa4a25051111b85f23",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "mikasa": "9ecd8ba3790e8d7977fb41671e866fef9744835fe3fc494d053fdfb1bf4601b3",
+        "gilgamesh": "06f5c174b56c4e689b81ed542456285e655f26fb172b10c50e843006ef7f4b6c"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-kirito-builds-duel-golden.json",
+      "sha256": "edd897938233d48ce03bff85cb0ab03bfe0c9ae908b1ea3a73120f1e73499ac8",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "kirito": "908401f9175e7f30c66fd876a9afa132bc919912abf6a190767392ae91686204"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-kirito-duel-golden.json",
+      "sha256": "e359cce8ec453b2190b8e652a30433b1d38695fcb98e50f79397a55e3d21224e",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "kirito": "908401f9175e7f30c66fd876a9afa132bc919912abf6a190767392ae91686204"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-kirito-edge-builds-duel-golden.json",
+      "sha256": "b64dcefccc4416305270a6499728bf7499b21e59bba67a0d11d1c386aef2a0d3",
+      "checkpoints": 24,
+      "sourceSha256": {
+        "kirito": "908401f9175e7f30c66fd876a9afa132bc919912abf6a190767392ae91686204"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-kirito-edge-duel-golden.json",
+      "sha256": "25259ee7137a80084fc9bd232e2b2d81f3f937c659f440965ce70c1cddb06b7d",
+      "checkpoints": 24,
+      "sourceSha256": {
+        "kirito": "908401f9175e7f30c66fd876a9afa132bc919912abf6a190767392ae91686204"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-kirito-gilgamesh-builds-duel-golden.json",
+      "sha256": "d8ab718fa36f03b70c6596ff1b0bdbb251601bfe388857a8fe069590723193ce",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "kirito": "908401f9175e7f30c66fd876a9afa132bc919912abf6a190767392ae91686204",
+        "gilgamesh": "06f5c174b56c4e689b81ed542456285e655f26fb172b10c50e843006ef7f4b6c"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-kirito-gilgamesh-duel-golden.json",
+      "sha256": "af6ea5a05975cabc949f439fc8fe166dc9a7992aa39b909cf276c677c82870a4",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "gilgamesh": "06f5c174b56c4e689b81ed542456285e655f26fb172b10c50e843006ef7f4b6c",
+        "kirito": "908401f9175e7f30c66fd876a9afa132bc919912abf6a190767392ae91686204"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-mikasa-builds-duel-golden.json",
+      "sha256": "4b639295f98b49cd1c8808ee082313332ac5f7180fb3e748c74f57f528d38136",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "mikasa": "9ecd8ba3790e8d7977fb41671e866fef9744835fe3fc494d053fdfb1bf4601b3"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-mikasa-duel-golden.json",
+      "sha256": "dd7e7821a0847ced942d14af3920a1dcf10fb2a3aec3002242350312db3f55fa",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "mikasa": "9ecd8ba3790e8d7977fb41671e866fef9744835fe3fc494d053fdfb1bf4601b3"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-mikasa-edge-builds-duel-golden.json",
+      "sha256": "e623a454b6e5ea6a628b9e6c369b97568b537b335bacd94df6a54302e4d29a52",
+      "checkpoints": 23,
+      "sourceSha256": {
+        "mikasa": "9ecd8ba3790e8d7977fb41671e866fef9744835fe3fc494d053fdfb1bf4601b3"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-mikasa-edge-duel-golden.json",
+      "sha256": "8e42990aeaee4df86ed64edb372cb54894af28d0302dbace6bcce73f0309def8",
+      "checkpoints": 23,
+      "sourceSha256": {
+        "mikasa": "9ecd8ba3790e8d7977fb41671e866fef9744835fe3fc494d053fdfb1bf4601b3"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-mikasa-lubu-builds-duel-golden.json",
+      "sha256": "3f6965e9dfb06f5339bff59d70942765d4629f49a50c3dccab37613e3bf2b4aa",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "lubu": "a8ef3d08f34e3df681c10db567a9ecd7e45cbdf0ab69ee9ccd7dc38167823e41",
+        "mikasa": "9ecd8ba3790e8d7977fb41671e866fef9744835fe3fc494d053fdfb1bf4601b3"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-mikasa-lubu-duel-golden.json",
+      "sha256": "d06a24ec1dfa30907e24b4caa22a6642ddbf168d19b62446ae751ecb4415c1fc",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "lubu": "a8ef3d08f34e3df681c10db567a9ecd7e45cbdf0ab69ee9ccd7dc38167823e41",
+        "mikasa": "9ecd8ba3790e8d7977fb41671e866fef9744835fe3fc494d053fdfb1bf4601b3"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-minion-builds-duel-golden.json",
+      "sha256": "08ce13954b2d35de796edee2a083326acc4e2ece1af60fa376bf0c9fefe64f0b",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "minion": "ed7a006f59a8b5e26ea22a7907342926f57d3d6f8384e80b229fbfa53b64f3e1"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-minion-duel-golden.json",
+      "sha256": "8cd315582f4e552e37ac4d47698b9c9172476858e49ce9aed864e9aec26d050b",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "minion": "ed7a006f59a8b5e26ea22a7907342926f57d3d6f8384e80b229fbfa53b64f3e1"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-minion-edge-builds-duel-golden.json",
+      "sha256": "77d9c8991292136607d3f8279e72a65eee67ce4dbede34999ce6a158056273fb",
+      "checkpoints": 23,
+      "sourceSha256": {
+        "minion": "ed7a006f59a8b5e26ea22a7907342926f57d3d6f8384e80b229fbfa53b64f3e1"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-minion-edge-duel-golden.json",
+      "sha256": "7e9a08b7fb5e3969d5f29599ebab8c3d1c67f01660fb930ba53eb4e87c00ad37",
+      "checkpoints": 23,
+      "sourceSha256": {
+        "minion": "ed7a006f59a8b5e26ea22a7907342926f57d3d6f8384e80b229fbfa53b64f3e1"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-minion-summons-builds-duel-golden.json",
+      "sha256": "e4457bd819c37c642a96f018ccd888da14d7c805f462d1b798c5243ed8eae9dc",
+      "checkpoints": 20,
+      "sourceSha256": {
+        "minion": "ed7a006f59a8b5e26ea22a7907342926f57d3d6f8384e80b229fbfa53b64f3e1"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-minion-summons-duel-golden.json",
+      "sha256": "ce33c2c0c7c5197c91386e8efa8f08f4edf8c10b7464577fcf660a0d13dec08b",
+      "checkpoints": 20,
+      "sourceSha256": {
+        "minion": "ed7a006f59a8b5e26ea22a7907342926f57d3d6f8384e80b229fbfa53b64f3e1"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-minion-swordgod-builds-duel-golden.json",
+      "sha256": "50c4ecac0e2bbbbcf477b2054b2a6550a078f93f4adb0c785b57d3428cc26038",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "swordgod": "5f2531a7a8f5078b4cefd2831a3a221fa791d202d766472ba57aa66cf903498e",
+        "minion": "ed7a006f59a8b5e26ea22a7907342926f57d3d6f8384e80b229fbfa53b64f3e1"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-minion-swordgod-duel-golden.json",
+      "sha256": "4a125bc03084f589ac372ab46abf279f7d1433cd93d6e48b385ee41cddbfa9a3",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "minion": "ed7a006f59a8b5e26ea22a7907342926f57d3d6f8384e80b229fbfa53b64f3e1",
+        "swordgod": "5f2531a7a8f5078b4cefd2831a3a221fa791d202d766472ba57aa66cf903498e"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-mulan-builds-duel-golden.json",
+      "sha256": "24aec07e7671ca5949b0c09c80f2ab8cf002d0ee5382441e476037a0521c78cf",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "mulan": "5a3257dedeef03c6d2e41929554de55185e02b291a482fd94fd3f8f27add8c12"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-mulan-duel-golden.json",
+      "sha256": "0e3ce384cae76e786af0197bba8ff4a32db04ba84ca32c64244f003e8f4c0660",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "mulan": "5a3257dedeef03c6d2e41929554de55185e02b291a482fd94fd3f8f27add8c12"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-mulan-edge-builds-duel-golden.json",
+      "sha256": "bff8d6e61a85f80e0fb236ceb669d32338509d46e3caddc4fcc33a5b2963cc8a",
+      "checkpoints": 24,
+      "sourceSha256": {
+        "mulan": "5a3257dedeef03c6d2e41929554de55185e02b291a482fd94fd3f8f27add8c12"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-mulan-edge-duel-golden.json",
+      "sha256": "c2976ec96bf714a9789d3ab8f5ed32903ea4e3dec1c94db71750802e9eb24838",
+      "checkpoints": 24,
+      "sourceSha256": {
+        "mulan": "5a3257dedeef03c6d2e41929554de55185e02b291a482fd94fd3f8f27add8c12"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-mulan-kirito-builds-duel-golden.json",
+      "sha256": "d78c15b8f2e9c99e610619006b79bb9c647e1d65d833cec9f5880df46099e244",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "kirito": "908401f9175e7f30c66fd876a9afa132bc919912abf6a190767392ae91686204",
+        "mulan": "5a3257dedeef03c6d2e41929554de55185e02b291a482fd94fd3f8f27add8c12"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-mulan-kirito-duel-golden.json",
+      "sha256": "f5dc333b06f5d979279577187f0cbcb53646b91eb251999df69be76c91cff38e",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "kirito": "908401f9175e7f30c66fd876a9afa132bc919912abf6a190767392ae91686204",
+        "mulan": "5a3257dedeef03c6d2e41929554de55185e02b291a482fd94fd3f8f27add8c12"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-optimus-builds-duel-golden.json",
+      "sha256": "5d2dd6beb1c0fbba69b99aa5710e22c7f86dc7ede7e945755ea78238e979db36",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "optimus": "ec398ebb13b1a30a1aeb33d007d6db5495938c7cec421c2aaaef4da78c4d397d"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-optimus-duel-golden.json",
+      "sha256": "09b15c5779b4eb675d3bbacba4e86bcb2025540a768eca0261b3ee62adc3e2dc",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "optimus": "ec398ebb13b1a30a1aeb33d007d6db5495938c7cec421c2aaaef4da78c4d397d"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-optimus-edge-builds-duel-golden.json",
+      "sha256": "c605d4b6cc69a43c21703414f54286b2def4d4bb8fe01bfdc8b9b0f9bc5e3840",
+      "checkpoints": 45,
+      "sourceSha256": {
+        "optimus": "ec398ebb13b1a30a1aeb33d007d6db5495938c7cec421c2aaaef4da78c4d397d"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-optimus-edge-duel-golden.json",
+      "sha256": "fe15a96b8b5ff6e3c17a827750e1a6b76d6413670949b7b31cbc3627be72e1bd",
+      "checkpoints": 45,
+      "sourceSha256": {
+        "optimus": "ec398ebb13b1a30a1aeb33d007d6db5495938c7cec421c2aaaef4da78c4d397d"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-optimus-minion-builds-duel-golden.json",
+      "sha256": "7e44035694f3cbb0703928d04f0b2c2c211310cb85cc3049e525afd493c48e49",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "optimus": "ec398ebb13b1a30a1aeb33d007d6db5495938c7cec421c2aaaef4da78c4d397d",
+        "minion": "ed7a006f59a8b5e26ea22a7907342926f57d3d6f8384e80b229fbfa53b64f3e1"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-optimus-minion-duel-golden.json",
+      "sha256": "5f7748031791919286bfd8190559a41f614747156d80bda9219987a6de357bf5",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "optimus": "ec398ebb13b1a30a1aeb33d007d6db5495938c7cec421c2aaaef4da78c4d397d",
+        "minion": "ed7a006f59a8b5e26ea22a7907342926f57d3d6f8384e80b229fbfa53b64f3e1"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-saitama-builds-duel-golden.json",
+      "sha256": "73375072cb9b703ca2695370bca7a6c3fb3a147b170f540d8b51e2d26284e112",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "saitama": "cbf9e5249d466058bf6fc9416685033756b4b51378b81f60a90bbdaceb93dc3b"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-saitama-duel-golden.json",
+      "sha256": "eca675ae9d2a74f4e392488865d88ad2b6a9f1c0e90a9942191aea65710614c0",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "saitama": "cbf9e5249d466058bf6fc9416685033756b4b51378b81f60a90bbdaceb93dc3b"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-saitama-edge-builds-duel-golden.json",
+      "sha256": "6058df7954f2c3045957b13afe515e03b9bd4f0b5286229532c5b2bd14efbc3c",
+      "checkpoints": 24,
+      "sourceSha256": {
+        "saitama": "cbf9e5249d466058bf6fc9416685033756b4b51378b81f60a90bbdaceb93dc3b"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-saitama-edge-duel-golden.json",
+      "sha256": "266980003035dac23e6f5123adc27c8729efba6a4b5c0ebb4bec942c9db86225",
+      "checkpoints": 24,
+      "sourceSha256": {
+        "saitama": "cbf9e5249d466058bf6fc9416685033756b4b51378b81f60a90bbdaceb93dc3b"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-saitama-sniper-builds-duel-golden.json",
+      "sha256": "64c2b6a52595b250d1c37d28b8def0ecdddfbd4f26424588902d21e6fffd8c0d",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "sniper": "f97fca87da6d15af58bf3dafa8623638ff5a730a4eebbf8d6dab43555a25b2c4",
+        "saitama": "cbf9e5249d466058bf6fc9416685033756b4b51378b81f60a90bbdaceb93dc3b"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-saitama-sniper-duel-golden.json",
+      "sha256": "36ce0330bda0da5cbf43ddad31aef777f2a9d940f0f45444957823a30da38b09",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "saitama": "cbf9e5249d466058bf6fc9416685033756b4b51378b81f60a90bbdaceb93dc3b",
+        "sniper": "f97fca87da6d15af58bf3dafa8623638ff5a730a4eebbf8d6dab43555a25b2c4"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-sniper-builds-duel-golden.json",
+      "sha256": "1d624fdb90319ea123ed25958451f16f72e1457a0460d1ea185c6f32f29065ac",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "sniper": "f97fca87da6d15af58bf3dafa8623638ff5a730a4eebbf8d6dab43555a25b2c4"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-sniper-duel-golden.json",
+      "sha256": "4a0e75c8206621d5e68fd275bade7e7ec5c078ffc4c103e2d2bf59833fee24c5",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "sniper": "f97fca87da6d15af58bf3dafa8623638ff5a730a4eebbf8d6dab43555a25b2c4"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-sniper-edge-builds-duel-golden.json",
+      "sha256": "21b2dbb07e18be6b2bdfd028986877e6a2a1ef124becb43cfa423beb134fd864",
+      "checkpoints": 25,
+      "sourceSha256": {
+        "sniper": "f97fca87da6d15af58bf3dafa8623638ff5a730a4eebbf8d6dab43555a25b2c4"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-sniper-edge-duel-golden.json",
+      "sha256": "8f4241cdd1c6fc85990c7a98801ce89efe022f6264b2a8191421a521a3f51d49",
+      "checkpoints": 25,
+      "sourceSha256": {
+        "sniper": "f97fca87da6d15af58bf3dafa8623638ff5a730a4eebbf8d6dab43555a25b2c4"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-sniper-mulan-builds-duel-golden.json",
+      "sha256": "080dbe96c658f1e100a6dac3ddfedf73b633a9a3c8c922515d293907306fcfab",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "sniper": "f97fca87da6d15af58bf3dafa8623638ff5a730a4eebbf8d6dab43555a25b2c4",
+        "mulan": "5a3257dedeef03c6d2e41929554de55185e02b291a482fd94fd3f8f27add8c12"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-sniper-mulan-duel-golden.json",
+      "sha256": "b33ac377c953e7e4cb074ca2389c20fb114c870e47e692fe274e4e6d98101e5b",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "sniper": "f97fca87da6d15af58bf3dafa8623638ff5a730a4eebbf8d6dab43555a25b2c4",
+        "mulan": "5a3257dedeef03c6d2e41929554de55185e02b291a482fd94fd3f8f27add8c12"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-songoku-builds-duel-golden.json",
+      "sha256": "15b403e28f7549a0a0d351b195705561af98c0b438d93f353d7d7082af1c20b7",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "songoku": "662f45fd6a005492d1178d6c997e52369a4c62e763b93c21fcca3d454b700a22"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-songoku-duel-golden.json",
+      "sha256": "b797f8dbbc642aa01196926008f07bf47789afd8ba568c6bd78973ca8feb5a7d",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "songoku": "662f45fd6a005492d1178d6c997e52369a4c62e763b93c21fcca3d454b700a22"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-songoku-edge-builds-duel-golden.json",
+      "sha256": "0fb3d5f8bab56146d6884c2d937aa657d3708c58c1097c3485d516f714d2a608",
+      "checkpoints": 24,
+      "sourceSha256": {
+        "songoku": "662f45fd6a005492d1178d6c997e52369a4c62e763b93c21fcca3d454b700a22"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-songoku-edge-duel-golden.json",
+      "sha256": "3257b5033a7200f02d2c1e156f5849ec250d4bd544ebac8b0768fc6ec3f40049",
+      "checkpoints": 24,
+      "sourceSha256": {
+        "songoku": "662f45fd6a005492d1178d6c997e52369a4c62e763b93c21fcca3d454b700a22"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-songoku-saitama-builds-duel-golden.json",
+      "sha256": "727c8152051538e424eb7581a348e33559b2d7b999f03d128f84b0fd72e6118b",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "saitama": "cbf9e5249d466058bf6fc9416685033756b4b51378b81f60a90bbdaceb93dc3b",
+        "songoku": "662f45fd6a005492d1178d6c997e52369a4c62e763b93c21fcca3d454b700a22"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-songoku-saitama-duel-golden.json",
+      "sha256": "f8511598e9501d21b3465e1eeecf2827d525215c0619bcbcd6d934738059e7ce",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "saitama": "cbf9e5249d466058bf6fc9416685033756b4b51378b81f60a90bbdaceb93dc3b",
+        "songoku": "662f45fd6a005492d1178d6c997e52369a4c62e763b93c21fcca3d454b700a22"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-swordgod-builds-duel-golden.json",
+      "sha256": "1c5a77f07266c6023545a472946a48bdbd62605860ba87c425477d3638320e94",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "swordgod": "5f2531a7a8f5078b4cefd2831a3a221fa791d202d766472ba57aa66cf903498e"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-swordgod-duel-golden.json",
+      "sha256": "81abf1ce8a3ee52fd0e8d93bd5a33d7c4ec9b5f4e3c92edaa76bd9fec3c534b2",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "swordgod": "5f2531a7a8f5078b4cefd2831a3a221fa791d202d766472ba57aa66cf903498e"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-swordgod-edge-builds-duel-golden.json",
+      "sha256": "d3493476e512675285d8c2e1a7d676601fe4b53f3e777de805e58b902b7bd5f9",
+      "checkpoints": 24,
+      "sourceSha256": {
+        "swordgod": "5f2531a7a8f5078b4cefd2831a3a221fa791d202d766472ba57aa66cf903498e"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-swordgod-edge-duel-golden.json",
+      "sha256": "64f278165f6198b9f766b5fd6bc0e64f6241dd03a1b97f7d75739d763a6d8061",
+      "checkpoints": 24,
+      "sourceSha256": {
+        "swordgod": "5f2531a7a8f5078b4cefd2831a3a221fa791d202d766472ba57aa66cf903498e"
+      },
+      "builds": false
+    },
+    {
+      "file": "python-swordgod-songoku-builds-duel-golden.json",
+      "sha256": "66c7ecbd30e017180e75c8187fb6eddb2e8391546bb7dafe86e80bc6d8ac7c00",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "swordgod": "5f2531a7a8f5078b4cefd2831a3a221fa791d202d766472ba57aa66cf903498e",
+        "songoku": "662f45fd6a005492d1178d6c997e52369a4c62e763b93c21fcca3d454b700a22"
+      },
+      "builds": true
+    },
+    {
+      "file": "python-swordgod-songoku-duel-golden.json",
+      "sha256": "4b2d081e58a39d745224dbc63ae6b884534c3099a52abafa6dbf1282a815ddd5",
+      "checkpoints": 324,
+      "sourceSha256": {
+        "swordgod": "5f2531a7a8f5078b4cefd2831a3a221fa791d202d766472ba57aa66cf903498e",
+        "songoku": "662f45fd6a005492d1178d6c997e52369a4c62e763b93c21fcca3d454b700a22"
+      },
+      "builds": false
+    }
+  ],
+  "caseCount": 62,
+  "stateCheckpoints": 13518,
+  "directChecks": 56
+}
