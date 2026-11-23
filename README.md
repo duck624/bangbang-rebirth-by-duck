@@ -2,6 +2,8 @@
 
 Source riêng tại `D:\source game\BangBang-CSharp`. Bản Python và Duck Arena cũ giữ nguyên.
 
+**Bàn giao SA & DevOps (24/11/2026):** code beta mới nhất ở nhánh `fix/result-return-flow`, runtime đã kiểm tại `dcc335e`. Đọc [tài liệu bàn giao triển khai](docs/SA-DEVOPS-HANDOFF.md) để lấy đúng nhánh, chuẩn bị bộ asset riêng và kiểm các yêu cầu HTTPS/proxy, PostgreSQL, key ring, backup và quota miễn phí. Clone Git chưa gồm asset khoảng 3 GB; chưa có dịch vụ cloud được tạo trong đợt bàn giao.
+
 **Kiểm trực tiếp hai client (24/11/2026):** đã chơi đến kết quả thật trên Việt Dã/Vật Tổ và tạo phòng tiếp theo. Phát hiện và sửa nút Về sảnh gửi nhầm lệnh613 qua API hồ sơ; nay dùng đúng GATE. Hồi quy adapter/phòng/91tank/22map PASS trên PostgreSQL thử. Xem [biên bản và phạm vi nghiệm thu](docs/LIVE-DUEL-QA.md). Đây là hai client trên cùng máy, chưa chứng nhận kết nối khác Wi-Fi.
 
 **Ổn định phiên (23/11/2026):** nhánh `fix/session-lifecycle` sửa kết nối lại bị kẹt thao tác, đóng GATE đúng handshake và gom frame đang sẵn khi gửi. Đã kiểm rời/chọn/tải map rồi vào trận tiếp, kết nối lại cùng trận và giữ nguyên profile/mua đồ qua restart PostgreSQL. Bộ kiểm TCP cũng sửa lỗi đọc payload127byte gây ngắt1006 giả. Full Smoke PostgreSQL PASS2015C#/HTTP,93DBcontracts,89trận/91kit và23vòng22map; [xem phạm vi và bằng chứng](docs/SESSION-LIFECYCLE.md). Sau khi khởi động lại server, dùng Ctrl+F5 trên tab game.

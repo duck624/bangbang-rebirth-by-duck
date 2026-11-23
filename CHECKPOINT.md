@@ -1,3 +1,11 @@
+# HANDOFF 24/11/2026 — GitHub and SA & DevOps documentation
+
+User explicitly authorized push latest code and consolidate documentation for them to send to SA & DevOps game. Runtime branch fix/result-return-flow at dcc335e successfully pushed to origin and remote exact SHA verified. main and prior branch refs unchanged. Outgoing4commits scanned:1083unique blobs contained no local PG admin/game passwords; data/.run/client/www excluded. No cloud service/deploy/account creation/asset upload/DB transfer authorized in this handoff.
+
+New docs/SA-DEVOPS-HANDOFF.md covers repo/branch/commit, readiness scope, .NET10/PG16/HTML5GATE, one replica/in-memory room restart limit, missing ignored assets3101MiB+content55.3MiB, clean asset handoff, publish/layout/env, role/bootstrap/backup/keyring, unimplemented trusted forwarded headers/readiness, free-quota gates and server acceptance. README links to it; section12 contains a ready-to-copy prompt. User said they will send it to SA chat, so no thread message sent. Historical tests not rerun for documentation-only changes. Need final document link/privacy/diff check, docs conventional commit, push same branch and exact remote verification. No merge/forcepush/ZIP or data/source mutation. Wait for new instruction after final handoff. Historical checkpoints below.
+
+---
+
 # VERIFIED 24/11/2026 — actual browser result/next-match QA
 
 Branch fix/result-return-flow fromadf420f. User asked us to verify1vs1 and explicitly allowed a browser window/two test accounts. Browser work COMPLETE; ::browser-complete emitted. Two IAB origins127/localhost preserve separate cookies. Played actual map7room22771410:00draw and map18room5298963:30draw; bothresults observed. Actual WASD/click/Space/R, HP/CD/MP changes, hostreload and guestclose/reopen recovered same match. Found GUI Vềsảnh failure: C# adapter request whitelist omitted613 so sent result ACK via HTTP profile API, rightly rejected by room guard. Added ONLY613 to native route; new tests/result-return.test.mjs reproducesbeforeFAIL/afterPASS, wiredSmoke. Reloaded to load fix at firstresult; secondfullresult->lobby and thirdroom723278created/joined without reload. Proof/screenshots in D run. QA accounts logged out, tabs closed, viewport restored; no browser remains to drive.
