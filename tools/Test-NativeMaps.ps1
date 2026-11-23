@@ -26,6 +26,6 @@ try{
  if(!$ready){throw 'Isolated server health failed'}
  node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/native-map.test.mjs') $projectRoot $url 2>&1 | Tee-Object -FilePath (Join-Path $runRoot 'native-maps.log')
  if($LASTEXITCODE -ne 0){throw ('Native maps failed: '+$runRoot)}
- @{result='PASS';url=$url;dataIsolated=$true;pixelQa=$false;maps=@(4,7,34)}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $runRoot 'result.json') -Encoding utf8
+ @{result='PASS';url=$url;dataIsolated=$true;pixelQa=$false;maps=@(1,4,7,9,10,12,14,17,18,19,20,21,30,34,35,36,37,40,50,70,169,170)}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $runRoot 'result.json') -Encoding utf8
  Write-Host ('PASS native maps: '+$runRoot)
 }finally{if(!$serverProcess.HasExited){Stop-Process -Id $serverProcess.Id}}

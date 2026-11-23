@@ -1,5 +1,5 @@
 {
-  "milestone": "M3-source-kit-integration-partial-port",
+  "milestone": "M3-all22-source-pvp-maps-backend-composite-accepted",
   "date": "2026-11-23",
   "fullGamePortComplete": false,
   "rule": "No percent inferred from code/asset counts. No module is complete until original runtime and regression evidence cover the full module.",
@@ -186,12 +186,13 @@
     "multiplayer_rooms.py": {
       "status": "partial",
       "scope": "Cookie-authenticated native binary WebSocket rooms, ten seats/two camps, six-digit codes, readiness, host transfer, revision-checked team/bot changes, invitations and selection with original JS reducers.",
-      "remaining": "Rank queue/reservations, complete replay cache, settlement and complete mode-specific reconnect are pending. Start opens only map101 two-human Zoro/Ichigo trial; other kits/modes remain blocked.",
+      "remaining": "Rank queue/reservations, complete replay cache and unported mode-specific reconnect remain pending. Human-room controller availability is explicitly gated by NativeBattleSession.MapIds, not catalog entries.",
       "implementation": [
         "src/BangBang.Domain/MatchRoom.cs",
         "src/BangBang.Application/NativeRooms.cs",
         "src/BangBang.Application/NativeRoomWire.cs",
-        "src/BangBang.Server/NativeGameSocket.cs"
+        "src/BangBang.Server/NativeGameSocket.cs",
+        "src/BangBang.Application/NativeOutputQueue.cs"
       ]
     },
     "sixcube_server.py": {
@@ -250,8 +251,8 @@
     },
     "battle_runtime.py": {
       "status": "partial",
-      "scope": "Explicit-time map101 kernel with nineteen explicit source kits; actor/buff/shield/HP/respawn, custom flights and actor hooks for stats/speed, existed-aware removals, signed stat loans, damage floors and live form/lethal separation. Optional range/armor/crit/vamp policies retain previous defaults. Actual-source checkpoints compare state, object presentation and RNG consumption where required. No generic fallback.",
-      "remaining": "PK/PvE controllers, remaining kits, broader redirects/death-prevention/hooks and all-mode interactions pending. Map101 lacks renderer art; backend tests are not browser playable.",
+      "scope": "Explicit-time native battle kernel for91kits and22PvP controllers, stable object IDs, life/version-bound timers, separate NPC casts, source damage/visibility and clean survival reconstruction.",
+      "remaining": "PvE/boss, full native service protocols, disk battle checkpoints, all-mode/skin interactions and commercial-server certification remain incomplete.",
       "implementation": [
         "src/BangBang.Domain/SourceBattleArena.cs",
         "src/BangBang.Domain/SourceActorState.cs",
@@ -298,12 +299,13 @@
     },
     "multiplayer_battle.py": {
       "status": "partial",
-      "scope": "Authenticated actor binding/load barrier for map101; explicit nineteen-kit/56active registry and C514 aim. Original-JS real sockets passed17load/damage/leave/newroom cycles and same-room reconnect preserving HP. Local two-human cookie WebSocket scope, not victory/results-controller acceptance.",
-      "remaining": "Global room lock still needs scale/soak; full mode controllers/checkpoints/results/AI pending. Map101 cannot be rendered with current source assets.",
+      "scope": "Cookie-authenticated actor binding/load barrier,91source kits/268active slots; source PvP controllers/results/reconnect only for explicitly enabled maps. Ordered atomic entry/tick publication has a128batch/2MiBpending-byte limit; native ABI unchanged.",
+      "remaining": "Global room lock still needs scale/soak;7remaining PvP and all PvE/boss controllers, AI tank players and disk checkpoints pending after this six-map batch. Browser visual scope must be reported separately. Map101 retains missing-art guard.",
       "implementation": [
         "src/BangBang.Application/NativeBattleSession.cs",
         "src/BangBang.Application/NativeRooms.cs",
-        "src/BangBang.Server/NativeBattleWorker.cs"
+        "src/BangBang.Server/NativeBattleWorker.cs",
+        "src/BangBang.Application/NativeOutputQueue.cs"
       ]
     },
     "combat_data.py": {
@@ -1035,27 +1037,176 @@
         "src/BangBang.Domain/KakashiSourceKit.cs",
         "src/BangBang.Domain/SourceBorrowSession.cs"
       ]
+    },
+    "pk_rules.py": {
+      "status": "partial",
+      "scope": "Local source22PvP match scoring/stats/assists/streaks, timer policies, separate base/capture/survival/escort settlement and result lifecycle.",
+      "remaining": "Permanent rank/reward economy, source disk checkpoint compatibility and commercial-server certification remain incomplete.",
+      "implementation": [
+        "src/BangBang.Domain/SourceMatchController.cs",
+        "src/BangBang.Application/NativeMatchPresentation.cs"
+      ]
+    },
+    "map_objects.py": {
+      "status": "partial",
+      "scope": "Vật cản quarter-hit, trạm sửa, vật phẩm, đạn scatter/burst, turret300/301, frozen chain explosion contacts và damage credit tách nguồn; source fixture actual classes.",
+      "remaining": "PvE script gates/ambushes and other mode-specific callbacks await the PvE phase; full browser/Internet acceptance is separate.",
+      "implementation": [
+        "src/BangBang.Domain/SourceMapObjects.cs",
+        "src/BangBang.Domain/SourceActorState.cs"
+      ]
+    },
+    "occupy_rules.py": {
+      "status": "partial",
+      "scope": "Capture/tie/locking/score tick/cap1000 và bonus3cờ; map7/9/10/37 sử dụng snapshot/delta gốc.",
+      "remaining": "AI assignments/goals chưa port; map170 cần hazard riêng trước khi mở.",
+      "implementation": [
+        "src/BangBang.Domain/SourceMatchController.cs",
+        "src/BangBang.Application/NativeMatchPresentation.cs"
+      ]
+    },
+    "cow_objectives.py": {
+      "status": "partial",
+      "scope": "Map20/36 route corners, opposite-camp herders, speed100+12, stop/stealth/carry buffs, score25/reset3s và no-HP snapshot.",
+      "remaining": "Source AI goal allocation còn pending; visual browser acceptance chưa có.",
+      "implementation": [
+        "src/BangBang.Domain/SourceMapObjectives.cs"
+      ]
+    },
+    "totem_objectives.py": {
+      "status": "partial",
+      "scope": "Map18 native AINpc/arms/level stats, own color, CC/support exclusions, score objective và30srespawn đã có actual-source traces.",
+      "remaining": "Source AI goal selector chưa chuyển; cần visual browser acceptance.",
+      "implementation": [
+        "src/BangBang.Domain/SourceMapObjectives.cs"
+      ]
+    },
+    "quicksand_map.py": {
+      "status": "partial",
+      "scope": "Map170 four source tornado spawn clocks, authored loop routes, notices/contact CC/no damage; permanent PvP bonuses preserved.",
+      "remaining": "Human-bot evasion policy not enabled; browser pixel QA pending.",
+      "implementation": [
+        "src/BangBang.Domain/SourceMapWinds.cs",
+        "src/BangBang.Domain/SourceMatchController.cs"
+      ]
+    },
+    "base_mode.py": {
+      "status": "partial",
+      "scope": "Four source PvP base maps12/14/50/169: source bases/locked turrets, battle-only EXP, map50 authored waves and Robot projectile splash.",
+      "remaining": "Human bot strategies/siege goals remain disabled; browser pixels and Internet not certified.",
+      "implementation": [
+        "src/BangBang.Domain/SourceBattleLevels.cs",
+        "src/BangBang.Domain/SourceMapRobots.cs",
+        "src/BangBang.Domain/SourceMatchController.cs"
+      ]
+    },
+    "battle_levels.py": {
+      "status": "partial",
+      "scope": "Base-only level1..20 stats/EXP rewards, source additive cooldown/build formula, charged use-lock exception and Nezha captured maxHP baseline.",
+      "remaining": "Original checkpoint-file compatibility, future guild/booster stat paths are not certified.",
+      "implementation": [
+        "src/BangBang.Domain/SourceBattleLevels.cs",
+        "src/BangBang.Domain/SourceActorState.cs"
+      ]
+    },
+    "robo_actions.py": {
+      "status": "partial",
+      "scope": "Map19/35 Robo, map1 Chief/Spider, map17 healing mascot and base50 wave variants; original delayed observations, patrols, attack identity and source respawn policies.",
+      "remaining": "Human-controlled tank bot strategies and commercial-server combat balance are not certified.",
+      "implementation": [
+        "src/BangBang.Domain/SourceMapRobots.cs"
+      ]
+    },
+    "bot_ai.py": {
+      "status": "partial",
+      "scope": "NPC-only legacy paths, bounded A*, visibility, delayed sensing and source attack context. Shared human vision excludes summons; Minion/Kurumi/Pumpkin retain their own source observable path.",
+      "remaining": "Player tank AI and full mode strategy policies remain disabled; this is not a full AI port.",
+      "implementation": [
+        "src/BangBang.Domain/SourceMapRobots.cs",
+        "src/BangBang.Domain/SourceNpcNavigation.cs"
+      ]
+    },
+    "map_portals.py": {
+      "status": "partial",
+      "scope": "Source map35 and40 portal entry/cooldown/legal landing and occupancy, including clean survival-round reset.",
+      "remaining": "Other future modes, Internet concurrency and commercial-server behavior are not certified.",
+      "implementation": [
+        "src/BangBang.Domain/SourceMatchController.cs"
+      ]
+    },
+    "fastfood_map.py": {
+      "status": "partial",
+      "scope": "Map17 mascots: source patrol, color, 10second healing300+5percent maxHP, CC/LOS filters and30second respawn.",
+      "remaining": "NPC/hazard formulas follow the local approved provisional source, not unverified commercial-server balance. Human tank AI, Internet/load benchmarks, browser pixels and complete original checkpoint/reward integration remain uncertified.",
+      "implementation": [
+        "src/BangBang.Domain/SourceMapRobots.cs"
+      ]
+    },
+    "maya_map.py": {
+      "status": "partial",
+      "scope": "Map1 bush visibility,90second chief quest, stable dormant spiders, crate activation, legal spawn and500physical self-destruct AoE.",
+      "remaining": "NPC/hazard formulas follow the local approved provisional source, not unverified commercial-server balance. Human tank AI, Internet/load benchmarks, browser pixels and complete original checkpoint/reward integration remain uncertified.",
+      "implementation": [
+        "src/BangBang.Domain/SourceMayaController.cs",
+        "src/BangBang.Domain/SourceMapRobots.cs"
+      ]
+    },
+    "lightning_map.py": {
+      "status": "partial",
+      "scope": "Map21 source energy pulse/cooldown and immortal home defenses, homing lightning up to5distinct targets, delayed version/life-bound150true damage.",
+      "remaining": "NPC/hazard formulas follow the local approved provisional source, not unverified commercial-server balance. Human tank AI, Internet/load benchmarks, browser pixels and complete original checkpoint/reward integration remain uncertified.",
+      "implementation": [
+        "src/BangBang.Domain/SourceEnergyKit.cs"
+      ]
+    },
+    "escort_mode.py": {
+      "status": "partial",
+      "scope": "Map70 own-camp escort, five-human capped speeds, contested stop, immediate escorted reduction, route progress,10second cart respawn and objective settlement.",
+      "remaining": "NPC/hazard formulas follow the local approved provisional source, not unverified commercial-server balance. Human tank AI, Internet/load benchmarks, browser pixels and complete original checkpoint/reward integration remain uncertified.",
+      "implementation": [
+        "src/BangBang.Domain/SourceBombCartKit.cs",
+        "src/BangBang.Domain/SourceMatchController.cs"
+      ]
+    },
+    "death_mode.py": {
+      "status": "partial",
+      "scope": "Map30/40 two-trophy survival with5second result, exact fraction tie-break, draw replay, clean constructor reset of all91kits, map30 collapse and native round packets.",
+      "remaining": "NPC/hazard formulas follow the local approved provisional source, not unverified commercial-server balance. Human tank AI, Internet/load benchmarks, browser pixels and complete original checkpoint/reward integration remain uncertified.",
+      "implementation": [
+        "src/BangBang.Domain/SourceSurvivalController.cs",
+        "src/BangBang.Domain/SourceBattleArena.cs",
+        "src/BangBang.Application/NativeBattlePresentation.cs"
+      ]
+    },
+    "death_city.py": {
+      "status": "partial",
+      "scope": "Map40 source baseline buffs, public-terrain vents, telegraph/burst/periodic true damage, radiation escalation/reset, zone vision and portal integration.",
+      "remaining": "NPC/hazard formulas follow the local approved provisional source, not unverified commercial-server balance. Human tank AI, Internet/load benchmarks, browser pixels and complete original checkpoint/reward integration remain uncertified.",
+      "implementation": [
+        "src/BangBang.Domain/SourceSurvivalController.cs",
+        "src/BangBang.Domain/SourceMatchController.cs"
+      ]
     }
   },
   "validation": {
     "date": "2026-11-23",
-    "fullSmoke": ".run/smoke-cd3285916f8241b9a3de22a8b72aa79e",
-    "checks": 1370,
+    "fullSmoke": ".run/smoke-d4d042278cfa473383ff49d52c96e76c",
+    "checks": 2012,
     "nativeKits": 91,
     "nativeActiveSlots": 268,
     "nativeMatchEntryExitCycles": 89,
-    "nativeCycleScope": "Explicit load, authoritative damage, leave/newroom and one same-room reconnect preserving damagedHP. Not acceptance of unfinished PK victory/results controllers.",
+    "nativeCycleScope": "Full baseline91kits89cycles+23mapcycles PASS. Final mascot-only delta: scoped21cases7790states/6contracts+129survivalchecks, followed by rebuilt23native map cycles. Composite acceptance, not a full2015check run.",
     "buildWarnings": 0,
     "buildErrors": 0,
     "originalJsAccountAdapter": "PASS",
     "originalJsNativeBackend": "PASS",
     "browserBattlePlayable": false,
-    "browserBlocker": "Map101 battle-art/dependency entry absent from original M6 renderer. Headless tests do not certify visual gameplay.",
+    "browserBlocker": "No browser UI was opened this turn; DOM-free source reducers/socket tests do not establish pixel QA. Prior user1vs1map18feedback retained.",
     "sourceAudit": {
       "modules": 237,
       "unchanged": true,
-      "partial": 125,
-      "pending": 112,
+      "partial": 142,
+      "pending": 95,
       "complete": 0
     },
     "batchTen": {
@@ -1217,6 +1368,142 @@
       "result": "PASS",
       "logs": ".run/smoke-cd3285916f8241b9a3de22a8b72aa79e",
       "scope": "Level6/map101 backend base kits; no all-skin/browser/AI/modes acceptance."
+    },
+    "previousFullSmoke91": {
+      "run": ".run/smoke-cd3285916f8241b9a3de22a8b72aa79e",
+      "checks": 1370
+    },
+    "mapsAcceptedBackend": {
+      "mapIds": [
+        1,
+        4,
+        7,
+        9,
+        10,
+        12,
+        14,
+        17,
+        18,
+        19,
+        20,
+        21,
+        30,
+        34,
+        35,
+        36,
+        37,
+        40,
+        50,
+        70,
+        169,
+        170
+      ],
+      "backendTrialOnly": [
+        101
+      ],
+      "humans": 10,
+      "bots": false,
+      "pixelQa": false,
+      "internetPlay": false,
+      "nativeMapCycles": 23,
+      "latestNativeRun": ".run/map-native-49e0f350069d4d158b9655473a9ddc57",
+      "objectiveReconnectMaps": [
+        18,
+        20,
+        36,
+        21,
+        70
+      ],
+      "remainingMainLayouts": {
+        "pvp": 0,
+        "pve": 49,
+        "worldBoss": 1
+      },
+      "hardPveAliases": 44
+    },
+    "previousFullSmoke9": {
+      "run": ".run/smoke-cfa7f744ba9949359f926e3999a76a4a",
+      "checks": 1695
+    },
+    "mapSecondSixAccepted": {
+      "branch": "feat/map-modes",
+      "newMaps": [
+        12,
+        14,
+        35,
+        50,
+        169,
+        170
+      ],
+      "sourceCases": 14,
+      "sourceStates": 2782,
+      "focusedResult": "PASS",
+      "focusedLog": ".run/map-next-source-checks.log",
+      "fullSmoke": "PASS",
+      "pvpFirst": true,
+      "pveWork": false,
+      "outputQueueFix": {
+        "implementation": "src/BangBang.Application/NativeOutputQueue.cs",
+        "atomicEntry": true,
+        "pendingByteLimit": 2097152,
+        "sourceWireFramesChanged": false,
+        "focusedContracts": "PASS400frameorder/bytebound/complete",
+        "reason": "Map14 entry exceeded previous128frame queue; now128ordered batches with2MiBhard pending-byte budget."
+      },
+      "fullSmokeRun": ".run/smoke-71accb31abe74ad28c6b5fd33d86c8e9",
+      "fullSmokeExitCode": 0,
+      "pvpMaps": 15,
+      "remainingPvPMaps": 7,
+      "remainingPvEMaps": 49,
+      "remainingWorldBossMaps": 1,
+      "nativeMapCycles": 16,
+      "visualQa": false,
+      "userReportedVisual": {
+        "map": 18,
+        "mode": "1vs1",
+        "result": "User says okay"
+      },
+      "internetPlay": false
+    },
+    "unreproducedNativeDisconnect": {
+      "run": ".run/map-native-fe7d578d5985462894f5bcb8e6b3acaf",
+      "symptom": "GATE closed during final-map loop; original protocol failure context not captured.",
+      "retry": ".run/map-native-49e0f350069d4d158b9655473a9ddc57",
+      "retryResult": "PASS23cycles",
+      "rootCauseKnown": false,
+      "testDiagnosticAdded": true
+    },
+    "mapFinalSevenAccepted": {
+      "branch": "feat/map-modes",
+      "newMaps": [
+        1,
+        17,
+        19,
+        21,
+        30,
+        40,
+        70
+      ],
+      "sourceCases": 21,
+      "sourceStates": 7790,
+      "focusedDirectContracts": 6,
+      "survivalContracts": 129,
+      "survivalKitResetCount": 91,
+      "focusedResult": "PASS",
+      "focusedLog": ".run/map-last-current-checks.log",
+      "survivalLog": ".run/map-last-current-survival.log",
+      "baselineFullSmoke": ".run/smoke-d4d042278cfa473383ff49d52c96e76c",
+      "baselineFullChecks": 2012,
+      "postBaselineDelta": "Mascot17 only: source speed-sync/respawn and no duplicate NPC snapshot. Final scoped C# checks and all23native map cycles rerun.",
+      "latestNativeRun": ".run/map-native-49e0f350069d4d158b9655473a9ddc57",
+      "nativeMapCycles": 23,
+      "nativeResult": "PASS",
+      "pvpMaps": 22,
+      "remainingPvPMaps": 0,
+      "pveWork": false,
+      "visualQa": false,
+      "internetPlay": false,
+      "fullGameComplete": false
     }
   }
 }

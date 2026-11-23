@@ -1,3 +1,27 @@
+# Current acceptance — all22PvP controllers,23/11/2026
+
+Completed last7maps1/17/19/21/30/40/70 on feat/map-modes. Composite acceptance: Full Smoke PASS2012checks/91kits89nativecycles/23mapcycles in `.run/smoke-d4d042278cfa473383ff49d52c96e76c`; final mascot-only delta then passed21sourcecases7790states+6contracts/129survivalcontracts and rebuilt23native-mapcycles in `.run/map-native-49e0f350069d4d158b9655473a9ddc57`. All22PvP open for2..10human players, AIguard retained. See MAPS.md for exact stages; do not imply a single full2015check run. No freshpixel/Internet/complete commercialserver claim. Remaining49PvE+1boss and44hard aliases, permanent rewards/checkpoints/AI awaitlater. Source237modules unchanged;142partial95pending0complete. NoZIP/push/userDB/vendor mutation.
+
+---
+
+# Current acceptance — six more PvP maps23/11/2026
+
+15realPvP maps accepted backend on feat/map-modes: previous4/7/9/10/18/20/34/36/37 plus12/14/35/50/169/170. Full Smoke PASS1793C#checks/account/garage/91kits89nativecycles/16actualasset-gatedmapcycles `.run/smoke-71accb31abe74ad28c6b5fd33d86c8e9`.14new actualPython cases2782states, plus12directcontracts. Four source base maps include battle-only progression, map50authored Robot waves;35patrol+portals;170tornadoes. Queue overflow on large map14entry fixed with atomic128batch/2MiBpending-byte publication; native frames preserved. Builds0warnings/errors.
+
+User specifically prioritizes PvP; remaining7PvP before49PvE+1boss and44hardaliases. AI for tank players, Internet, disk checkpoints/full skins remain pending. User reports ownmap18one-on-one okay. Agent browser check stopped before input because Windows helper could not verify Chrome URL, so no pixel QA claimed. Source237Python modules unchanged; audit136partial101pending0complete. No ZIP/push/personalDB/source/vendor/grant changes. See MAPS.md; sections below are historical evidence.
+
+---
+
+# Accepted six additional maps — 23/11/2026
+
+Branch `feat/map-modes`: maps9/10/37/18/20/36 added to the previous4/7/34. Actual source turret flights/streaks, chain explosions and damage credit, totem stats/color/30second respawn, cow/mine-cart routes/herding/reset and source map bonuses are ported. Native entry restores NPCs before their buffs. C613 result acknowledgement and a new match using the same peers are verified for each new map.
+
+Full Smoke PASS: `.run/smoke-cfa7f744ba9949359f926e3999a76a4a/result.json`, exit0. 1695 C# checks, original-JS account adapter and static garage audit, 91kit/89native battle cycles, plus ten map cycles covering all9maps and repeated map7. Objective reconnect tests18/20/36 PASS. Independent builds0warnings/errors. New source goldens:15cases/7031state checkpoints, including homing target disappearance and source friendly/enemy chain-explosion credit. Original237Python modules unchanged; sourceaudit131partial/106pending/0complete.
+
+Remaining63main layouts:13PvP,49PvE,1WorldBoss, plus44hard PvE request aliases. AI/visual browser battle/Internet/complete skins remain unaccepted. Tests execute original JS reducers over real local WebSockets without browser pixel QA. Map101 missing-art guard stays enabled. No packaging, pushes, paid services, source/vendor/userDB mutations or grant reset. See `MAPS.md` for current map scope. Tank milestones below are retained as history.
+
+---
+
 # Latest accepted batch91 — 23/11/2026
 
 All12remaining main-factory base kits implemented: LacLongQuan, Magneto, TimeGoddess, QuanVu, Zhuge, Erlang, Noel, Dracula, Doraemon, CaoCao, Daredevil, Kakashi. Registry91/268active slots, level6/map101backend scope. Full Smoke PASS1370.NET checks, original-JS account adapter, garage static audit and89native match entry/damage/leave cycles: `.run/smoke-cd3285916f8241b9a3de22a8b72aa79e`. Builds0warnings/errors;252sourcegolden cases/28692states and29directchecks. Includes90canonical donorE kits onKakashi, with private cooldowns/stock state, generation-bound events/pen snapshots, donor-passive exclusion and bounded copied-effect lifetime.

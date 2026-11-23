@@ -8,7 +8,7 @@ public static class NativeBattlePresentation
 {
     public static NativeActorSnapshot Actor(SourceActorState a, long now) => new(a.Id, a.Info.AccountId, a.Info.Name, a.Info.TankLevel, a.Camp, a.PositionAt(now),
         checked((int)a.Hp.CeilingInt64()), checked((int)a.MaxHp.CeilingInt64()), a.Mp, checked((int)a.BaseStat("iMp").TruncateInt64()),
-        checked((int)a.Shields.Where(s => s.ExpiresMs > now).Aggregate((SourceDecimal)0, (sum, s) => sum + s.Remaining).CeilingInt64()));
+        checked((int)a.Shields.Where(s => s.ExpiresMs > now).Aggregate((SourceDecimal)0, (sum, s) => sum + s.Remaining).CeilingInt64()), a.BattleLevel, a.BattleExperience);
     public static NativeSkillProps Props(SkillStatus status) => new(status.Skill, status.Slot, status.Count, checked((ulong)status.End), checked((ulong)status.NextCharge));
     public static IReadOnlyList<NativeSkillProps> Skills(SourceActorState a, long now)
     {
@@ -32,9 +32,12 @@ public static class NativeBattlePresentation
         var result = new List<SixcubeFrame> { NativeCombatWire.Entered(startSeconds) };
         result.AddRange(NativeCombatWire.Self(Actor(viewer, arena.Now), viewer.FireInterval(arena.Now), viewer.Speed(arena.Now), Skills(viewer, arena.Now)));
         result.Add(NativeCombatWire.Others(arena.Actors.Where(a => a != viewer && a.InRoom && a.Info.Summon is null).Select(a => Actor(a, arena.Now)).ToArray()));
+        var recovery = arena.PresentationSnapshot();
+        // Dựng NPC trước khi gửi buff/motion tham chiếu nó; bộ giảm trạng thái JS thay buff vector khi NPC_ADD.
+        result.AddRange(ForViewer(arena, viewerId, scene, recovery.Where(e => e.Fact is ObjectAddedFact).ToArray()));
         foreach (var a in arena.Actors.Where(a => a.InRoom)) foreach (var b in a.Buffs.Active(arena.Now))
             result.Add(BuffAdded(new(a.Id, b.Template, (uint)b.Instance, b.Stacks, b.Caster, b.End == long.MaxValue ? -1 : checked((int)Math.Max(0, b.End - arena.Now)))));
-        result.AddRange(ForViewer(arena, viewerId, scene, arena.PresentationSnapshot()));
+        result.AddRange(ForViewer(arena, viewerId, scene, recovery.Where(e => e.Fact is not ObjectAddedFact).ToArray()));
         // Source map101 has no PK score marker or invented PvE result data.
         return result;
     }
@@ -53,6 +56,10 @@ public static class NativeBattlePresentation
                 case BuffAddedFact b: result.Add(BuffAdded(b)); break;
                 case BuffRemovedFact b: result.Add(new(1559, w.U32(b.Owner).U32(b.Instance).Bytes())); break;
                 case BuffRefreshedFact b: result.Add(new(1581, w.U32(b.Instance).U32(unchecked((uint)b.Duration)).U8(b.Stacks).Bytes())); break;
+                case MatchRoundResetFact reset:
+                    foreach (var b in reset.Buffs) { using var remove = new NativeWriter(); result.Add(new(1559, remove.U32(b.Owner).U32(b.Instance).Bytes())); }
+                    result.Add(NativeCombatWire.Scene(removed: reset.Objects.Select(id => NativeCombatWire.Identifier(id)).ToArray()));
+                    result.AddRange(Entry(arena, viewerId, scene: scene, startSeconds: 0).Where(f => f.MessageId != 1586)); break;
                 case PositionFact p:
                     result.Add(p.Speed == 0 && p.Kind == 5 && p.Direction == 8 ? NativeCombatWire.Stop(scene, p.Owner, p.Position)
                         : NativeCombatWire.Scene(moves: [NativeCombatWire.Move(p.Owner, p.Position, p.Speed, p.Kind, p.Direction)])); break;
@@ -85,7 +92,7 @@ public static class NativeBattlePresentation
                     {
                         var snapshot = r.Snapshot; var actor = arena.Actor(snapshot.Info.ObjectId)!;
                         var view = new NativeActorSnapshot(snapshot.Info.ObjectId, snapshot.Info.AccountId, snapshot.Info.Name, snapshot.Info.TankLevel, snapshot.Info.Camp,
-                            snapshot.Position, snapshot.Hp, snapshot.MaxHp, snapshot.Mp, snapshot.MaxMp, snapshot.Shield);
+                            snapshot.Position, snapshot.Hp, snapshot.MaxHp, snapshot.Mp, snapshot.MaxMp, snapshot.Shield, actor.BattleLevel, actor.BattleExperience);
                         if (snapshot.Info.ObjectId == viewerId)
                         {
                             var bySlot = snapshot.Skills.ToDictionary(s => s.Slot);
@@ -104,9 +111,9 @@ public static class NativeBattlePresentation
                 case ObjectRemovedFact o:
                     result.Add(o.Destroyed ? NativeCombatWire.Scene(removed: [NativeCombatWire.Identifier(o.Id)]) : NativeCombatWire.Scene(expired: [NativeCombatWire.Identifier(o.Id)])); break;
                 default:
-                    var match=NativeMatchPresentation.Serialize(envelope.Fact,scene);
-                    if(match is null)throw new InvalidOperationException("Chưa có serializer cho hiệu ứng chiến đấu này.");
-                    result.Add(match);break;
+                    var match = NativeMatchPresentation.Serialize(envelope.Fact, scene);
+                    if (match is null) throw new InvalidOperationException("Chưa có serializer cho hiệu ứng chiến đấu này.");
+                    result.Add(match); break;
             }
         }
         return result;

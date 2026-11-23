@@ -85,10 +85,10 @@ static class MapRuleChecks
         repair.Actor(1)!.Position=new(1000,600);repair.Advance(9050);check(repair.Actor(1)!.Hp==SourceDecimal.Min(repair.Actor(1)!.MaxHp,damaged+repair.Actor(1)!.MaxHp*SourceDecimal.Parse(".2")),"Five captured 4-percent repair ticks continue after walking away");
         foreach(var (random,template) in new[]{(.01,105),(.2,106)})
         {
-            var ammo=Objects(random);ammo.Advance(4000);var shooter=ammo.Actor(1)!;shooter.Position=ammo.Map.Script!.AirDrops[0];ammo.Advance(61000);ammo.Drain();
-            int bullet=data.Row("TankBaseTemplate_table",("nTankId",shooter.Info.TankId)).Int("nBullet");var start=shooter.PositionAt(61000);ammo.Shoot(shooter,bullet,start,new(start.X+100,start.Y),10,"physical",basic:true);var instant=ammo.Drain().Count(e=>e.Fact is ProjectileFact);
+            var ammo=Objects(random);ammo.Advance(4000);var shooter=ammo.Actor(1)!;shooter.Position=ammo.Map.Script!.AirDrops[0];ammo.Advance(61050);ammo.Drain();
+            int bullet=data.Row("TankBaseTemplate_table",("nTankId",shooter.Info.TankId)).Int("nBullet");var start=shooter.PositionAt(61050);ammo.Shoot(shooter,bullet,start,new(start.X+100,start.Y),10,"physical",basic:true);var instant=ammo.Drain().Count(e=>e.Fact is ProjectileFact);
             check(instant==(template==105?3:1),$"Pickup{template} preserves source immediate scatter versus delayed burst");
-            if(template==106){ammo.Advance(61100);var first=ammo.Drain().Count(e=>e.Fact is ProjectileFact);ammo.Advance(61200);var second=ammo.Drain().Count(e=>e.Fact is ProjectileFact);check(first==1&&second==1,"Burst extras launch at separate 100/200ms source events");}
+            if(template==106){ammo.Advance(61150);var first=ammo.Drain().Count(e=>e.Fact is ProjectileFact);ammo.Advance(61250);var second=ammo.Drain().Count(e=>e.Fact is ProjectileFact);check(first==1&&second==1,"Burst extras launch at separate 100/200ms source events");}
         }
     }
 }

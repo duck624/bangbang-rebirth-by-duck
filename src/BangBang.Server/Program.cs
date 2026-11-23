@@ -104,7 +104,7 @@ app.MapGet("/api/migration", (IContentRepository repo) => new
     activeSkillsPorted = SourceKitRegistry.Capabilities.Sum(c => c.ActiveSkills),
     nativeBattleKits = SourceKitRegistry.Capabilities,
     battleScope = new { mapIds = NativeBattleSession.MapIds, tankIds = SourceKitRegistry.Capabilities.Select(c => c.TankId), humans = 10, bots = false,
-        browserMapCandidates = new[]{4,7,34}, backendOnlyMapIds=new[]{101},
+        browserMapCandidates = NativeBattleSession.MapIds.Where(id=>id!=101), backendOnlyMapIds=new[]{101},
         browserPlayable = false, assetBlocker = "Map101 lacks verified battle art/dependency manifest in the original M6 renderer.",
         runtime = "SourceBattleArena", originalCommercialParity = false, allModesVerified = false, pixelQa = false }
 });

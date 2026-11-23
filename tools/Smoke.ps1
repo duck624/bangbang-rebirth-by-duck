@@ -34,6 +34,8 @@ try {
     & $dotnet $testDll $projectRoot $url (Join-Path $runRoot 'data') | Tee-Object -LiteralPath (Join-Path $runRoot 'checks.log')
     $testExit=$LASTEXITCODE
     if($testExit -ne 0){throw ('Smoke failed; inspect '+$runRoot)}
+    & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/native-survival.test.mjs') $projectRoot 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'native-survival.log')
+    if($LASTEXITCODE -ne 0){throw ('Survival reducer failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests\client-adapter.test.mjs') $projectRoot $url 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'client-adapter.log')
     if($LASTEXITCODE -ne 0){throw ('Client adapter failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests\garage-portraits.test.mjs') $projectRoot 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'garage-portraits.log')

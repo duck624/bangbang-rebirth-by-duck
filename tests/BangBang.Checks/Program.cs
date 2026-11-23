@@ -35,6 +35,10 @@ if (args.Length > 1 && args[1] == "--melee-batch")
 { MeleeBatchKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--blade-batch")
 { BladeBatchKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--map-survival") { MapSurvivalChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--map-last") { MapLastChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--map-next") { MapNextChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--map-combat") { MapCombatChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--map-rules") { MapRuleChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--final-twelve") { FinalTwelveKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--twenty-batch")
@@ -157,8 +161,15 @@ if (args.Length > 0) GeometryChecks.Run(Path.GetFullPath(args[0]), Check);
 if (args.Length > 0) await PlayerChecks.Run(Path.GetFullPath(args[0]), Check);
 NativeRoomChecks.Domain(Check);
 if (args.Length > 0) CombatMathChecks.Run(Path.GetFullPath(args[0]), Check);
-if (args.Length > 0) MapRuleChecks.Run(Path.GetFullPath(args[0]), Check);
+if (args.Length > 0)
+{
+    MapRuleChecks.Run(Path.GetFullPath(args[0]), Check);
+    MapCombatChecks.Run(Path.GetFullPath(args[0]), Check);
+    MapNextChecks.Run(Path.GetFullPath(args[0]), Check);
+    MapLastChecks.Run(Path.GetFullPath(args[0]), Check);
+    MapSurvivalChecks.Run(Path.GetFullPath(args[0]), Check);
     BattleMapChecks.Run(Path.GetFullPath(args[0]), Check);
+}
 if (args.Length > 0) FrozenBuildChecks.Run(Path.GetFullPath(args[0]), Check);
 if (args.Length > 0) BattleWireChecks.Run(Path.GetFullPath(args[0]), Check);
 if (args.Length > 0) DamageConditionChecks.Run(Path.GetFullPath(args[0]), Check);

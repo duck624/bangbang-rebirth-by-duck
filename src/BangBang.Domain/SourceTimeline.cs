@@ -43,6 +43,7 @@ public sealed class SourceTimeline<T>
         { due = priority.Due; value = _events.Dequeue(); return true; }
         value = default!; due = 0; return false;
     }
+    public bool HasDueAt(long now) => _events.TryPeek(out _, out var p) && p.Due <= now;
     public void RemoveWhere(Predicate<T> predicate)
     {
         var keep = _events.UnorderedItems.Where(item => !predicate(item.Element)).ToArray();

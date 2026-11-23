@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {webcrypto,randomUUID} from 'node:crypto';
 import {browserSocketFor} from './native-websocket.mjs';
-const [root,base]=process.argv.slice(2),url=new URL('/html5/',base);
+const [root,base,mapArg='50']=process.argv.slice(2),mapId=Number(mapArg),url=new URL('/html5/',base);
 async function makeClient(){
   let cookie='';const storage=new Map(),modules=new Map();
   const context=vm.createContext({console,structuredClone,TextEncoder,TextDecoder,URL,URLSearchParams,ArrayBuffer,Uint8Array,DataView,
@@ -59,9 +59,9 @@ try{
  guest=await makeClient();console.log('READY synthetic visual companion');
  let room;
  const end=performance.now()+180000;
- while(!room&&performance.now()<end){await guest.refreshHall();room=guest.state.play.rooms.find(r=>r.mapId===7);if(!room)await new Promise(d=>setTimeout(d,500));}
- assert.ok(room,'browser host creates isolated capture room');await guest.joinRoomCode(String(room.roomId));await guest.setReady(true);console.log('JOINED and READY');
+ while(!room&&performance.now()<end){await guest.refreshHall();room=guest.state.play.rooms.find(r=>r.mapId===mapId);if(!room)await new Promise(d=>setTimeout(d,500));}
+ assert.ok(room,'browser host creates isolated selected-map room');await guest.joinRoomCode(String(room.roomId));await guest.setReady(true);console.log('JOINED and READY');
  await until(()=>guest.state.play.phase==='selecting','browser host starts selection');await guest.selectTank(10000064);await guest.confirmTank();console.log('SELECTED source Ichigo');
- await until(()=>guest.canControl(),'browser host finishes real asset preparation');console.log('ENTERED actual C# capture map');
+ await until(()=>guest.canControl(),'browser host finishes real asset preparation');console.log('ENTERED actual C# selected map');
  await new Promise(done=>setTimeout(done,180000));
 }finally{if(guest){try{await guest.logout();}catch{guest.disconnect();}if(guest.closingGame)await guest.closingGame;}}

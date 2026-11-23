@@ -29,6 +29,7 @@ public sealed class SourceBattleMap
         }
     }
     private readonly SourceMapDefinition _definition;
+    internal SourceMapDefinition Definition=>_definition;
     private readonly MapRectangle[] _exterior;
     private Index _bullets, _movement, _terrain, _objects;
     public int Id => _definition.Id;

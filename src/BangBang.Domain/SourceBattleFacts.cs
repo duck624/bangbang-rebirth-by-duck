@@ -32,15 +32,15 @@ public abstract record SourceBattleEvent;
 public sealed record UnbuffEvent(int Target, int Template, int Instance) : SourceBattleEvent;
 public sealed record RespawnEvent(ActorLife Life) : SourceBattleEvent;
 public sealed record ProjectileTickEvent(uint Id) : SourceBattleEvent;
-public sealed record SourceMapAmmoEvent(SourceFlight Flight):SourceBattleEvent;
+public sealed record SourceMapAmmoEvent(SourceFlight Flight) : SourceBattleEvent;
 public sealed record KitTickEvent(int Owner, SourceKitEvent Payload) : SourceBattleEvent;
 public abstract record SourceKitEvent;
-internal sealed record BorrowedSourceEvent(SourceBorrowSession Session,SourceKitEvent Payload,SourceDecimal Pen,SourceDecimal Multiplier):SourceKitEvent;
-public sealed record SourceStockState(int Slot,int Count,long NextCharge);
-internal interface ISourceActorHold {void Hold(long now);}
-public sealed record SourceSummonInfo(int Template, int Owner, IReadOnlyDictionary<string, SourceDecimal> Stats,int BorrowSerial=0);
+internal sealed record BorrowedSourceEvent(SourceBorrowSession Session, SourceKitEvent Payload, SourceDecimal Pen, SourceDecimal Multiplier) : SourceKitEvent;
+public sealed record SourceStockState(int Slot, int Count, long NextCharge);
+internal interface ISourceActorHold { void Hold(long now); }
+public sealed record SourceSummonInfo(int Template, int Owner, IReadOnlyDictionary<string, SourceDecimal> Stats, int BorrowSerial = 0);
 public sealed record SourceActorInfo(int ObjectId, long AccountId, string Name, int TankId, int TankLevel, int Camp, MapPoint Spawn,
-    int Strengthen = 0, bool Human = true, IReadOnlyList<FrozenAttribute>? Crystals = null, MilitaryBuild? Military = null, SourceSummonInfo? Summon = null, int SpawnIndex = 0, SourceMapNpc? MapNpc = null);
+    int Strengthen = 0, bool Human = true, IReadOnlyList<FrozenAttribute>? Crystals = null, MilitaryBuild? Military = null, SourceSummonInfo? Summon = null, int SpawnIndex = 0, SourceMapNpc? MapNpc = null, SourceObjectiveDefinition? Objective = null, SourceRobotDefinition? Robot = null, SourceWindDefinition? Wind = null);
 public sealed class SourceFlight(uint id, SourceActorState owner, SourceProjectilePath path, SourceDecimal raw, string school, bool basic, SourceDecimal power)
 {
     public uint Id { get; } = id;
@@ -58,11 +58,12 @@ public sealed class SourceFlight(uint id, SourceActorState owner, SourceProjecti
     public HashSet<ActorLife> Hits { get; init; } = [];
     public HashSet<int> ObjectHits { get; } = [];
     public Dictionary<ActorLife, SourceDecimal>? RawBudget { get; set; }
-    internal SourceBorrowSession? BorrowSession {get;init;}
-    internal SourceDecimal? KakashiPen {get;init;}
-    internal SourceDecimal BorrowMultiplier {get;init;}=1;
+    internal SourceBorrowSession? BorrowSession { get; init; }
+    internal SourceDecimal? KakashiPen { get; init; }
+    internal SourceDecimal BorrowMultiplier { get; init; } = 1;
     public bool CriticalDisplay { get; set; }
     public string AttackKey { get; set; } = "";
+    internal SourceTurretShot? TurretShot { get; set; }
 }
 
 /// <summary>No default/generic implementation is registered for an unported tank.</summary>
@@ -72,13 +73,16 @@ public abstract class SourceBattleKit(SourceActorState actor)
     protected SourceBattleArena Arena => Self.Arena;
     public abstract IReadOnlyDictionary<int, int> Slots { get; }
     public virtual IReadOnlySet<int> ChargedSlots { get; } = new HashSet<int>();
+    public virtual bool Respawn(ActorLife life, long now) => false;
+    public virtual ObjectAddedFact? NpcSnapshot(long now) => null;
     public virtual bool CastLocked => false;
-    public virtual bool BorrowChainPending=>CastLocked;
-    internal virtual void ShareBorrowState(SourceBattleKit previous){}
+    public virtual bool BorrowChainPending => CastLocked;
+    internal virtual void ShareBorrowState(SourceBattleKit previous) { }
     public virtual bool WalkingLocked => false;
     public virtual bool CcImmune(bool slow) => false;
     public virtual bool RejectBuff(SourceActorState caster, int template) => false;
     public virtual void Spawn(long now) { }
+    public virtual void BattleLevelChanged(SourceDecimal hpFactor) { }
     public virtual void Update(long now) { }
     public virtual void Died(long now) { }
     public virtual void TargetDied(SourceActorState target, long now) { }
@@ -89,7 +93,7 @@ public abstract class SourceBattleKit(SourceActorState actor)
     public virtual void ShieldBroken(int template, long now) { }
     public virtual void DamageReceived(SourceActorState source, SourceHit hit, string school, bool reflected, SourceDecimal attackerAttack, long now) { }
     public virtual void DamageDealt(SourceActorState target, bool hpLost, bool basic, long now) { }
-    public virtual void AfterDamage(SourceActorState target,ActorLife origin,bool hpLost,bool basic,bool reflected,long now)=>DamageDealt(target,hpLost,basic,now);
+    public virtual void AfterDamage(SourceActorState target, ActorLife origin, bool hpLost, bool basic, bool reflected, long now) => DamageDealt(target, hpLost, basic, now);
     public virtual void SkillDamageReceived(SourceActorState source, SourceHit hit, long now) { }
     public virtual SourceDecimal HealthBeforeCommit(SourceDecimal hp, long now) => hp;
     public virtual SourceDecimal ExtraLifesteal(bool basic, ActorLife origin, long now) => 0;
@@ -107,19 +111,19 @@ public abstract class SourceBattleKit(SourceActorState actor)
     public virtual bool BlockIncomingHit(SourceActorState source, string key, SourceDecimal amount, bool basic, bool periodic, long now) => BlockHit(key, amount, now);
     public virtual SourceDecimal LimitHit(string key, SourceDecimal amount, long now) => amount;
     public virtual SourceDecimal AdjustCombatStat(string key, SourceDecimal value, long now) => value;
-    public virtual bool EffectsBlocked=>Self.Stasis||Self.DraculaRitual is not null||Self.CaoCaoHostage is not null;
-    public virtual bool DamageImmune(string school,long now,bool periodic)=>false;
-    internal virtual void BorrowUpdate(long now)=>Update(now);
+    public virtual bool EffectsBlocked => Self.Stasis || Self.DraculaRitual is not null || Self.CaoCaoHostage is not null;
+    public virtual bool DamageImmune(string school, long now, bool periodic) => false;
+    internal virtual void BorrowUpdate(long now) => Update(now);
     public virtual bool HealingSuppressed => false;
-    public virtual bool ShieldsSuppressed=>false;
-    public virtual SourceDecimal AdjustHealing(SourceDecimal amount,long now)=>amount;
-    public virtual bool DeferHealing(SourceDecimal adjusted,long now)=>false;
-    public virtual SourceHit DeferHit(SourceHit hit,SourceActorState source,ActorLife origin,long now,bool transferred)=>hit;
-    public virtual SourceDecimal RedirectDamage(SourceDecimal amount,string school,long now)=>amount;
-    public virtual IReadOnlyList<SourceStockState> StockState()=>[];
-    public virtual void RestoreStocks(IReadOnlyList<SourceStockState> stocks){}
+    public virtual bool ShieldsSuppressed => false;
+    public virtual SourceDecimal AdjustHealing(SourceDecimal amount, long now) => amount;
+    public virtual bool DeferHealing(SourceDecimal adjusted, long now) => false;
+    public virtual SourceHit DeferHit(SourceHit hit, SourceActorState source, ActorLife origin, long now, bool transferred) => hit;
+    public virtual SourceDecimal RedirectDamage(SourceDecimal amount, string school, long now) => amount;
+    public virtual IReadOnlyList<SourceStockState> StockState() => [];
+    public virtual void RestoreStocks(IReadOnlyList<SourceStockState> stocks) { }
     public virtual void Controlled(SourceActorState source, int template, long now) { }
-    public virtual void Stunned(long now)=>Interrupt(now);
+    public virtual void Stunned(long now) => Interrupt(now);
     public virtual void ClearHiddenTraps(MapPoint pos, double radius) { }
     public virtual void Resource(int delta, long now) { }
     public virtual void BasicDamageReceived(SourceActorState source, SourceHit hit, long now) { }
@@ -153,9 +157,15 @@ public abstract class SourceBattleKit(SourceActorState actor)
     public virtual bool VisualOnly(SourceFlight flight) => false;
     public virtual bool FlightStep(SourceFlight flight, long now) => false;
     public abstract void Hit(SourceFlight flight, SourceActorState target, long now);
-    public virtual bool AvoidProjectile(SourceFlight flight,long now)=>flight.Basic&&Self.HasBuff(332206,now);
+    public virtual bool ProjectileTargetable(SourceFlight flight, SourceActorState target, long now) => !target.Untargetable;
+    public virtual bool AvoidProjectile(SourceFlight flight, long now) => flight.Basic && Self.HasBuff(332206, now);
     public virtual bool TryReflectProjectile(SourceFlight flight, long now) => false;
     public virtual void Reflect(SourceFlight flight, long now) { }
     public virtual SkillStatus Status(int slot, long now) => new(Slots[slot], slot, -1, Self.Cooldowns[slot], 0);
     protected void Cooldown(int slot, long now, bool changed = false) => Arena.Emit(new CooldownFact(Self.Id, Status(slot, now), changed));
 }
+
+public sealed record BattleLevelFact(int Owner, int Level) : SourceBattleFact;
+public sealed record BattleExperienceFact(int Experience, MapPoint Position, bool Kill) : SourceBattleFact;
+public sealed record BattleNoticeFact(string Text) : SourceBattleFact;
+public sealed record MapNpcTickEvent : SourceBattleEvent;

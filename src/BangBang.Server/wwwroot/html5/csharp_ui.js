@@ -33,7 +33,7 @@ export class M8UI extends OriginalUI {
     }
     if (this.status && state?.phase === 'ready') {
       this.status.textContent = state.play.error||state.play.render?.phase==='error'&&state.play.render.message
-        ||(state.play.busy ? 'Đang chờ server C#…' : 'BẢN C# · Đang kiểm map 4, 7, 34 cho người với người. AI, các map và chế độ còn lại đang chuyển tiếp.');
+        ||(state.play.busy ? 'Đang chờ server C#…' : 'BẢN C# · Có 15 map PvP đang kiểm cho người với người. AI, PvE và các map còn lại đang chuyển tiếp.');
       this.status.hidden = false;
     }
   }
