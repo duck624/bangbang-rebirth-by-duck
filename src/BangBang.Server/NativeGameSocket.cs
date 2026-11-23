@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Net.WebSockets;
 using System.Threading.Channels;
 using BangBang.Application;
@@ -19,29 +20,76 @@ public static class NativeGameSocket
             await socket.SendAsync(new byte[] { 0, 0 }, WebSocketMessageType.Binary, true, stop.Token);
             var send = Send(socket, peer.Output.Reader, stop.Token);
             var receive = Receive(socket, rooms, peer, stop.Token);
-            try { await Task.WhenAny(send, receive); }
+            Exception? failure = null;
+            try
+            {
+                var ended = await Task.WhenAny(send, receive);
+                // Remove presence and finish the producer before draining/closing its socket.
+                rooms.Disconnect(peer, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+                try { await ended; }
+                catch (Exception e) when (ExpectedEnd(e)) { failure = e; }
+                // A WebSocket allows one sender. Never overlap CloseOutput with the send pump.
+                if (!send.IsCompleted)
+                    try { await send.WaitAsync(TimeSpan.FromSeconds(3)); }
+                    catch (Exception e) when (ExpectedEnd(e)) { failure ??= e; }
+                if (failure is not null && !context.RequestAborted.IsCancellationRequested)
+                    logging.CreateLogger("NativeGameSocket").LogWarning(failure,
+                        "Native GATE ended ({Direction}); pending bytes {PendingBytes}; socket {SocketState}.",
+                        ReferenceEquals(ended, send) ? "send" : "receive", peer.Output.PendingBytes, socket.State);
+                if (send.IsCompleted && socket.State is WebSocketState.Open or WebSocketState.CloseReceived)
+                {
+                    using var close = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                    var status = failure switch
+                    {
+                        InvalidDataException => WebSocketCloseStatus.InvalidPayloadData,
+                        UnauthorizedAccessException => WebSocketCloseStatus.PolicyViolation,
+                        IOException or TimeoutException => WebSocketCloseStatus.EndpointUnavailable,
+                        _ => WebSocketCloseStatus.NormalClosure
+                    };
+                    try
+                    {
+                        // Cancelling a pending ReceiveAsync aborts ManagedWebSocket. Send the
+                        // close frame FIRST and give the peer a bounded opportunity to reply.
+                        await socket.CloseOutputAsync(status, failure is null ? "Session ended" : "Reconnect required", close.Token);
+                        if (!receive.IsCompleted) await receive.WaitAsync(close.Token);
+                    }
+                    catch (Exception e) when (ExpectedEnd(e)) { }
+                }
+            }
             finally
             {
                 await stop.CancelAsync();
                 try { await Task.WhenAll(send, receive); }
-                catch (Exception e) when (e is OperationCanceledException or WebSocketException or InvalidDataException or IOException or ChannelClosedException)
-                { logging.CreateLogger("NativeGameSocket").LogDebug("Native room connection ended: {Type}", e.GetType().Name); }
-                if (socket.State is WebSocketState.Open or WebSocketState.CloseReceived)
-                {
-                    using var close = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-                    try { await socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "Session ended", close.Token); }
-                    catch (Exception e) when (e is WebSocketException or OperationCanceledException) { }
-                }
+                catch (Exception e) when (ExpectedEnd(e)) { }
             }
         }
         finally { rooms.Disconnect(peer, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()); }
     }
+    private static bool ExpectedEnd(Exception e) => e is OperationCanceledException or WebSocketException
+        or InvalidDataException or IOException or ChannelClosedException or TimeoutException or UnauthorizedAccessException;
     private static async Task Send(WebSocket socket, ChannelReader<SixcubeFrame> output, CancellationToken ct)
     {
-        await foreach (var packet in output.ReadAllAsync(ct))
+        // Flush available native frames together, with no batching timer or packet loss.
+        // The source client consumes a byte stream; WebSocket message boundaries are not native frame boundaries.
+        const int batchBytes = 32 * 1024;
+        var buffer = new ArrayBufferWriter<byte>(batchBytes);
+        byte[]? carry = null;
+        while (carry is not null || await output.WaitToReadAsync(ct))
         {
+            buffer.Clear();
+            if (carry is not null) { buffer.Write(carry); carry = null; }
+            else if (output.TryRead(out var first)) buffer.Write(SixcubeDecoder.Encode(first.MessageId, first.Payload));
+            else continue;
+            while (output.TryRead(out var packet))
+            {
+                var encoded = SixcubeDecoder.Encode(packet.MessageId, packet.Payload);
+                if (buffer.WrittenCount + encoded.Length > batchBytes) { carry = encoded; break; }
+                buffer.Write(encoded);
+            }
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct); deadline.CancelAfter(TimeSpan.FromSeconds(3));
-            await socket.SendAsync(SixcubeDecoder.Encode(packet.MessageId, packet.Payload), WebSocketMessageType.Binary, true, deadline.Token);
+            try { await socket.SendAsync(buffer.WrittenMemory, WebSocketMessageType.Binary, true, deadline.Token); }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            { throw new TimeoutException("Native GATE send exceeded its deadline."); }
         }
     }
     private static async Task Receive(WebSocket socket, NativeRooms rooms, NativePeer peer, CancellationToken ct)

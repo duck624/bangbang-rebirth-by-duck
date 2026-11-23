@@ -48,6 +48,8 @@ try {
     & $dotnet $testDll $projectRoot $url (Join-Path $runRoot 'data') | Tee-Object -LiteralPath (Join-Path $runRoot 'checks.log')
     $testExit=$LASTEXITCODE
     if($testExit -ne 0){throw ('Smoke failed; inspect '+$runRoot)}
+    & node (Join-Path $projectRoot 'tests/native-websocket.test.mjs') 2>&1 | Tee-Object -FilePath (Join-Path $runRoot 'native-websocket.log')
+    if($LASTEXITCODE -ne 0){throw ('Test WebSocket close failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/pre-match-ui.test.mjs') $projectRoot 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'pre-match-ui.log')
     if($LASTEXITCODE -ne 0){throw ('Pre-match UI failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/native-survival.test.mjs') $projectRoot 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'native-survival.log')
@@ -67,11 +69,33 @@ try {
         Start-Sleep -Milliseconds 200
     }
     if(!$ready){throw 'Native test server did not become healthy'}
+    # Exercise a real process restart with the same isolated DB and DataProtection keys.
+    $persistFile=Join-Path $runRoot 'persistence-state.json'
+    & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/persistence-restart.test.mjs') $projectRoot $url prepare $persistFile 2>&1 | Tee-Object -FilePath (Join-Path $runRoot 'persistence-prepare.log')
+    if($LASTEXITCODE -ne 0){throw ('Persistence preparation failed; inspect '+$runRoot)}
+    $fixtureUser=(Get-Content -Raw -LiteralPath $persistFile | ConvertFrom-Json).username
+    & $dotnet $testDll $projectRoot --persistence-fixture (Join-Path $runRoot 'data') $fixtureUser
+    if($LASTEXITCODE -ne 0){throw 'Persistence fixture failed'}
+    & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/persistence-restart.test.mjs') $projectRoot $url write $persistFile 2>&1 | Tee-Object -FilePath (Join-Path $runRoot 'persistence-write.log')
+    if($LASTEXITCODE -ne 0){throw ('Persistence write failed; inspect '+$runRoot)}
+    if(!$serverProcess.HasExited){Stop-Process -Id $serverProcess.Id; $serverProcess.WaitForExit()}
+    $serverProcess=Start-Process -FilePath $dotnet -ArgumentList $arguments -WorkingDirectory $projectRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runRoot 'restart-server.out') -RedirectStandardError (Join-Path $runRoot 'restart-server.err')
+    $ready=$false
+    for($i=0;$i -lt 50;$i++){
+        if($serverProcess.HasExited){throw ('Restart server exited; inspect '+$runRoot)}
+        try{if((Invoke-RestMethod -Uri ($url+'/health') -TimeoutSec 1).ok){$ready=$true;break}}catch{}
+        Start-Sleep -Milliseconds 200
+    }
+    if(!$ready){throw 'Restart server did not become healthy'}
+    & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/persistence-restart.test.mjs') $projectRoot $url read $persistFile 2>&1 | Tee-Object -FilePath (Join-Path $runRoot 'persistence-read.log')
+    if($LASTEXITCODE -ne 0){throw ('Persistence after restart failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests\native-client-match.test.mjs') $projectRoot $url 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'native-client-match.log')
     if($LASTEXITCODE -ne 0){throw ('Native client match failed; inspect '+$runRoot)}
+    & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/session-lifecycle.test.mjs') $projectRoot $url 2>&1 | Tee-Object -FilePath (Join-Path $runRoot 'session-lifecycle.log')
+    if($LASTEXITCODE -ne 0){throw ('Session lifecycle failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/native-map.test.mjs') $projectRoot $url 2>&1 | Tee-Object -FilePath (Join-Path $runRoot 'native-maps.log')
     if($LASTEXITCODE -ne 0){throw ('Native maps failed; inspect '+$runRoot)}
-    @{url=$url;exitCode=$testExit;result= $(if($testExit -eq 0){'PASS'}else{'FAIL'});storage=$(if($Postgres){'Postgres'}else{'Sqlite'});dataIsolated=$true;pythonRuntime=$false;clientAdapter='PASS'} |
+    @{url=$url;exitCode=$testExit;result= $(if($testExit -eq 0){'PASS'}else{'FAIL'});storage=$(if($Postgres){'Postgres'}else{'Sqlite'});dataIsolated=$true;pythonRuntime=$false;clientAdapter='PASS';persistenceRestart='PASS';sessionLifecycle='PASS';nativeMaps='PASS'} |
         ConvertTo-Json | Set-Content -LiteralPath (Join-Path $runRoot 'result.json') -Encoding utf8
     Write-Host ('PASS. Logs: '+$runRoot)
 } finally {

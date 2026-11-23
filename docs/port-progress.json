@@ -1546,5 +1546,34 @@
     "acceptance": "Composite: first full PG Smoke map stage failed GATE1006; separate23mapcycles passed. No network fix claim.",
     "documentation": "docs/POSTGRESQL.md",
     "fullGameComplete": false
+  },
+  "sessionLifecycle": {
+    "date": "2026-11-23",
+    "branch": "fix/session-lifecycle",
+    "fullPostgresSmoke": "PASS",
+    "postgresContracts": 93,
+    "csharpHttpChecks": 2015,
+    "nativeKits": 91,
+    "nativeKitMatches": 89,
+    "nativeMapCycles": 23,
+    "realProcessRestartPersistence": "PASS",
+    "lostPurchaseAckReconciliation": "PASS",
+    "staleSessionAndRoomPreflight": "PASS",
+    "selectionAndAssetCancellation": "PASS",
+    "sameMatchReconnect": "PASS",
+    "serverLogoutClose": 1000,
+    "invalidInputClose": 1007,
+    "mayaFocusedCycles": 3,
+    "transportMeasurement": {
+      "nativeFrames": 219,
+      "webSocketMessages": 87,
+      "dataDropped": false,
+      "batchingTimerAdded": false
+    },
+    "harnessFix": "Mutually exclusive126/127 header decoding; exact127-byte payload formerly caused spurious1006",
+    "testRun": ".run/smoke-6882fbf610d64ceea87506a287860215",
+    "internetVerified": false,
+    "fullGameComplete": false,
+    "documentation": "docs/SESSION-LIFECYCLE.md"
   }
 }

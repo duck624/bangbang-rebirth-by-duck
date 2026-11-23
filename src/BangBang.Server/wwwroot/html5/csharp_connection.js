@@ -41,8 +41,13 @@ export class M81337Connection extends M81337ConnectionBase {
     if (this.sessionBusy) throw new Error('Đang xử lý tài khoản, vui lòng chờ.');
     this.sessionBusy = true;
     const generation = ++this.generation;
-    // Native presentation rejects packets from a different connection generation.
-    // Bind a fresh view before the first room/status reply of every account session.
+    // A new session must not inherit busy/room/loader state from a superseded action.
+    // Old callbacks are generation-guarded; durable pending operations stay in localStorage.
+    this.state = this.emptyState(); this.safeViews.clear();
+    this.combat = null; this.sceneAssets = null; this.preparation = null; this.loadingScene = null;
+    this.lastClock = null; this.hallAfter = null; this.roomRequests?.clear();
+    this.inputStats = {sentMove:0,sentSkill:0,sentAutoBullet:0,sentChannelAim:0};
+    // Native reducers reject packets from a different connection generation.
     this.state.flow = createFlowPresentation(generation);
     const controller = new AbortController(); this.sessionController = controller;
     this.state.play.error = ''; this.update({phase:'web',message:'Đang kết nối backend C#…'});
@@ -109,7 +114,7 @@ export class M81337Connection extends M81337ConnectionBase {
   async refreshProfile() { this.acceptProfile(await this.api('/api/game/profile')); }
   async openGameChannel(generation){
     const channel=new NativeChannel('GATE',(packet,role)=>this.receive(packet,role,generation),(error,intentional)=>{
-      if(generation!==this.generation||intentional)return;
+      if(generation!==this.generation||intentional||this.gate!==channel)return;
       clearInterval(this.heartbeat);this.heartbeat=null;
       this.gate=null;this.state.stages.gate=false;this.state.play.error=error.message;
       this.update({phase:'disconnected',message:'Kết nối phòng đã đóng. Đăng nhập lại để đồng bộ.'});
@@ -184,10 +189,11 @@ export class M81337Connection extends M81337ConnectionBase {
     } finally {if(generation===this.generation){this.state.play.busy='';this.update();}}
   }
   async renameCharacter(name) {
+    const generation=this.generation;
     if(this.state.play.busy)throw new Error('Vui lòng chờ thao tác trước.');
     this.state.play.busy='rename';this.update();
     try {await this.submitFrame(encodeRenameCharacter(name));}
-    finally {this.state.play.busy='';this.update();}
+    finally {if(generation===this.generation){this.state.play.busy='';this.update();}}
   }
   login(username,password) { return this.withSession(signal => this.api('/api/auth/login','POST',{username,password},signal)); }
   register(username,password) { return this.withSession(async signal => {
@@ -212,7 +218,8 @@ export class M81337Connection extends M81337ConnectionBase {
     if(!shop&&!this.gate)throw new Error('Kết nối phòng C# chưa sẵn sàng. Hãy đăng nhập lại.');
     if(this.state.phase!=='ready'||this.state.play.busy||!phases.includes(this.state.play.phase))throw new Error('Vui lòng chờ thao tác trước.');
     const generation=this.generation;this.state.play.busy=label;this.state.play.error='';this.update();
-    try{return await callback(this.gate,generation);}
+    const gate=this.gate;
+    try{const result=await callback(gate,generation);return generation===this.generation?result:null;}
     finally{if(generation===this.generation){this.state.play.busy='';this.update();}}
   }
   async request(gate,frame,accept,description='phản hồi máy chủ',timeout=15000) {
@@ -234,14 +241,22 @@ export class M81337Connection extends M81337ConnectionBase {
     }
   }
   roomCommand(action,values={}) {return super.roomCommand(action,values);}
+  async ensureRoomSupport(){
+    const generation=this.generation;
+    await super.ensureRoomSupport();
+    if(generation!==this.generation)throw new Error('Phiên phòng đã thay đổi; thao tác cũ đã hủy.');
+  }
   async createRoom(){
+    const generation=this.generation;
     const packet=await super.createRoom();
+    if(generation!==this.generation)return null;
     await this.roomCommand('status'); // Await metadata as well as native room transition.
     return packet;
   }
   async saveBotSetup(setup){
-    return this.action('settings',['lobby'],async()=>{
+    return this.action('settings',['lobby'],async(_gate,generation)=>{
       const result=await this.api('/api/bots/save','POST',setup);
+      if(generation!==this.generation)return null;
       this.state.play.setup=result.setup;this.state.play.hallReceived=false;this.state.play.rooms=[];this.update();
     });
   }

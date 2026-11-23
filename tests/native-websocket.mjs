@@ -44,9 +44,9 @@ export function browserSocketFor(origin,getCookie){
         const header=this.buffer[0],masked=!!(this.buffer[1]&0x80),opcode=header&15;let length=this.buffer[1]&127,offset=2;
         if(masked)throw new Error('Server frame must not be masked');
         if(length===126){if(this.buffer.length<4)return;length=this.buffer.readUInt16BE(2);offset=4;}
-        if(length===127){if(this.buffer.length<10)return;const size=this.buffer.readBigUInt64BE(2);if(size>131072n)throw new Error('Frame too large');length=Number(size);offset=10;}
+        else if(length===127){if(this.buffer.length<10)return;const size=this.buffer.readBigUInt64BE(2);if(size>131072n)throw new Error('Frame too large');length=Number(size);offset=10;}
         if(this.buffer.length<offset+length)return;const payload=this.buffer.subarray(offset,offset+length);this.buffer=this.buffer.subarray(offset+length);
-        if(opcode===8){this.closeCode=payload.length>=2?payload.readUInt16BE():1000;if(this.readyState===1)this.frame(8,payload);this.socket.end();continue;}
+        if(opcode===8){this.closeCode=payload.length>=2?payload.readUInt16BE():1000;const reply=this.readyState===1;this.readyState=2;if(reply)this.frame(8,payload);this.buffer=Buffer.alloc(0);this.parts=[];this.socket.end();return;}
         if(opcode===9){this.frame(10,payload);continue;}if(opcode===10)continue;
         if(![0,2].includes(opcode))throw new Error('Expected binary server data');
         this.parts.push(payload);if(header&0x80){const bytes=Buffer.concat(this.parts);this.parts=[];this.onmessage?.({data:bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)});}

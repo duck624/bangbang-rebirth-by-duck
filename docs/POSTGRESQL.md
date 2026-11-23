@@ -43,3 +43,5 @@ Dữ liệu thật đã được chuyển và kiểm lại sau startup: users2, 
 Lỗi GATE1006 ở map1 đã xuất hiện trước thay đổi DB; kiểm thử phải ghi rõ lượt nào fail/rerun, không coi chuyển PostgreSQL là đã sửa lỗi mạng. Không có nghiệm thu Internet/nhiều phòng hoặc UI mới trong đợt lưu trữ.
 
 Tham khảo thiết kế: [PostgreSQL16 locking](https://www.postgresql.org/docs/16/explicit-locking.html), [READ COMMITTED](https://www.postgresql.org/docs/16/transaction-iso.html), [sequence](https://www.postgresql.org/docs/16/functions-sequence.html), [Npgsql10](https://www.npgsql.org/doc/release-notes/10.0.html).
+
+Nghiệm thu phiên sau đó đã qua **full Smoke PostgreSQL** trong một lượt, gồm restart server và đối soát giao dịch: xem [SESSION-LIFECYCLE.md](SESSION-LIFECYCLE.md). Các số liệu fail/rerun phía trên là lịch sử của chính đợt chuyển DB, được giữ nguyên để đối chiếu.

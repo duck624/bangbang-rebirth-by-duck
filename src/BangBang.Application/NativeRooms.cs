@@ -55,7 +55,7 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
     {
         lock (_guard)
         {
-            if (!Current(peer)) return;
+            if (!Current(peer) || !peer.Connected) return;
             peer.Connected = false; peer.DisconnectedAt = now; peer.Output.TryComplete();
             var room = RoomFor(peer.Id);
             if (room?.Phase == "waiting") Detach(peer.Id);

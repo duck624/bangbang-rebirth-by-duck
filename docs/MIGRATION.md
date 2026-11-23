@@ -1,3 +1,9 @@
+# Current acceptance — session lifecycle, 23/11/2026
+
+Branch fix/session-lifecycle from f2a8248. Full PostgreSQL Smoke PASS2015C#/HTTP/account/UI,91kits89matches,23mapcycles plus real process-restart persistence and room/loader/reconnect/normal-close cases;93PGcontracts PASS. Logs .run/postgres-80f3259bf59349a79562abcc729bd79b and .run/smoke-6882fbf610d64ceea87506a287860215. Fixed runtime stale-session busy/state/room preflight callbacks and close-before-cancel order, with bounded zero-timer frame coalescing. Custom test TCP parser separately fixed exact127-byte frame misparse; do not attribute every historical Internet disconnect to this harness bug. No personal profile writes, rules/art/skill changes, browser pixel/Internet/load acceptance, ZIP or push. See [SESSION-LIFECYCLE.md](SESSION-LIFECYCLE.md).
+
+---
+
 # Current acceptance — PostgreSQL storage, 23/11/2026
 
 Branch feat/postgresql-storage from1337c21. Real SQLite data migrated with exact six-table checksums to project-local PostgreSQL16/55432; 2accounts/2profiles/12receipts/1grant preserved. IDs/password hashes/raw JSON/history copied, sequence advanced, SQLite+keys+pg_dump retained. Atomic config published only after fenced-source/target verification and backup. Post-startup comparison PASS; server health reports Postgres.93PGcontracts and1965offlinechecks PASS, plus composite PostgreSQL Smoke2015C#/HTTP/account/UI/91kits89matches and separate23native-mapcycles PASS. Initial full Smoke failed at existing GATE1006map1; no network fix claim. Full details, actual logs and recovery conditions: [POSTGRESQL.md](POSTGRESQL.md). No push/ZIP/new art/gameplay changes. Historical milestones below retain original scope.
