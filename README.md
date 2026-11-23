@@ -2,6 +2,8 @@
 
 Source riêng tại `D:\source game\BangBang-CSharp`. Bản Python và Duck Arena cũ giữ nguyên.
 
+**Lưu trữ (23/11/2026):** đã chuyển dữ liệu thật sang PostgreSQL local trên nhánh `feat/postgresql-storage`. Đối chiếu khớp đủ 6 bảng, giữ 2 tài khoản, mật khẩu/ID và hồ sơ hiện có; không reset tiền/tank. Launcher cũ tự khởi động PostgreSQL riêng khi cần. SQLite cũ, snapshot, khóa đăng nhập và dump PostgreSQL được giữ tại thư mục data riêng, không đưa lên Git. Xem [hướng dẫn lưu trữ và khôi phục](docs/POSTGRESQL.md).
+
 **Tiến độ map hiện tại (23/11/2026):** đã làm nốt 7 map PvP: Maya 1, Fast Food 17, Robo 19, Năng Lượng 21, Sinh Tồn Mỏ 30, Sinh Tồn Thành Phố 40 và Hộ Tống Bom 70. Tổng **22/22 map PvP có controller backend được kiểm**, mở cho 2–10 người thật. Đã kiểm 21 ca nguồn mới/7.790 trạng thái, 129 ca vòng sinh tồn và dựng lại 91 kit; client JavaScript gốc đi qua 23 vòng vào/rời tất cả 22 map. Mốc map đã đẩy lên nhánh `feat/map-modes` tại commit `3cbc9a0`. Chưa làm PvE hoặc đóng gói. Nghiệm thu hình ảnh map và Internet vẫn có phạm vi riêng. Xem [phạm vi và bằng chứng kiểm tra](docs/MAPS.md).
 
 

@@ -1,3 +1,9 @@
+# Current acceptance — PostgreSQL storage, 23/11/2026
+
+Branch feat/postgresql-storage from1337c21. Real SQLite data migrated with exact six-table checksums to project-local PostgreSQL16/55432; 2accounts/2profiles/12receipts/1grant preserved. IDs/password hashes/raw JSON/history copied, sequence advanced, SQLite+keys+pg_dump retained. Atomic config published only after fenced-source/target verification and backup. Post-startup comparison PASS; server health reports Postgres.93PGcontracts and1965offlinechecks PASS, plus composite PostgreSQL Smoke2015C#/HTTP/account/UI/91kits89matches and separate23native-mapcycles PASS. Initial full Smoke failed at existing GATE1006map1; no network fix claim. Full details, actual logs and recovery conditions: [POSTGRESQL.md](POSTGRESQL.md). No push/ZIP/new art/gameplay changes. Historical milestones below retain original scope.
+
+---
+
 # Current acceptance — pre-match UI, 23/11/2026
 
 Map baseline3cbc9a0 pushed to feat/map-modes. Separate feat/pre-match-ui overrides room/map selection,91-tank selection and per-player loading. Restored native presentation generation binding in C# sessions; no protocol/domain/vendor/account migration. Chrome1vs1/Robo create/search/select/confirm/load/enter observed with isolated accounts.1965offlinechecks, DOMcontracts/accountadapter/portraitaudit and23native-mapcycles PASS; scope and known earlierGATE1006 rerun are recorded in [PRE-MATCH-UI.md](PRE-MATCH-UI.md). No Internet/fullskins/PvE/AI acceptance or packaging. Historical milestones below retain their original scope.

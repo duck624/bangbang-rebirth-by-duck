@@ -23,7 +23,7 @@ export function browserSocketFor(origin,getCookie){
       this.request.on('response',response=>{response.resume();this.fail(new Error('WebSocket HTTP '+response.statusCode));});
       this.request.on('error',error=>this.fail(error));this.request.end();
     }
-    fail(error){this.onerror?.(error);this.finish();}
+    fail(error){if(process.env.BANGBANG_TEST_SOCKET_DIAGNOSTICS==='1')console.error('Native test transport:',error.name,error.message);this.onerror?.(error);this.finish();}
     finish(){if(this.readyState===3)return;this.readyState=3;this.onclose?.({code:this.closeCode||1006});}
     frame(opcode,payload=Buffer.alloc(0)){
       const body=Buffer.from(payload);if(body.length>65535)throw new Error('Test frame too large');

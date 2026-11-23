@@ -1,4 +1,18 @@
+param([switch]$Postgres)
+$storageEnvironment=@("BangBang__Storage__Provider","ConnectionStrings__BangBangDatabase","BANGBANG_POSTGRES_CONNECTION","BANGBANG_POSTGRES_MIGRATION_CONNECTION")
+$priorStorageEnvironment=@{}
+foreach($name in $storageEnvironment){$priorStorageEnvironment[$name]=[Environment]::GetEnvironmentVariable($name)}
+try{
 $ErrorActionPreference='Stop'
+# Explicit test provider; never inherit a production connection accidentally.
+if($Postgres){
+ if(!$env:BANGBANG_POSTGRES_CONNECTION){throw 'Set isolated BANGBANG_POSTGRES_CONNECTION first.'}
+ $env:BangBang__Storage__Provider='Postgres'
+ $env:ConnectionStrings__BangBangDatabase=$env:BANGBANG_POSTGRES_CONNECTION
+}else{
+ $env:BangBang__Storage__Provider='Sqlite'
+ Remove-Item Env:BANGBANG_POSTGRES_CONNECTION -ErrorAction SilentlyContinue
+}
 $projectRoot=Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $projectRoot
 $env:DOTNET_CLI_HOME=Join-Path $projectRoot '.dotnet'
@@ -57,9 +71,13 @@ try {
     if($LASTEXITCODE -ne 0){throw ('Native client match failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/native-map.test.mjs') $projectRoot $url 2>&1 | Tee-Object -FilePath (Join-Path $runRoot 'native-maps.log')
     if($LASTEXITCODE -ne 0){throw ('Native maps failed; inspect '+$runRoot)}
-    @{url=$url;exitCode=$testExit;result= $(if($testExit -eq 0){'PASS'}else{'FAIL'});dataIsolated=$true;pythonRuntime=$false;clientAdapter='PASS'} |
+    @{url=$url;exitCode=$testExit;result= $(if($testExit -eq 0){'PASS'}else{'FAIL'});storage=$(if($Postgres){'Postgres'}else{'Sqlite'});dataIsolated=$true;pythonRuntime=$false;clientAdapter='PASS'} |
         ConvertTo-Json | Set-Content -LiteralPath (Join-Path $runRoot 'result.json') -Encoding utf8
     Write-Host ('PASS. Logs: '+$runRoot)
 } finally {
     if(!$serverProcess.HasExited){Stop-Process -Id $serverProcess.Id}
+}
+
+}finally{
+ foreach($name in $storageEnvironment){[Environment]::SetEnvironmentVariable($name,$priorStorageEnvironment[$name],'Process')}
 }

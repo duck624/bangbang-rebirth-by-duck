@@ -1527,5 +1527,24 @@
     "internetVerified": false,
     "fullGameComplete": false,
     "documentation": "docs/PRE-MATCH-UI.md"
+  },
+  "postgresStorage": {
+    "date": "2026-11-23",
+    "branch": "feat/postgresql-storage",
+    "provider": "Postgres",
+    "realDataCutover": true,
+    "verifiedTables": 6,
+    "accountsPreserved": 2,
+    "profileReceipts": 12,
+    "grantMarkers": 1,
+    "oldSqliteRetained": true,
+    "pgContracts": 93,
+    "offlineChecks": 1965,
+    "compositeHttpChecks": 2015,
+    "nativeKitMatches": 89,
+    "nativeMapCycles": 23,
+    "acceptance": "Composite: first full PG Smoke map stage failed GATE1006; separate23mapcycles passed. No network fix claim.",
+    "documentation": "docs/POSTGRESQL.md",
+    "fullGameComplete": false
   }
 }

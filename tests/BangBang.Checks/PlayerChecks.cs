@@ -7,7 +7,7 @@ using BangBang.Infrastructure;
 
 static class PlayerChecks
 {
-    public static async Task Run(string root, Action<bool, string> check)
+    public static async Task Run(string root, Action<bool, string> check, Npgsql.NpgsqlDataSource? postgres = null)
     {
         var tables = new SourceTables(Path.Combine(root, "content", "templates"));
         var catalog = new FileCatalog(Path.Combine(root, "content", "catalog.json"));
@@ -67,10 +67,14 @@ static class PlayerChecks
         string temp = Path.Combine(root, ".run", "player-check-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(temp);
         try
         {
-            string db = Path.Combine(temp, "accounts.sqlite3"); var repo = new SqliteAccounts(db); repo.Initialize();
+            string db = Path.Combine(temp, "accounts.sqlite3"); IAccountRepository repo;
+            if (postgres is null) { var sqlite = new SqliteAccounts(db); sqlite.Initialize(); repo = sqlite; }
+            else { PostgresDatabase.Initialize(postgres); repo = new PostgresAccounts(postgres); }
             var accounts = new AccountService(repo, new PasswordService(), catalog);
             await accounts.RegisterAsync("player", "Local-test-only-723", default); await accounts.RegisterAsync("other", "Local-test-only-723", default);
-            var store = new SqlitePlayerProfiles(db, catalog, tables); store.Initialize(); var commands = new PlayerProfileCommands(store, tables, visuals, crystals, new HelperRules(tables));
+            TransactionalPlayerProfiles store;
+            if (postgres is null) { var sqlite = new SqlitePlayerProfiles(db,catalog,tables); sqlite.Initialize(); store=sqlite; }
+            else store=new PostgresPlayerProfiles(postgres,catalog,tables); var commands = new PlayerProfileCommands(store, tables, visuals, crystals, new HelperRules(tables));
             var initial = store.Get("player"); check(initial.State.Tanks.Count == 91 && initial.State.Currency.All(c => c == 0), "new C# profile persists explicit lv6 test roster without copying captured wallet");
             var grant = store.GrantTestCurrency("player", "test-grant", 100000, 1000000, 100000);
             var again = store.GrantTestCurrency("player", "test-grant", 100000, 1000000, 100000);
@@ -192,7 +196,9 @@ static class PlayerChecks
             for (short i = 0; i < 135; i++) full.Bag(3).Add(new() { Uuid = "full-" + i, TemplateId = 999, SlotNo = i, Count = 1 });
             bool bagFull = false; try { shopRules.Plan(full, 100, intent, () => "fixture", 100); } catch (ArgumentException) { bagFull = true; }
             check(bagFull && full.Currency[2] == 1000 && full.Bag(3).Count == 135, "shop bag-full preflight preserves all funds/items");
-            var reopened = new SqlitePlayerProfiles(db, catalog, tables); reopened.Initialize();
+            TransactionalPlayerProfiles reopened;
+            if (postgres is null) { var sqlite = new SqlitePlayerProfiles(db,catalog,tables); sqlite.Initialize(); reopened=sqlite; }
+            else reopened=new PostgresPlayerProfiles(postgres,catalog,tables);
             check(reopened.Get("player").State.Currency.SequenceEqual(store.Get("player").State.Currency) && reopened.Receipt("player", "shop/" + op) is not null,
                 "wallet/items/shop receipts persist across repository restart");
         }

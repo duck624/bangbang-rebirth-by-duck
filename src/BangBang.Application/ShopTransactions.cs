@@ -135,7 +135,7 @@ public sealed class ShopTransactions(IPlayerProfiles profiles, ShopRules shop)
         var command = transport with { ExpectedRevision = profile.State.Revision, OperationId = "shop/" + operation };
         var applied = profiles.Execute(username, command, "shop:" + intentHash, state =>
         {
-            // Replan INSIDE the same SQLite write transaction; the revision guard rejects a racing purchase.
+            // Replan INSIDE the same database write transaction; the revision guard rejects a racing purchase.
             var current = shop.Plan(state, profile.AccountId, intent, NewUuid, now);
             if (Revision(state, current.Quote) != revision) throw new StaleProfileException();
             var chosen = ShopRules.Select(current.Outcomes, RandomNumberGenerator.GetInt32);

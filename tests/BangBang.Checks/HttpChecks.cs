@@ -63,8 +63,14 @@ static class HttpChecks
             if (!dataPath.StartsWith(allowedPrefix, StringComparison.OrdinalIgnoreCase) || Path.GetFileName(dataPath) != "data")
                 throw new InvalidOperationException("HTTP grant fixture must use the isolated smoke data directory.");
             var content = new BangBang.Infrastructure.FileCatalog(Path.Combine(projectRoot, "content", "catalog.json"));
-            var profiles = new BangBang.Infrastructure.SqlitePlayerProfiles(Path.Combine(dataPath, "bangbang-csharp.sqlite3"), content,
-                new BangBang.Infrastructure.SourceTables(Path.Combine(projectRoot, "content", "templates")));
+            var tables=new BangBang.Infrastructure.SourceTables(Path.Combine(projectRoot,"content","templates"));
+            string? pg=Environment.GetEnvironmentVariable("BANGBANG_POSTGRES_CONNECTION");
+            using var pgSource=pg is null?null:Npgsql.NpgsqlDataSource.Create(pg);
+            if(pgSource is not null&&!new Npgsql.NpgsqlConnectionStringBuilder(pg!).Database!.StartsWith("bb_test_",StringComparison.Ordinal))
+                throw new InvalidOperationException("PostgreSQL HTTP grants require disposable bb_test_ database.");
+            BangBang.Infrastructure.TransactionalPlayerProfiles profiles=pgSource is null
+                ? new BangBang.Infrastructure.SqlitePlayerProfiles(Path.Combine(dataPath,"bangbang-csharp.sqlite3"),content,tables)
+                : new BangBang.Infrastructure.PostgresPlayerProfiles(pgSource,content,tables);
             profiles.GrantTestCurrency(username, "http-shop-fixture", 0, 10000, 10000);
             using var getLatest = await http.GetFromJsonAsync<System.Text.Json.JsonDocument>("/api/game/profile");
             long revision = getLatest!.RootElement.GetProperty("state").GetProperty("revision").GetInt64();

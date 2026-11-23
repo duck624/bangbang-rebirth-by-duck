@@ -19,6 +19,18 @@ string root = Path.GetFullPath(configuredRoot ?? candidate?.FullName ?? throw ne
 string content = Path.GetFullPath(builder.Configuration["BangBang:ContentRoot"] ?? Path.Combine(root, "content"));
 string data = Path.GetFullPath(builder.Configuration["BangBang:DataRoot"] ?? Path.Combine(root, "data"));
 Directory.CreateDirectory(data);
+builder.Configuration.AddJsonFile(Path.Combine(data, "postgres-local", "database.local.json"), optional: true, reloadOnChange: false)
+    .AddEnvironmentVariables().AddCommandLine(args);
+string storageProvider = builder.Configuration["BangBang:Storage:Provider"] ?? "Sqlite";
+bool postgres = storageProvider.Equals("Postgres", StringComparison.OrdinalIgnoreCase);
+if (!postgres && !storageProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("BangBang:Storage:Provider phải là Sqlite hoặc Postgres.");
+if (postgres)
+{
+    string connection = builder.Configuration.GetConnectionString("BangBangDatabase")
+        ?? throw new InvalidOperationException("Thiếu ConnectionStrings:BangBangDatabase cho PostgreSQL.");
+    builder.Services.AddSingleton(_ => Npgsql.NpgsqlDataSource.Create(connection));
+}
 builder.WebHost.UseUrls(builder.Configuration["urls"] ?? "http://127.0.0.1:5091");
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 32768);
 builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(data, "keys"))).SetApplicationName("BangBang.CSharp.M1");
@@ -41,8 +53,12 @@ builder.Services.AddRateLimiter(options =>
 });
 builder.Services.AddSingleton<IContentRepository>(_ => new FileCatalog(Path.Combine(content, "catalog.json")));
 builder.Services.AddSingleton<IPasswordService, PasswordService>();
-builder.Services.AddSingleton<SqliteAccounts>(_ => new(Path.Combine(data, "bangbang-csharp.sqlite3")));
-builder.Services.AddSingleton<IAccountRepository>(sp => sp.GetRequiredService<SqliteAccounts>());
+if (postgres) builder.Services.AddSingleton<IAccountRepository, PostgresAccounts>();
+else
+{
+    builder.Services.AddSingleton<SqliteAccounts>(_ => new(Path.Combine(data, "bangbang-csharp.sqlite3")));
+    builder.Services.AddSingleton<IAccountRepository>(sp => sp.GetRequiredService<SqliteAccounts>());
+}
 builder.Services.AddSingleton<AccountService>(); builder.Services.AddSingleton<RoomRegistry>();
 builder.Services.AddSingleton<ISourceTables>(_ => new SourceTables(Path.Combine(content, "templates")));
 builder.Services.AddSingleton<IPresentationCatalog>(_ => new PresentationCatalog(Path.Combine(root, "client", "www", "html5")));
@@ -52,9 +68,13 @@ builder.Services.AddSingleton<IShopCatalog>(_ => new SourceShopCatalog(Path.Comb
     new SourceTables(Path.Combine(content, "templates")), Path.Combine(root, "client", "www", "html5", "m81331_locale_catalog.json")));
 builder.Services.AddSingleton<ShopRules>();
 builder.Services.AddSingleton<ShopTransactions>();
-builder.Services.AddSingleton<SqlitePlayerProfiles>(sp => new SqlitePlayerProfiles(Path.Combine(data, "bangbang-csharp.sqlite3"),
-    sp.GetRequiredService<IContentRepository>(), sp.GetRequiredService<ISourceTables>()));
-builder.Services.AddSingleton<IPlayerProfiles>(sp => sp.GetRequiredService<SqlitePlayerProfiles>());
+if (postgres) builder.Services.AddSingleton<IPlayerProfiles, PostgresPlayerProfiles>();
+else
+{
+    builder.Services.AddSingleton<SqlitePlayerProfiles>(sp => new SqlitePlayerProfiles(Path.Combine(data, "bangbang-csharp.sqlite3"),
+        sp.GetRequiredService<IContentRepository>(), sp.GetRequiredService<ISourceTables>()));
+    builder.Services.AddSingleton<IPlayerProfiles>(sp => sp.GetRequiredService<SqlitePlayerProfiles>());
+}
 builder.Services.AddSingleton<PlayerProfileCommands>();
 builder.Services.AddSingleton<NativeRooms>();
 builder.Services.AddSingleton<SourceCombatData>();
@@ -65,8 +85,12 @@ builder.Services.AddHostedService<NativeBattleWorker>();
 builder.Services.AddHostedService<MatchWorker>();
 var app = builder.Build();
 using var originalClient = new OriginalClientFiles(root);
-app.Services.GetRequiredService<SqliteAccounts>().Initialize();
-app.Services.GetRequiredService<SqlitePlayerProfiles>().Initialize();
+if (postgres) PostgresDatabase.Initialize(app.Services.GetRequiredService<Npgsql.NpgsqlDataSource>());
+else
+{
+    app.Services.GetRequiredService<SqliteAccounts>().Initialize();
+    app.Services.GetRequiredService<SqlitePlayerProfiles>().Initialize();
+}
 _ = app.Services.GetRequiredService<IContentRepository>().Catalog; // Fail startup if content was not imported.
 app.Use(async (context, next) =>
 {
@@ -92,7 +116,7 @@ app.Use(async (context, next) =>
 app.UseAuthentication(); app.UseAuthorization(); app.UseRateLimiter(); app.UseWebSockets();
 originalClient.Use(app);
 app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(Path.Combine(content, "public")), RequestPath = "/content" });
-app.MapGet("/health", () => new { ok = true, game = GameBrand.Name, backend = "ASP.NET Core / C#", milestone = "M3-native-map101-trial-partial-port", pythonRuntime = false });
+app.MapGet("/health", () => new { ok = true, game = GameBrand.Name, backend = "ASP.NET Core / C#", storage = postgres ? "Postgres" : "Sqlite", milestone = "M3-native-map101-trial-partial-port", pythonRuntime = false });
 app.MapGet("/api/migration", (IContentRepository repo) => new
 {
     catalogTanks = repo.Catalog.Tanks.Count,

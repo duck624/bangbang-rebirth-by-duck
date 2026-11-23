@@ -5,6 +5,40 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
+if(args.Length==5&&args[0]=="postgres-cutover")
+{
+    string connection=Environment.GetEnvironmentVariable("BANGBANG_POSTGRES_CONNECTION")??throw new InvalidOperationException("Missing local PostgreSQL connection.");
+    using var target=Npgsql.NpgsqlDataSource.Create(connection);
+    var report=BangBang.Infrastructure.SqliteToPostgresMigration.Cutover(args[1],args[2],args[3],target,connection,()=>
+    {
+        var cs=new Npgsql.NpgsqlConnectionStringBuilder(connection);
+        var info=new System.Diagnostics.ProcessStartInfo(args[4]){UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true,RedirectStandardOutput=true};
+        foreach(string value in new[]{"-w","-h",cs.Host!,"-p",cs.Port.ToString(CultureInfo.InvariantCulture),"-U",cs.Username!,"-d",cs.Database!,"-Fc","-f",Path.Combine(args[2],"bangbang-rebirth.dump")})info.ArgumentList.Add(value);
+        info.Environment["PGPASSWORD"]=cs.Password;
+        using var process=System.Diagnostics.Process.Start(info)!;
+        var error=process.StandardError.ReadToEndAsync();var output=process.StandardOutput.ReadToEndAsync();
+        process.WaitForExit();Task.WaitAll(error,output);
+        if(process.ExitCode!=0)throw new InvalidOperationException("PostgreSQL dump failed; provider unchanged.");
+    });
+    Console.WriteLine($"Cutover verified across {report.Tables.Count} tables. Backups kept; no account values printed.");return 0;
+}
+
+if (args.Length == 3 && args[0] == "postgres-backup")
+{
+    BangBang.Infrastructure.SqliteToPostgresMigration.Backup(args[1],args[2]);
+    Console.WriteLine("SQLite backup verified; source unchanged."); return 0;
+}
+if (args.Length == 3 && args[0] is "postgres-import" or "postgres-verify")
+{
+    string connection=Environment.GetEnvironmentVariable("BANGBANG_POSTGRES_CONNECTION")
+        ?? throw new InvalidOperationException("Set BANGBANG_POSTGRES_CONNECTION locally; do not pass credentials as CLI arguments.");
+    using var target=Npgsql.NpgsqlDataSource.Create(connection);
+    var report=args[0]=="postgres-import" ? BangBang.Infrastructure.SqliteToPostgresMigration.Import(args[1],target)
+        : BangBang.Infrastructure.SqliteToPostgresMigration.Verify(args[1],target);
+    File.WriteAllText(args[2],JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
+    Console.WriteLine($"Verified {report.Tables.Count} tables; alreadyApplied={report.AlreadyApplied}. No account values printed.");return 0;
+}
+
 if (args.Length == 3 && args[0] == "maps-source")
 { SourceMapImport.Run(args[1], args[2]); return 0; }
 
@@ -17,12 +51,23 @@ if (args.Length == 7 && args[0] == "grant-currency")
 {
     string project = Path.GetFullPath(args[1]);
     if (!File.Exists(Path.Combine(project, "BangBang.sln"))) throw new ArgumentException("Not the existing C# project.");
-    string database = Path.Combine(project, "data", "bangbang-csharp.sqlite3");
-    if (!File.Exists(database)) throw new FileNotFoundException("C# account database not found.");
+    string dataDirectory=Path.GetFullPath(Environment.GetEnvironmentVariable("BangBang__DataRoot")??Path.Combine(project,"data"));
+    string settingsFile=Path.Combine(dataDirectory,"postgres-local","database.local.json");
+    JsonNode? settings=File.Exists(settingsFile)?JsonNode.Parse(File.ReadAllText(settingsFile)):null;
+    string provider=Environment.GetEnvironmentVariable("BangBang__Storage__Provider")??settings?["BangBang"]?["Storage"]?["Provider"]?.GetValue<string>()??"Sqlite";
     var contentRepository = new BangBang.Infrastructure.FileCatalog(Path.Combine(project, "content", "catalog.json"));
     var grantTables = new BangBang.Infrastructure.SourceTables(Path.Combine(project, "content", "templates"));
-    var profiles = new BangBang.Infrastructure.SqlitePlayerProfiles(database, contentRepository, grantTables);
-    profiles.Initialize();
+    string? pgConnection=Environment.GetEnvironmentVariable("ConnectionStrings__BangBangDatabase")??settings?["ConnectionStrings"]?["BangBangDatabase"]?.GetValue<string>();
+    using var pgSource=provider.Equals("Postgres",StringComparison.OrdinalIgnoreCase)?Npgsql.NpgsqlDataSource.Create(pgConnection??throw new InvalidOperationException("Missing PostgreSQL connection for grant.")):null;
+    BangBang.Infrastructure.TransactionalPlayerProfiles profiles;
+    if(pgSource is not null){BangBang.Infrastructure.PostgresDatabase.Initialize(pgSource);profiles=new BangBang.Infrastructure.PostgresPlayerProfiles(pgSource,contentRepository,grantTables);}
+    else if(provider.Equals("Sqlite",StringComparison.OrdinalIgnoreCase))
+    {
+        string database=Path.Combine(dataDirectory,"bangbang-csharp.sqlite3");
+        if(!File.Exists(database))throw new FileNotFoundException("C# account database not found.");
+        var sqlite=new BangBang.Infrastructure.SqlitePlayerProfiles(database,contentRepository,grantTables);sqlite.Initialize();profiles=sqlite;
+    }
+    else throw new InvalidOperationException("Unsupported storage provider.");
     var granted = profiles.GrantTestCurrency(args[2], args[3], int.Parse(args[4], CultureInfo.InvariantCulture),
         int.Parse(args[5], CultureInfo.InvariantCulture), int.Parse(args[6], CultureInfo.InvariantCulture));
     Console.WriteLine(JsonSerializer.Serialize(new
