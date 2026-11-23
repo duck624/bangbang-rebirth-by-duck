@@ -53,6 +53,7 @@ await client.setPrimaryTank(latest.meta.tanks.find(t=>t.tankId===10000064).uuid)
 assert.equal(latest.meta.tanks.find(t=>t.selected).tankId,10000064,'server-confirmed selection');
 const accountId=latest.accountId;
 client.disconnect();await client.restore();
+assert.equal(latest.flow.generation,client.generation,'restored presentation uses the active session');
 assert.equal(latest.accountId,accountId);assert.equal(latest.meta.tanks.find(t=>t.selected).tankId,10000064,'reload selection');
 await client.createRoom();assert.equal(latest.play.phase,'room');assert.equal(latest.multiplayer.room.seats.length,10);
 await client.startMatch();assert.equal(latest.play.phase,'selecting');

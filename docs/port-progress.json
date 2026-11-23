@@ -1505,5 +1505,27 @@
       "internetPlay": false,
       "fullGameComplete": false
     }
+  },
+  "preMatchUi": {
+    "date": "2026-11-23",
+    "branch": "feat/pre-match-ui",
+    "mapBaselinePush": "3cbc9a0",
+    "screens": [
+      "create-room-map-picker",
+      "tank-selection",
+      "match-loading"
+    ],
+    "visibleReadyTanks": 91,
+    "selectableReadyMaps": 22,
+    "offlineChecks": 1965,
+    "nativeMapCycles": 23,
+    "uiContractLog": ".run/pre-match-ui.log",
+    "nativeMapLog": ".run/pre-match-native-final.log",
+    "browserQa": "Chrome: isolated synthetic accounts,1vs1/Robo create/search/selectIchigo/confirm/per-playerloading/enter; not all maps/10players",
+    "fixed": "Bind native flow to current session generation before GATE; exclude stale replies; server ready IDs supersede old catalog deferred flags",
+    "knownLimitation": "Initial concurrent native run disconnected GATE1006 at map1; fresh isolated server23cycles PASS; root cause unconfirmed. No network fix claim.",
+    "internetVerified": false,
+    "fullGameComplete": false,
+    "documentation": "docs/PRE-MATCH-UI.md"
   }
 }

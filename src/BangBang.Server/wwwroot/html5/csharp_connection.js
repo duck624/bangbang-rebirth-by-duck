@@ -1,5 +1,6 @@
 import {M81337Connection as M81337ConnectionBase} from './m81337_connection.js';
 import {NativeChannel} from './net.js';
+import {createFlowPresentation} from './m8_flow_state.js';
 import {encodeTick} from './protocol.js';
 
 import {decodePvePacket} from './m81314_protocol.js';
@@ -40,6 +41,9 @@ export class M81337Connection extends M81337ConnectionBase {
     if (this.sessionBusy) throw new Error('Đang xử lý tài khoản, vui lòng chờ.');
     this.sessionBusy = true;
     const generation = ++this.generation;
+    // Native presentation rejects packets from a different connection generation.
+    // Bind a fresh view before the first room/status reply of every account session.
+    this.state.flow = createFlowPresentation(generation);
     const controller = new AbortController(); this.sessionController = controller;
     this.state.play.error = ''; this.update({phase:'web',message:'Đang kết nối backend C#…'});
     try {

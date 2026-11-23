@@ -1,3 +1,9 @@
+# Current acceptance — pre-match UI, 23/11/2026
+
+Map baseline3cbc9a0 pushed to feat/map-modes. Separate feat/pre-match-ui overrides room/map selection,91-tank selection and per-player loading. Restored native presentation generation binding in C# sessions; no protocol/domain/vendor/account migration. Chrome1vs1/Robo create/search/select/confirm/load/enter observed with isolated accounts.1965offlinechecks, DOMcontracts/accountadapter/portraitaudit and23native-mapcycles PASS; scope and known earlierGATE1006 rerun are recorded in [PRE-MATCH-UI.md](PRE-MATCH-UI.md). No Internet/fullskins/PvE/AI acceptance or packaging. Historical milestones below retain their original scope.
+
+---
+
 # Current acceptance — all22PvP controllers,23/11/2026
 
 Completed last7maps1/17/19/21/30/40/70 on feat/map-modes. Composite acceptance: Full Smoke PASS2012checks/91kits89nativecycles/23mapcycles in `.run/smoke-d4d042278cfa473383ff49d52c96e76c`; final mascot-only delta then passed21sourcecases7790states+6contracts/129survivalcontracts and rebuilt23native-mapcycles in `.run/map-native-49e0f350069d4d158b9655473a9ddc57`. All22PvP open for2..10human players, AIguard retained. See MAPS.md for exact stages; do not imply a single full2015check run. No freshpixel/Internet/complete commercialserver claim. Remaining49PvE+1boss and44hard aliases, permanent rewards/checkpoints/AI awaitlater. Source237modules unchanged;142partial95pending0complete. NoZIP/push/userDB/vendor mutation.

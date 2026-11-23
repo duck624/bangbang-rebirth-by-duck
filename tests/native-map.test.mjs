@@ -62,10 +62,12 @@ try{
  host=await makeClient();guest=await makeClient();await host.useActualAssetGate();await guest.useActualAssetGate();
  for(const[mode,map]of [['pk_snow',4],['occupy_desert',7],['pk_polar',34],['occupy_tomb',9],['occupy_freight',10],['occupy_military',37],['pk_totem',18],['pk_cow',20],['pk_mine',36],['base_mineral',12],['base_ruins',14],['pk_fortress',35],['base_town',50],['base_polar',169],['occupy_quicksand',170],['pk_maya',1],['pk_fastfood',17],['pk_robo',19],['pk_lightning',21],['escort_bomb',70],['death_mine',30],['death_city',40],['occupy_desert',7]]){
   await host.saveBotSetup({mode,allies:[],enemies:[],bot_ai:'legacy',bot_ai_allies:'legacy',bot_ai_enemies:'legacy'});
-  await host.createRoom();const code=host.state.multiplayer.room.code;await guest.joinRoomCode(code);await guest.setReady(true);await host.startMatch();
-  await until(()=>guest.state.play.phase==='selecting','map selection');await host.selectTank(10000077);await guest.selectTank(10000064);await host.confirmTank();await guest.confirmTank();
+  await host.createRoom();assert.equal(host.state.flow.generation,host.generation,'presentation bound to active session');assert.equal(host.state.flow.mapId,map,'native room map displayed');const code=host.state.multiplayer.room.code;await guest.joinRoomCode(code);await guest.setReady(true);await host.startMatch();
+  await until(()=>guest.state.play.phase==='selecting','map selection');
+  for(const c of [host,guest]){assert.equal(c.state.flow.roster.length,2,'selection displays both real players');assert.ok(c.state.flow.selection.deadlineAt>Date.now(),'selection countdown uses native deadline');}
+  await host.selectTank(10000077);await guest.selectTank(10000064);await host.confirmTank();await guest.confirmTank();
   await until(()=>host.canControl()&&guest.canControl(),'actual source objects-ready barrier');
-  assert.equal(host.combat.mapId,map);assert.ok(Object.keys(host.combat.objects).length>0,'map has actual NPC snapshots');
+  assert.equal(host.state.flow.mapId,map,'loading map follows accepted scene');assert.equal(host.state.flow.roster.length,2);assert.equal(host.state.flow.localLoad.stage,'ready','local load lifecycle completes');assert.equal(host.combat.mapId,map);assert.ok(Object.keys(host.combat.objects).length>0,'map has actual NPC snapshots');
   assert.equal(Object.keys(host.combat.stats).length,2,'entry contains real player stats rather than an empty marker');
   assert.equal(Object.keys(host.combat.actors).length,2,'static NPCs never masquerade as player tanks');
   if([7,9,10,37,170].includes(map))assert.equal(Object.keys(host.combat.flags).length,[9,10,170].includes(map)?3:1,'capture maps use actual native flag states');

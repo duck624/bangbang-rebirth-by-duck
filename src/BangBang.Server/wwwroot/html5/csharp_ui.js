@@ -3,11 +3,13 @@ import {M8UIAssets} from './m8_assets.js';
 installSourcePortraitLoader(M8UIAssets);
 import {M8UI as OriginalUI} from './m8_ui.js';
 import {element,actionButton} from './m8_ui_helpers.js';
+import {installPreMatchStyles,CreateRoomView,TankSelectionView,MatchLoadingView} from './csharp_pre_match.js';
 
 /** Keep original artwork/layout; expose only acknowledged C# capabilities. */
 export class M8UI extends OriginalUI {
   constructor(options) {
     super(options);
+    installPreMatchStyles();
     const title=this.content.querySelector('.m8-boot-title');
     if(title)title.textContent='BANG BANG REBIRTH';
   }
@@ -21,6 +23,7 @@ export class M8UI extends OriginalUI {
       }
       return;
     }
+    if(this.screen!==screen)this.createRoomView?.dispose();
     await super.navigate(screen);
   }
   update(state) {
@@ -31,9 +34,12 @@ export class M8UI extends OriginalUI {
       this.host.hidden=false;
       if(this.loaded&&this.screen!=='loading')this.navigate('loading');
     }
-    if (this.status && state?.phase === 'ready') {
+    this.createRoomView?.update(state);
+    const customFlow=['selecting','loading'].includes(this.screen)||!!this.createRoomView;
+    if(customFlow){this.status.hidden=true;this.error.hidden=true;}
+    if (this.status && state?.phase === 'ready'&&!customFlow) {
       this.status.textContent = state.play.error||state.play.render?.phase==='error'&&state.play.render.message
-        ||(state.play.busy ? 'Đang chờ server C#…' : 'BẢN C# · Có 15 map PvP đang kiểm cho người với người. AI, PvE và các map còn lại đang chuyển tiếp.');
+        ||(state.play.busy ? 'Đang chờ server C#…' : '22 bản đồ PvP · Chơi cùng bạn bè');
       this.status.hidden = false;
     }
   }
@@ -49,24 +55,13 @@ export class M8UI extends OriginalUI {
     form.append(button,element('p','Tài khoản riêng cho bản C# · mật khẩu từ 8 ký tự.','m8-subtitle'));
   }
   showCreateRoom(){
-    super.showCreateRoom();
-    if(this.pkMapSelect&&!this.pkMapSelect.querySelector('option[value="test"]')){
-      const option=document.createElement('option');option.value='test';option.textContent='Kiểm tra kết nối C# · Map101 · Chưa có hình trận';this.pkMapSelect.append(option);
-      this.pkMapSelect.addEventListener('change',()=>{
-        const test=this.pkMapSelect.value==='test';if(test){this.allies.value='0';this.enemies.value='0';}
-        if(test||this.pkMapSelect.value!=='test_desert')for(const select of [this.allies,this.enemies])select.disabled=test;
-      });
-    }
-    if(this.pkMapSelect&&this.state?.play.setup?.mode==='test'){
-      this.pkMapSelect.value='test';this.allies.value='0';this.enemies.value='0';
-      this.allies.disabled=true;this.enemies.disabled=true;
-    }
+    if(this.createShade||this.state?.play.busy||this.state?.phase!=='ready'||this.state?.play.phase!=='lobby'||this.state?.multiplayer?.queue.active)return;
+    this.createRoomView=new CreateRoomView(this);
   }
-  renderSelectionTiles(){
-    if((this.client.nativeBattleMapIds||[]).includes(this.state?.play.selection?.mapId)&&this.selectionItems){
-      this.selectionItems=this.selectionItems.filter(t=>(this.client.nativeBattleTankIds||[]).includes(t.tankId));
-      this.selectionWindow.style.height=`${Math.ceil(this.selectionItems.length/5)*102}px`;
-    }
-    return super.renderSelectionTiles();
-  }
+  buildSelection(){this.controller=new TankSelectionView(this);}
+  // Original renderCurrent updates the active controller once per acknowledged state.
+  updateSelection(){}
+  updateCountdown(){super.updateCountdown();if(this.screen==='selecting')this.controller?.tick?.();}
+  buildLoading(){this.loadingView=new MatchLoadingView(this);}
+  dispose(){this.createRoomView?.dispose();super.dispose();}
 }

@@ -2,8 +2,10 @@
 
 Source riêng tại `D:\source game\BangBang-CSharp`. Bản Python và Duck Arena cũ giữ nguyên.
 
-**Tiến độ map hiện tại (23/11/2026):** đã làm nốt 7 map PvP: Maya 1, Fast Food 17, Robo 19, Năng Lượng 21, Sinh Tồn Mỏ 30, Sinh Tồn Thành Phố 40 và Hộ Tống Bom 70. Tổng **22/22 map PvP có controller backend được kiểm**, mở cho 2–10 người thật. Đã kiểm 21 ca nguồn mới/7.790 trạng thái, 129 ca vòng sinh tồn và dựng lại 91 kit; client JavaScript gốc đi qua 23 vòng vào/rời tất cả 22 map. Giữ nhánh `feat/map-modes`, chưa làm PvE hoặc đóng gói/đẩy GitHub. Hình ảnh trực tiếp và Internet chưa được nghiệm thu lượt này. Xem [phạm vi và bằng chứng kiểm tra](docs/MAPS.md).
+**Tiến độ map hiện tại (23/11/2026):** đã làm nốt 7 map PvP: Maya 1, Fast Food 17, Robo 19, Năng Lượng 21, Sinh Tồn Mỏ 30, Sinh Tồn Thành Phố 40 và Hộ Tống Bom 70. Tổng **22/22 map PvP có controller backend được kiểm**, mở cho 2–10 người thật. Đã kiểm 21 ca nguồn mới/7.790 trạng thái, 129 ca vòng sinh tồn và dựng lại 91 kit; client JavaScript gốc đi qua 23 vòng vào/rời tất cả 22 map. Mốc map đã đẩy lên nhánh `feat/map-modes` tại commit `3cbc9a0`. Chưa làm PvE hoặc đóng gói. Nghiệm thu hình ảnh map và Internet vẫn có phạm vi riêng. Xem [phạm vi và bằng chứng kiểm tra](docs/MAPS.md).
 
+
+**Giao diện trước trận (23/11/2026):** nhánh riêng `feat/pre-match-ui` làm lại tạo phòng/chọn map, chọn tank và chờ tải trận. Có 22 map để lọc/tìm kiếm, đủ 91 tank được backend hỗ trợ, đội hình và đồng hồ từ server, tiến độ tải riêng từng người. Đã kiểm trực tiếp trên Chrome bằng tài khoản thử: tìm map không dấu, đổi tank Zoro → Ichigo, chốt, chờ người còn lại rồi vào trận Robo. Giữ menu/art gốc và logic chiến đấu; xem [phạm vi và hướng dẫn](docs/PRE-MATCH-UI.md).
 
 **Tên game: Bang Bang Rebirth. Mốc M3: đã chuyển thêm logic từng tank và kiểm trận qua backend; việc chuyển toàn bộ game Python CHƯA hoàn thành.** Không chạy hoặc proxy Python phía sau. Map101 hiện thiếu tài nguyên trận trong renderer gốc, nên chưa chơi trực tiếp bằng giao diện này được.
 

@@ -1,6 +1,6 @@
-import {M81337Connection as M8Connection} from './csharp_connection.js';
+import {M81337Connection as M8Connection} from './csharp_connection.js?v=pre-match-20261123';
 import {M8BattleAssets} from './m8_assets.js';
-import {M8UI} from './csharp_ui.js';
+import {M8UI} from './csharp_ui.js?v=pre-match-20261123';
 import {BattleView} from './battle_view.js';
 import {NATIVE_TANK_IDS} from './m6_control_contract.js';
 

@@ -1,3 +1,11 @@
+# VERIFIED23/11/2026 — pre-match UI complete on new branch
+
+`feat/map-modes` pushed commit3cbc9a0 to requested GitHub remote. `feat/pre-match-ui` implements all3requested surfaces and fixes native presentation generation reset/3hidden supported tanks.1965offlineC# checks PASS `.run/pre-match-checks.log`, serverbuild0warnings/errors `.run/pre-match-build.log`, UI DOMcontracts `.run/pre-match-ui.log`, actual C# accountadapter `.run/pre-match-client-adapter.log`,91portraitaudit `.run/pre-match-portraits.log`,23native-mapcycles `.run/pre-match-native-final.log`, source237unchanged142partial95pending0complete `.run/pre-match-audit.log`. Chrome actual create/searchmap/selectIchigo/confirm/realper-playerloading/enterRobo observed using isolated account/data; one QA window closed and own QA processes stopped. No userDB/vendor/Python/domain/grant/ZIP changes. See docs/PRE-MATCH-UI.md for fullscope and known concurrentGATE1006first-run/unconfirmedcause. UIwork local; no furtherpushauthorized yet.
+
+Historical checkpoints follow.
+
+---
+
 # VERIFIED23/11/2026 — ALL7remainingPvP COMPLETE, STOP afterreport
 
 Final7=1/17/19/21/30/40/70 on feat/map-modes, total22PvP+101backendtrial. NoZIP/push/UI/agents/userDB/sourcePython/vendor changes. FullSmoke baselinePASS2012C#/account/garage/91kits89nativecycles/23actualasset-gatedmapcycles `.run/smoke-d4d042278cfa473383ff49d52c96e76c/result.json`, caller.run/map-last-smoke-final.log, exec37440. Sourcevision regressions werefixedbeforethisbaseline: human-onlyscouts plus ownObservable forMinion/Kurumi/Pumpkin. Lastmascot-onlydelta syncspeed/respawn/noNPCduplicate thenlatestbuildPASS21sourcecases7790states+6contracts .run/map-last-current-checks.log,129survivalcontracts .run/map-last-current-survival.log; currentserver rebuilt23nativecyclesPASS `.run/map-native-49e0f350069d4d158b9655473a9ddc57/result.json`, caller.run/map-last-current-native-retry.log, exec26858. Compositeacceptance doNOTinventsinglefull2015checkrun. SourceJSsurvivalroundresetdecoderPASSbothmaps. Builds0warnings/errors. FullSmoke firstfailedisolatedMap1kernelMaya guard,secondfailedMinionownvision, bothfixedasloggedbelow. Finalpassed.
