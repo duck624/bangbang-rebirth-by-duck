@@ -224,7 +224,7 @@ export class M81337Connection extends M81337ConnectionBase {
   }
   async request(gate,frame,accept,description='phản hồi máy chủ',timeout=15000) {
     const bytes=frame instanceof Uint8Array?frame:new Uint8Array(frame),mid=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint16(2,true);
-    if(mid!==60008&&[600,601,602,605,607,610,611,614,215,509,552,60006].includes(mid)){
+    if(mid!==60008&&[600,601,602,605,607,610,611,613,614,215,509,552,60006].includes(mid)){
       if(!gate)throw new Error('Kết nối phòng chưa sẵn sàng.');
       const after=gate.sequence;gate.send(frame);
       const packet=await gate.until(history=>history.find(p=>p.sequence>after&&(accept(p)||p.type==='systemError'&&p.requestId===mid)),description,timeout);

@@ -32,3 +32,7 @@ Phạm vi là localhost với tài khoản/DB thử và reducer JavaScript gốc
 ## Chạy bản mới
 
 Dừng server cũ bằng Ctrl+C trong cửa sổ của nó, mở `Bang-Bang-Rebirth.cmd` như cũ, rồi tải lại tab bằng Ctrl+F5. PostgreSQL local tự bật khi cần. Dữ liệu thật và bản sao lưu vẫn ở thư mục riêng; không đưa `data/` hoặc `.run/` lên Git.
+
+## Bổ sung kiểm giao diện 24/11/2026
+
+Kiểm hai browser client đến kết quả thật phát hiện adapter thiếu route613 cho nút Về sảnh. Các contract backend C613 trước đó đúng, nhưng chưa bắt được lỗi đường gửi từ nút giao diện. Đã bổ sung regression và nghiệm thu hai trận tự kết thúc, quay về sảnh rồi tạo phòng tiếp; xem [LIVE-DUEL-QA.md](LIVE-DUEL-QA.md). Không coi các kiểm leave509 trước đó là thay thế cho kiểm nút kết quả613.

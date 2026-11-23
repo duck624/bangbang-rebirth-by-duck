@@ -1575,5 +1575,34 @@
     "internetVerified": false,
     "fullGameComplete": false,
     "documentation": "docs/SESSION-LIFECYCLE.md"
+  },
+  "liveDuelQa": {
+    "date": "2026-11-24",
+    "branch": "fix/result-return-flow",
+    "sameMachineBrowserClients": 2,
+    "physicalDevices": 1,
+    "browserMaps": [
+      7,
+      18
+    ],
+    "realTimeCompletedMatches": 2,
+    "matchDurationsSeconds": [
+      600,
+      210
+    ],
+    "results": [
+      "draw",
+      "draw"
+    ],
+    "nextRoomAfterResults": true,
+    "runtimeFix": "Route result opcode613 over GATE instead of HTTP profile mutation",
+    "profileMutation613": false,
+    "nativeKitMatchesRegression": 89,
+    "nativeMapCyclesRegression": 23,
+    "accountAdapterRegression": "PASS",
+    "internetVerified": false,
+    "allWinningRewardPathsVerified": false,
+    "fullGameComplete": false,
+    "documentation": "docs/LIVE-DUEL-QA.md"
   }
 }

@@ -91,6 +91,8 @@ try {
     if($LASTEXITCODE -ne 0){throw ('Persistence after restart failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests\native-client-match.test.mjs') $projectRoot $url 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'native-client-match.log')
     if($LASTEXITCODE -ne 0){throw ('Native client match failed; inspect '+$runRoot)}
+    & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/result-return.test.mjs') $projectRoot $url 2>&1 | Tee-Object -FilePath (Join-Path $runRoot 'result-return.log')
+    if($LASTEXITCODE -ne 0){throw ('Result return routing failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/session-lifecycle.test.mjs') $projectRoot $url 2>&1 | Tee-Object -FilePath (Join-Path $runRoot 'session-lifecycle.log')
     if($LASTEXITCODE -ne 0){throw ('Session lifecycle failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/native-map.test.mjs') $projectRoot $url 2>&1 | Tee-Object -FilePath (Join-Path $runRoot 'native-maps.log')
