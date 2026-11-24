@@ -1,0 +1,38 @@
+Bạn tiếp nhận Bang Bang Rebirth để làm bot PvP. Chỉ triển khai bot, chưa deploy hoặc đóng gói.
+
+Repo: https://github.com/duck624/bangbang-rebirth-by-duck.git
+Baseline: nhánh fix/result-return-flow, commit 7b90aa8; runtime đã kiểm dcc335e.
+Tạo nhánh feat/pvp-bots. Đọc AGENTS.md, README.md, docs/NEW-CODER-HANDOFF.md,
+docs/BOT-REFERENCE-MANIFEST.json, POSTGRESQL.md, SESSION-LIFECYCLE.md và LIVE-DUEL-QA.md.
+Hai tài liệu bàn giao mới cần nhận riêng từ chủ dự án nếu chưa có trong checkout.
+
+Local C#: D:\source game\BangBang-CSharp
+Nguồn Python chỉ đọc: D:\source game\BangBang_Offline\server
+Client/asset và catalog chưa có đủ trong Git: nhận bộ sạch trước khi test.
+
+Phạm vi đầu: một người thật đấu một bot Zoro hoặc Ichigo cấp 6 trên map Robo 19.
+Bot chỉ quyết định input; dùng đúng executor, geometry, HP/MP, cooldown và control hiện có.
+Đọc bot_ai.py, bot_policy.py, bot_execution.py, bot_obstacles.py và policy riêng:
+Zoro ở bot_ai05.py; Ichigo ở bot_ai11.py. PRO cần đọc bot_elite và các dependency.
+Không coi bot_ai01..20 là 20 mức khó. legacy/elite_v1 là hai policy nguồn,
+chưa tương đương Dễ/Thường/Khó. Đề xuất tham số độ khó để chủ dự án chốt;
+không tăng HP/damage hoặc bỏ cooldown để làm bot khó hơn.
+
+C# đang chặn bot ở NativeBattleSession.Preflight và tạo actor/load từ human.
+Phải xử lý đủ actor identity, load barrier chỉ human ACK, profile/loadout bot,
+viewer/cooldown/aim server, reset brain theo generation và guard tổ hợp hỗ trợ.
+Không chỉ bỏ guard. Không tạo user DB/socket giả hoặc combat/skill giả trên JavaScript.
+
+Giữ source Python và vendor client nguyên byte. Thiếu rule hỏi BA; thiếu art báo design;
+không gửi tin nhắn sang chat khác nếu chưa được phép. Giữ UI gốc, PvP human,
+C613 về sảnh, profile transaction/revision/receipt. Không truy vấn DB mỗi tick,
+không tìm đường toàn map mỗi 20 ms, không đọc vị trí địch ẩn ngoài observation policy.
+Có clock/RNG cố định, fixture đối chiếu nguồn và đo performance thực tế.
+
+Kiểm navigation khi kẹt/góc/tường, skill/MP/CD/charge/Bankai, chết-hồi sinh,
+hủy tải, reconnect, kết quả-về sảnh-trận tiếp và hồi quy hai human.
+Báo trước khi mở game/browser; dùng DB/account thử, không đụng account/save thật.
+Không tuyên bố full game/100% nguyên tác/Internet PASS từ headless hoặc catalog.
+Commit theo <type>: <mô tả ngắn>. Cuối cùng báo file đã sửa, nguồn đã dùng,
+test/log PASS hoặc FAIL, phạm vi hỗ trợ và phần còn thiếu.
+Không push, merge, ZIP hoặc deploy khi chủ dự án chưa yêu cầu.

@@ -1,3 +1,9 @@
+# DOCUMENTATION 24/11/2026 — external bot coder handoff
+
+User wants clear documents for another coder: source locations, rules and evidence needed for the next bot task. Docs-only branch docs/bot-coder-handoff from7b90aa8. Added docs/NEW-CODER-HANDOFF.md (general onboarding + proposed human-vs-botZoro/Ichigo/Robo19 scope + exact gaps/rules/tests/definition done), BOT-CODER-PROMPT.txt and BOT-REFERENCE-MANIFEST.json. Manifest inventories39Python/C#referencefiles withSHA256 and top-levelPythonASTsymbols/lines, no imports/execution. Source referencesZoroAI05/IchigoAI11 verified directly; legacy/elite_v1 not invented3difficulty mapping. Highlighted preflightguard, actorsonlyHumans, humanonlyACKbarrier, nofakebotDB/socket, autoaim/presentation/generation/navigation/Advance reentry pitfalls. READMElinksnewdocs. No runtime/DB/art/test changes; no browser/server opened, no costs/push/ZIP/deploy/threadmessages. Need link/manifest/privacy/diff validation then local docs commit; don't push without new request. Return local absolute links and explain referencePython/assetnotinGit. Historical checkpoints below.
+
+---
+
 # HANDOFF 24/11/2026 — GitHub and SA & DevOps documentation
 
 User explicitly authorized push latest code and consolidate documentation for them to send to SA & DevOps game. Runtime branch fix/result-return-flow at dcc335e successfully pushed to origin and remote exact SHA verified. main and prior branch refs unchanged. Outgoing4commits scanned:1083unique blobs contained no local PG admin/game passwords; data/.run/client/www excluded. No cloud service/deploy/account creation/asset upload/DB transfer authorized in this handoff.

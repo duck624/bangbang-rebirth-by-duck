@@ -2,6 +2,8 @@
 
 Source riêng tại `D:\source game\BangBang-CSharp`. Bản Python và Duck Arena cũ giữ nguyên.
 
+**Bàn giao người code bot (24/11/2026):** [hướng dẫn và quy tắc](docs/NEW-CODER-HANDOFF.md), [manifest nguồn đã rà](docs/BOT-REFERENCE-MANIFEST.json) và [prompt copy/paste](docs/BOT-CODER-PROMPT.txt). Đây là tài liệu cho công việc tiếp theo; bot chưa được triển khai trong đợt này.
+
 **Bàn giao SA & DevOps (24/11/2026):** code beta mới nhất ở nhánh `fix/result-return-flow`, runtime đã kiểm tại `dcc335e`. Đọc [tài liệu bàn giao triển khai](docs/SA-DEVOPS-HANDOFF.md) để lấy đúng nhánh, chuẩn bị bộ asset riêng và kiểm các yêu cầu HTTPS/proxy, PostgreSQL, key ring, backup và quota miễn phí. Clone Git chưa gồm asset khoảng 3 GB; chưa có dịch vụ cloud được tạo trong đợt bàn giao.
 
 **Kiểm trực tiếp hai client (24/11/2026):** đã chơi đến kết quả thật trên Việt Dã/Vật Tổ và tạo phòng tiếp theo. Phát hiện và sửa nút Về sảnh gửi nhầm lệnh613 qua API hồ sơ; nay dùng đúng GATE. Hồi quy adapter/phòng/91tank/22map PASS trên PostgreSQL thử. Xem [biên bản và phạm vi nghiệm thu](docs/LIVE-DUEL-QA.md). Đây là hai client trên cùng máy, chưa chứng nhận kết nối khác Wi-Fi.

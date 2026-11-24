@@ -1,0 +1,1216 @@
+{
+  "date": "2026-11-24",
+  "baselineCommit": "7b90aa8eba3fd21db78c6f8b01bb72339cbea3da",
+  "runtimeBaseline": "dcc335e",
+  "pythonRootLocal": "D:\\source game\\BangBang_Offline\\server",
+  "projectRootLocal": "D:\\source game\\BangBang-CSharp",
+  "purpose": "Read-only source inventory for bot implementation handoff. SHA identifies inspected bytes, not proof of gameplay or commercial-original parity. No source code, accounts or secrets included.",
+  "files": [
+    {
+      "role": "python-reference",
+      "path": "bot_ai.py",
+      "sha256": "61553c2f6425fc0b2466bcbc45cbf6e31adda06c72a2ec6689d9990ebf463c70",
+      "bytes": 66459,
+      "topLevelSymbols": [
+        {
+          "name": "Navigation",
+          "line": 35
+        },
+        {
+          "name": "_visible_kind",
+          "line": 176
+        },
+        {
+          "name": "_visible_line",
+          "line": 197
+        },
+        {
+          "name": "observable",
+          "line": 207
+        },
+        {
+          "name": "team_visible",
+          "line": 214
+        },
+        {
+          "name": "observe",
+          "line": 220
+        },
+        {
+          "name": "observe_bullets",
+          "line": 281
+        },
+        {
+          "name": "evade",
+          "line": 302
+        },
+        {
+          "name": "stop",
+          "line": 320
+        },
+        {
+          "name": "walk",
+          "line": 326
+        },
+        {
+          "name": "aim",
+          "line": 406
+        },
+        {
+          "name": "_elite_contact",
+          "line": 415
+        },
+        {
+          "name": "_legacy_aim",
+          "line": 424
+        },
+        {
+          "name": "perform",
+          "line": 435
+        },
+        {
+          "name": "_native_perform",
+          "line": 455
+        },
+        {
+          "name": "support",
+          "line": 504
+        },
+        {
+          "name": "useful_last_stand",
+          "line": 592
+        },
+        {
+          "name": "seek_repair",
+          "line": 615
+        },
+        {
+          "name": "advance_goal",
+          "line": 656
+        },
+        {
+          "name": "desired_range",
+          "line": 671
+        },
+        {
+          "name": "structure_range",
+          "line": 683
+        },
+        {
+          "name": "decide",
+          "line": 692
+        },
+        {
+          "name": "combat",
+          "line": 836
+        },
+        {
+          "name": "_native_combat",
+          "line": 860
+        },
+        {
+          "name": "decide_robo",
+          "line": 1051
+        },
+        {
+          "name": "tick",
+          "line": 1079
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "bot_ai05.py",
+      "sha256": "2452706637065b67bc50d1aebd9336abcfb49ddebbc9ee0f440a7cd561ecb955",
+      "bytes": 7795,
+      "topLevelSymbols": [
+        {
+          "name": "desired_range",
+          "line": 14
+        },
+        {
+          "name": "basic_range",
+          "line": 20
+        },
+        {
+          "name": "observation",
+          "line": 26
+        },
+        {
+          "name": "recast",
+          "line": 33
+        },
+        {
+          "name": "support_choices",
+          "line": 39
+        },
+        {
+          "name": "steer",
+          "line": 46
+        },
+        {
+          "name": "incoming",
+          "line": 52
+        },
+        {
+          "name": "mulan_recast_point",
+          "line": 64
+        },
+        {
+          "name": "choices",
+          "line": 78
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "bot_ai11.py",
+      "sha256": "2cbe13410861eb572f1a715c6cab04fe64b0b9757fcd094fac3a074fb0ecd3d0",
+      "bytes": 8384,
+      "topLevelSymbols": [
+        {
+          "name": "observation",
+          "line": 12
+        },
+        {
+          "name": "basic_range",
+          "line": 20
+        },
+        {
+          "name": "desired_range",
+          "line": 26
+        },
+        {
+          "name": "recast",
+          "line": 32
+        },
+        {
+          "name": "cleanse",
+          "line": 37
+        },
+        {
+          "name": "can_recover",
+          "line": 43
+        },
+        {
+          "name": "safe_endpoint",
+          "line": 49
+        },
+        {
+          "name": "ally_escape",
+          "line": 56
+        },
+        {
+          "name": "support_choices",
+          "line": 71
+        },
+        {
+          "name": "airborne_choice",
+          "line": 86
+        },
+        {
+          "name": "sword_endpoint",
+          "line": 96
+        },
+        {
+          "name": "structure_choices",
+          "line": 105
+        },
+        {
+          "name": "choices",
+          "line": 116
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "bot_policy.py",
+      "sha256": "d344ca90c2100db28afc21fe28a78163b53af7512d70f3f6ebf7d4d5a47b1e75",
+      "bytes": 2496,
+      "topLevelSymbols": [
+        {
+          "name": "validate",
+          "line": 16
+        },
+        {
+          "name": "prepare_match",
+          "line": 22
+        },
+        {
+          "name": "policy_for",
+          "line": 44
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "bot_elite.py",
+      "sha256": "38f1e037af2262e5e6ea556412c6464e939a6e06f07cd4783e0c5e7eae01df51",
+      "bytes": 56534,
+      "topLevelSymbols": [
+        {
+          "name": "_ratio",
+          "line": 67
+        },
+        {
+          "name": "_is_tank",
+          "line": 71
+        },
+        {
+          "name": "mature_contacts",
+          "line": 75
+        },
+        {
+          "name": "observe",
+          "line": 87
+        },
+        {
+          "name": "aim",
+          "line": 141
+        },
+        {
+          "name": "basic_target_open",
+          "line": 168
+        },
+        {
+          "name": "_basic_profile",
+          "line": 187
+        },
+        {
+          "name": "_intercept_time",
+          "line": 204
+        },
+        {
+          "name": "basic_aim",
+          "line": 221
+        },
+        {
+          "name": "_can_recover",
+          "line": 281
+        },
+        {
+          "name": "pressure",
+          "line": 294
+        },
+        {
+          "name": "_guard_preference_context",
+          "line": 307
+        },
+        {
+          "name": "_target_score",
+          "line": 349
+        },
+        {
+          "name": "select_target",
+          "line": 389
+        },
+        {
+          "name": "_set_goal",
+          "line": 404
+        },
+        {
+          "name": "_refresh_route",
+          "line": 408
+        },
+        {
+          "name": "_retreat_goal",
+          "line": 416
+        },
+        {
+          "name": "_contagion_friends",
+          "line": 448
+        },
+        {
+          "name": "_combat_goal",
+          "line": 473
+        },
+        {
+          "name": "_survival_constraint",
+          "line": 576
+        },
+        {
+          "name": "_flag_hold_arrival",
+          "line": 588
+        },
+        {
+          "name": "_base_target_objective",
+          "line": 656
+        },
+        {
+          "name": "_finishing_cart",
+          "line": 677
+        },
+        {
+          "name": "_distant_contact_focus",
+          "line": 693
+        },
+        {
+          "name": "_recover_blocker",
+          "line": 730
+        },
+        {
+          "name": "contact_combat",
+          "line": 775
+        },
+        {
+          "name": "decide",
+          "line": 836
+        },
+        {
+          "name": "_projectile_risk",
+          "line": 997
+        },
+        {
+          "name": "evade",
+          "line": 1020
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "bot_execution.py",
+      "sha256": "fe5593705f751c339912e493302a16af68650cdb62efa316df27ffb609dbac82",
+      "bytes": 5585,
+      "topLevelSymbols": [
+        {
+          "name": "basic_range",
+          "line": 13
+        },
+        {
+          "name": "_permitted",
+          "line": 25
+        },
+        {
+          "name": "prepare",
+          "line": 55
+        },
+        {
+          "name": "tick",
+          "line": 75
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "bot_engagement.py",
+      "sha256": "7a9b28e19246dcb0cb6d31e8eb95e29a558a6f8c83f8258300dd6c380022771a",
+      "bytes": 5377,
+      "topLevelSymbols": [
+        {
+          "name": "spacing_range",
+          "line": 12
+        },
+        {
+          "name": "prepare",
+          "line": 53
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "bot_obstacles.py",
+      "sha256": "2807cfa4d2a6b7bb9a9330373c5b067ebdf65920a8cda4214f1071a12faa31c4",
+      "bytes": 3566,
+      "topLevelSymbols": [
+        {
+          "name": "_without",
+          "line": 8
+        },
+        {
+          "name": "note_blockage",
+          "line": 27
+        },
+        {
+          "name": "selected",
+          "line": 66
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "bot_pro_navigation.py",
+      "sha256": "66850b8505a29e2627fa5875b89b47d0341e982d514468aa448ab004322924d3",
+      "bytes": 10433,
+      "topLevelSymbols": [
+        {
+          "name": "_native_escape",
+          "line": 18
+        },
+        {
+          "name": "_walk_step",
+          "line": 48
+        },
+        {
+          "name": "_ally_blocked",
+          "line": 74
+        },
+        {
+          "name": "_native_route",
+          "line": 80
+        },
+        {
+          "name": "path",
+          "line": 129
+        },
+        {
+          "name": "_grid_path",
+          "line": 148
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "bot_pro_hazards.py",
+      "sha256": "4f44deca0a1aec359b3038ebfb7f78082605e55d7d9ff54f1e7ce24fd19a0f81",
+      "bytes": 9478,
+      "topLevelSymbols": [
+        {
+          "name": "_enabled",
+          "line": 26
+        },
+        {
+          "name": "_parse",
+          "line": 33
+        },
+        {
+          "name": "observe",
+          "line": 48
+        },
+        {
+          "name": "mature",
+          "line": 93
+        },
+        {
+          "name": "_segment_distance",
+          "line": 101
+        },
+        {
+          "name": "_risk",
+          "line": 109
+        },
+        {
+          "name": "_crosses",
+          "line": 114
+        },
+        {
+          "name": "evade",
+          "line": 119
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "bot_teamwork.py",
+      "sha256": "da4f2a20bb4d1aa451992221ecd0c2e130081c2022914698b3a847daee6339c3",
+      "bytes": 58345,
+      "topLevelSymbols": [
+        {
+          "name": "role_for",
+          "line": 47
+        },
+        {
+          "name": "_ratio",
+          "line": 60
+        },
+        {
+          "name": "_eligible",
+          "line": 64
+        },
+        {
+          "name": "_members",
+          "line": 71
+        },
+        {
+          "name": "_mature",
+          "line": 85
+        },
+        {
+          "name": "_reports",
+          "line": 90
+        },
+        {
+          "name": "_unit",
+          "line": 117
+        },
+        {
+          "name": "_offset",
+          "line": 123
+        },
+        {
+          "name": "_centroid",
+          "line": 128
+        },
+        {
+          "name": "_formation_core",
+          "line": 133
+        },
+        {
+          "name": "_navigation",
+          "line": 146
+        },
+        {
+          "name": "_goal",
+          "line": 153
+        },
+        {
+          "name": "_order",
+          "line": 211
+        },
+        {
+          "name": "_pick",
+          "line": 231
+        },
+        {
+          "name": "_uncontrolled_on",
+          "line": 249
+        },
+        {
+          "name": "_tanks",
+          "line": 256
+        },
+        {
+          "name": "_capture_body",
+          "line": 260
+        },
+        {
+          "name": "_published_flag_capture",
+          "line": 271
+        },
+        {
+          "name": "_flag_finish_holder",
+          "line": 286
+        },
+        {
+          "name": "_flag_plan",
+          "line": 332
+        },
+        {
+          "name": "_base_damage_alarm",
+          "line": 564
+        },
+        {
+          "name": "_base_plan",
+          "line": 590
+        },
+        {
+          "name": "_cart_intercept_center",
+          "line": 642
+        },
+        {
+          "name": "_route_point",
+          "line": 678
+        },
+        {
+          "name": "_escort_continuity",
+          "line": 697
+        },
+        {
+          "name": "_escort_plan",
+          "line": 731
+        },
+        {
+          "name": "_cow_plan",
+          "line": 818
+        },
+        {
+          "name": "_survival_plan",
+          "line": 849
+        },
+        {
+          "name": "_pk_plan",
+          "line": 880
+        },
+        {
+          "name": "_focus",
+          "line": 958
+        },
+        {
+          "name": "_signature",
+          "line": 1000
+        },
+        {
+          "name": "_fresh_orders",
+          "line": 1022
+        },
+        {
+          "name": "resolve_order",
+          "line": 1034
+        },
+        {
+          "name": "orders",
+          "line": 1081
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "bot_loadouts.py",
+      "sha256": "83af0bf7895b786c16061e97ad8230471c0725527122758bffc977c1b0c708f5",
+      "bytes": 6137,
+      "topLevelSymbols": [
+        {
+          "name": "eligible",
+          "line": 20
+        },
+        {
+          "name": "_catalog",
+          "line": 28
+        },
+        {
+          "name": "catalog",
+          "line": 94
+        },
+        {
+          "name": "apply",
+          "line": 98
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "bot_setup.py",
+      "sha256": "71a47aeadeb2de05e500027090166506cfd385cef1ba2f2a4e4256e3a9f2352f",
+      "bytes": 12154,
+      "topLevelSymbols": [
+        {
+          "name": "default_setup",
+          "line": 49
+        },
+        {
+          "name": "validate_setup",
+          "line": 53
+        },
+        {
+          "name": "load_setup",
+          "line": 80
+        },
+        {
+          "name": "save_setup",
+          "line": 88
+        },
+        {
+          "name": "make_roster",
+          "line": 97
+        },
+        {
+          "name": "unique_room_roster",
+          "line": 120
+        },
+        {
+          "name": "room_bots",
+          "line": 144
+        },
+        {
+          "name": "configure_room",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "battle_participants.py",
+      "sha256": "2c2263f44366340aa6f0d6a68dd144455a292b9a817216dd0f3697dbfb8c3b4c",
+      "bytes": 2240,
+      "topLevelSymbols": [
+        {
+          "name": "human",
+          "line": 10
+        },
+        {
+          "name": "TargetedPacket",
+          "line": 15
+        },
+        {
+          "name": "private",
+          "line": 23
+        },
+        {
+          "name": "other_viewers",
+          "line": 27
+        },
+        {
+          "name": "friendly",
+          "line": 31
+        },
+        {
+          "name": "for_viewer",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "battle_entry.py",
+      "sha256": "0d99dc9a10586a5133863c6f4da09d49589e489e6cfea637135acfd7a1243cac",
+      "bytes": 11359,
+      "topLevelSymbols": [
+        {
+          "name": "ensure_test_ally",
+          "line": 18
+        },
+        {
+          "name": "_tank_info",
+          "line": 24
+        },
+        {
+          "name": "actor_info",
+          "line": 41
+        },
+        {
+          "name": "_self_snapshot_parts",
+          "line": 51
+        },
+        {
+          "name": "self_snapshot",
+          "line": 109
+        },
+        {
+          "name": "self_snapshot_packets",
+          "line": 119
+        },
+        {
+          "name": "entry_packets",
+          "line": 129
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "battle_runtime.py",
+      "sha256": "9db48cf907ef0b53a4d38ca6baab315a4a11a5f072673ab0a17300aeaeef8cb5",
+      "bytes": 101434,
+      "topLevelSymbols": [
+        {
+          "name": "tank_action_classes",
+          "line": 42
+        },
+        {
+          "name": "BattleArena",
+          "line": 168
+        },
+        {
+          "name": "TankActions",
+          "line": 558
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "battle_map.py",
+      "sha256": "2ac9cefa38ae48d83f3e683196e3901c2ee133fe206614f13897f9b8080bcc23",
+      "bytes": 17210,
+      "topLevelSymbols": [
+        {
+          "name": "_definition",
+          "line": 13
+        },
+        {
+          "name": "BattleMap",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "combat_geometry.py",
+      "sha256": "47f4c30b3c1cd4e249a54b042675c4cabb6fdf3e94cdc84e98d064cc29a74a0b",
+      "bytes": 5704,
+      "topLevelSymbols": [
+        {
+          "name": "actor_contact",
+          "line": 16
+        },
+        {
+          "name": "point_at",
+          "line": 26
+        },
+        {
+          "name": "circle_contact",
+          "line": 30
+        },
+        {
+          "name": "map101_walls",
+          "line": 46
+        },
+        {
+          "name": "_walls",
+          "line": 51
+        },
+        {
+          "name": "map101_tank_bounds",
+          "line": 55
+        },
+        {
+          "name": "_tank_bounds",
+          "line": 60
+        },
+        {
+          "name": "clamp_tank_position",
+          "line": 71
+        },
+        {
+          "name": "clip_tank_motion",
+          "line": 76
+        },
+        {
+          "name": "clear_tank_landing",
+          "line": 89
+        },
+        {
+          "name": "wall_contact",
+          "line": 112
+        },
+        {
+          "name": "rect_contact",
+          "line": 117
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "combat_math.py",
+      "sha256": "67fc85f9b2617d2b134fd78fff8daeb4fa458294b27023af6a1f1e7f08a8ce98",
+      "bytes": 19166,
+      "topLevelSymbols": [
+        {
+          "name": "UnresolvedFormula",
+          "line": 27
+        },
+        {
+          "name": "deterministic",
+          "line": 31
+        },
+        {
+          "name": "D",
+          "line": 39
+        },
+        {
+          "name": "positive",
+          "line": 48
+        },
+        {
+          "name": "fraction",
+          "line": 55
+        },
+        {
+          "name": "int_ms",
+          "line": 62
+        },
+        {
+          "name": "quantize",
+          "line": 69
+        },
+        {
+          "name": "stat",
+          "line": 74
+        },
+        {
+          "name": "effective_armor",
+          "line": 92
+        },
+        {
+          "name": "armor_multiplier",
+          "line": 102
+        },
+        {
+          "name": "damage_amount",
+          "line": 115
+        },
+        {
+          "name": "Shield",
+          "line": 169
+        },
+        {
+          "name": "HitResult",
+          "line": 177
+        },
+        {
+          "name": "apply_damage",
+          "line": 189
+        },
+        {
+          "name": "HealResult",
+          "line": 239
+        },
+        {
+          "name": "heal",
+          "line": 247
+        },
+        {
+          "name": "heal_conversion",
+          "line": 262
+        },
+        {
+          "name": "hp_after_max_change",
+          "line": 271
+        },
+        {
+          "name": "atomic_ratio_swap",
+          "line": 280
+        },
+        {
+          "name": "split_total",
+          "line": 293
+        },
+        {
+          "name": "tick_offsets",
+          "line": 305
+        },
+        {
+          "name": "cooldown_ms",
+          "line": 314
+        },
+        {
+          "name": "fire_interval_ms",
+          "line": 322
+        },
+        {
+          "name": "reduce_cooldown_flat",
+          "line": 328
+        },
+        {
+          "name": "reduce_cooldown_percent",
+          "line": 333
+        },
+        {
+          "name": "Charges",
+          "line": 347
+        },
+        {
+          "name": "OwnedSkin",
+          "line": 395
+        },
+        {
+          "name": "active_skin_types",
+          "line": 402
+        },
+        {
+          "name": "skin_bonuses",
+          "line": 417
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "combat_protocol.py",
+      "sha256": "b205664d2e3b8b93cb358c74419808b084f857aad6b7edef8e633952bf5863b6",
+      "bytes": 4411,
+      "topLevelSymbols": [
+        {
+          "name": "props",
+          "line": 5
+        },
+        {
+          "name": "scene",
+          "line": 9
+        },
+        {
+          "name": "skill_event",
+          "line": 14
+        },
+        {
+          "name": "move_event",
+          "line": 19
+        },
+        {
+          "name": "stop_move",
+          "line": 23
+        },
+        {
+          "name": "team_space_cooldowns",
+          "line": 28
+        },
+        {
+          "name": "immediate_positions",
+          "line": 77
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "zoro_actions.py",
+      "sha256": "761ffa33c9dd65fbfda28542689346f4b59fd399b9a3f0f04475d296bc95c07e",
+      "bytes": 9644,
+      "topLevelSymbols": [
+        {
+          "name": "ZoroActions",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "ichigo_actions.py",
+      "sha256": "cea4de655fbbb46d8b66263ad717ae9f2e4bb5417798e6f8d2709796d508ded7",
+      "bytes": 13062,
+      "topLevelSymbols": [
+        {
+          "name": "IchigoActions",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "pk_rules.py",
+      "sha256": "d287965ca19d7beb425cf0142a8f74c0bcdf8e96c959fb44989045e738cfa2f6",
+      "bytes": 11338,
+      "topLevelSymbols": [
+        {
+          "name": "record_structure_hp",
+          "line": 13
+        },
+        {
+          "name": "initialize",
+          "line": 33
+        },
+        {
+          "name": "record_hp",
+          "line": 41
+        },
+        {
+          "name": "score_packets",
+          "line": 63
+        },
+        {
+          "name": "death",
+          "line": 77
+        },
+        {
+          "name": "finish",
+          "line": 138
+        },
+        {
+          "name": "settlement",
+          "line": 167
+        },
+        {
+          "name": "static_packets",
+          "line": 196
+        }
+      ]
+    },
+    {
+      "role": "python-reference",
+      "path": "prebattle_selection.py",
+      "sha256": "2773f0e1a9aef2f74ec398431ca6c5e11a55534bf994fad50ecd9df08bd543a6",
+      "bytes": 2524,
+      "topLevelSymbols": [
+        {
+          "name": "use_tank",
+          "line": 8
+        },
+        {
+          "name": "begin",
+          "line": 15
+        },
+        {
+          "name": "restore_primary",
+          "line": 25
+        },
+        {
+          "name": "select",
+          "line": 32
+        },
+        {
+          "name": "pair_payload",
+          "line": 50
+        },
+        {
+          "name": "selected_payload",
+          "line": 59
+        }
+      ]
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Domain/SourceBattleArena.cs",
+      "sha256": "4b527bf14a8a98e38ea48a67e29e3c44c8f8738d92675a458d599b1b18116e04",
+      "bytes": 36614
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Domain/SourceActorState.cs",
+      "sha256": "a75c6b8b8df43cc25b972d18d9ed69e83bdd7a1718570afc33a027627be4aa63",
+      "bytes": 34103
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Domain/SourceBattleMap.cs",
+      "sha256": "ba9a609f85229a2f1406d48162a960f5b4df55c4137033ab4e62fe24ec770d72",
+      "bytes": 12727
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Domain/SourceNpcNavigation.cs",
+      "sha256": "e85942e1b2e46fecae0d3afa8fcc19f4ee20f3c9faf84b05fc0e8c944b2c8812",
+      "bytes": 5309
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Domain/SourceMapRobots.cs",
+      "sha256": "c194d1390c698eb58c47fbbf3f502a74360eb15e19a93324f3d426be470cc730",
+      "bytes": 16835
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Domain/SourceKitRegistry.cs",
+      "sha256": "dee3f35b51f70d43106ce78d0a39d1a39c2526c5780f7efa0026c3a0f0d9bf97",
+      "bytes": 10445
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Domain/ZoroSourceKit.cs",
+      "sha256": "2c67c5071c726255aa5a819a2a8e2f4a1f39d7c73a7190035e7e1e2fc845d7bd",
+      "bytes": 10199
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Domain/IchigoSourceKit.cs",
+      "sha256": "a1520b252e75906def6ff57a04e2580f7022cc3dfcb24e9caaf36411493ff16e",
+      "bytes": 13026
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Domain/MatchRoom.cs",
+      "sha256": "87f01f63c786bb7d7bb27a03206715c1ee865ad01cb78d14117fdd0ceab0b0bc",
+      "bytes": 6673
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Domain/BotSetup.cs",
+      "sha256": "8d4e25f68cb21e47c411d177de9d2d5a27c168161b678aeb9196b110219e82d9",
+      "bytes": 2071
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Application/NativeRooms.cs",
+      "sha256": "7cb7be17d5526cd964c507ae279b0591a0500ce92484d2447509d8e28a181163",
+      "bytes": 30576
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Application/NativeBattleSession.cs",
+      "sha256": "e5f66690ee71a432b65a3264576be507bd4a362f976a3ac0c7610011b1d1fb5a",
+      "bytes": 7600
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Application/NativeRoomWire.cs",
+      "sha256": "68616f9da9e934cc9ac30c44212a65f8c3f3fc7123930c43bbf36a7c0095c5e7",
+      "bytes": 3633
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Application/NativeBattlePresentation.cs",
+      "sha256": "9945974faf847678d4501aa0af9d67029ad73df5710cd95c615a0625844496ea",
+      "bytes": 10565
+    },
+    {
+      "role": "csharp-baseline",
+      "path": "src/BangBang.Server/NativeBattleWorker.cs",
+      "sha256": "2fbf7e8464b2137dcf71819ea6492bd0ed840db1f2c44227ec460bcab3982cca",
+      "bytes": 748
+    }
+  ]
+}
