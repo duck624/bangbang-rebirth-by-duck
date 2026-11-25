@@ -131,7 +131,8 @@ public sealed class NativeBattleParticipants
                 true,
                 builds.Crystals(state, tank),
                 builds.Military(FrozenBuildRules.CountStars(state.Tanks)),
-                SpawnIndex: index);
+                SpawnIndex: index,
+                ExternalId: tank.ExternalId);
         }).ToArray();
 
         Actors = Array.AsReadOnly(actors);

@@ -19,11 +19,18 @@ public interface IPlayerProfiles
         Func<PlayerState, IReadOnlyList<NativeNotification>> mutate);
 }
 public sealed record CosmeticOffer(int ItemId, int Container, int GoodsId, int Price);
+public sealed record SkinEffectMap(
+    int TankId,
+    IReadOnlyDictionary<int, int> Skill,
+    IReadOnlyDictionary<int, int> Buff,
+    IReadOnlyDictionary<int, int> Scene,
+    IReadOnlyDictionary<int, int> Npc);
 public interface IPresentationCatalog
 {
     IReadOnlyList<CosmeticOffer> Cosmetics { get; }
     bool SkinSupported(int item, int tank, int external);
     bool CosmeticSupported(int item, int container);
+    SkinEffectMap? SkinEffects(int tank, int external) => null;
 }
 public sealed class PlayerProfileCommands(IPlayerProfiles profiles, ISourceTables tables, IPresentationCatalog visuals, CrystalRules crystals, HelperRules helpers)
 {

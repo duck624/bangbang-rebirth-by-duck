@@ -40,7 +40,7 @@ public sealed record SourceStockState(int Slot, int Count, long NextCharge);
 internal interface ISourceActorHold { void Hold(long now); }
 public sealed record SourceSummonInfo(int Template, int Owner, IReadOnlyDictionary<string, SourceDecimal> Stats, int BorrowSerial = 0);
 public sealed record SourceActorInfo(int ObjectId, long AccountId, string Name, int TankId, int TankLevel, int Camp, MapPoint Spawn,
-    int Strengthen = 0, bool Human = true, IReadOnlyList<FrozenAttribute>? Crystals = null, MilitaryBuild? Military = null, SourceSummonInfo? Summon = null, int SpawnIndex = 0, SourceMapNpc? MapNpc = null, SourceObjectiveDefinition? Objective = null, SourceRobotDefinition? Robot = null, SourceWindDefinition? Wind = null);
+    int Strengthen = 0, bool Human = true, IReadOnlyList<FrozenAttribute>? Crystals = null, MilitaryBuild? Military = null, SourceSummonInfo? Summon = null, int SpawnIndex = 0, SourceMapNpc? MapNpc = null, SourceObjectiveDefinition? Objective = null, SourceRobotDefinition? Robot = null, SourceWindDefinition? Wind = null, int ExternalId = 0);
 public sealed class SourceFlight(uint id, SourceActorState owner, SourceProjectilePath path, SourceDecimal raw, string school, bool basic, SourceDecimal power)
 {
     public uint Id { get; } = id;

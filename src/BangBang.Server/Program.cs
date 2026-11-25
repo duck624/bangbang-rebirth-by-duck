@@ -61,7 +61,7 @@ else
 }
 builder.Services.AddSingleton<AccountService>(); builder.Services.AddSingleton<RoomRegistry>();
 builder.Services.AddSingleton<ISourceTables>(_ => new SourceTables(Path.Combine(content, "templates")));
-builder.Services.AddSingleton<IPresentationCatalog>(_ => new PresentationCatalog(Path.Combine(root, "client", "www", "html5")));
+builder.Services.AddSingleton<IPresentationCatalog>(_ => new PresentationCatalog(Path.Combine(root, "client", "www", "html5"), Path.Combine(content, "skin-effects.json")));
 builder.Services.AddSingleton<CrystalRules>();
 builder.Services.AddSingleton<HelperRules>();
 builder.Services.AddSingleton<IShopCatalog>(_ => new SourceShopCatalog(Path.Combine(root, "client", "reference", "normal-shop-source.json"),

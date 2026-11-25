@@ -279,13 +279,13 @@ public sealed class NativeBattleSession
     }
 
 
-    public IReadOnlyList<SixcubeFrame> Entry(long account)
+    public IReadOnlyList<SixcubeFrame> Entry(long account, IPresentationCatalog? visuals = null)
     {
         var world = World ?? throw new InvalidOperationException(
             "Đang chờ người chơi còn lại tải map.");
 
         var packets = NativeBattlePresentation.Entry(
-            world, ActorId(account), StartSeconds, SceneId).ToList();
+            world, ActorId(account), StartSeconds, SceneId, visuals).ToList();
 
         // Map thử 101 không có danh sách NPC tĩnh của renderer HTML5.
         if (_map.Id == 101)

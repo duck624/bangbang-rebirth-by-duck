@@ -7,12 +7,28 @@ public sealed class PresentationCatalog : IPresentationCatalog
 {
     private readonly HashSet<(int Item, int Tank, int External)> _skins = [];
     private readonly HashSet<(int Item, int Container)> _cosmetics = [];
+    private readonly Dictionary<(int Tank, int External), SkinEffectMap> _effects = [];
     public IReadOnlyList<CosmeticOffer> Cosmetics { get; }
-    public PresentationCatalog(string originalClient)
+    public IEnumerable<(int Item, int Tank, int External)> ReadySkins => _skins;
+    public int SupportedSkinExternalCount => _skins.Select(s => (s.Tank, s.External)).Distinct().Count();
+    public int SkinEffectCount => _effects.Count;
+    public PresentationCatalog(string originalClient, string? skinEffectsPath = null)
     {
+        var m14Ready = new HashSet<(int Tank, int External)>();
+        using (var m14 = JsonDocument.Parse(File.ReadAllText(Path.Combine(originalClient, "m81314_assets_catalog.json"))))
+            foreach (var tankGroup in m14.RootElement.GetProperty("supportedSkins").EnumerateObject())
+            {
+                int tankId = int.Parse(tankGroup.Name, System.Globalization.CultureInfo.InvariantCulture);
+                foreach (var extEntry in tankGroup.Value.EnumerateObject())
+                    if (extEntry.Value.TryGetProperty("status", out var st) && st.GetString() == "ready")
+                        m14Ready.Add((tankId, int.Parse(extEntry.Name, System.Globalization.CultureInfo.InvariantCulture)));
+            }
         using var garage = JsonDocument.Parse(File.ReadAllText(Path.Combine(originalClient, "m8_garage_catalog.json")));
         foreach (var skin in garage.RootElement.GetProperty("skins").EnumerateArray())
-            if (skin.GetProperty("ready").GetBoolean()) _skins.Add((skin.GetProperty("itemId").GetInt32(), skin.GetProperty("tankId").GetInt32(), skin.GetProperty("externalId").GetInt32()));
+        {
+            int item = skin.GetProperty("itemId").GetInt32(), tank = skin.GetProperty("tankId").GetInt32(), ext = skin.GetProperty("externalId").GetInt32();
+            if (skin.GetProperty("ready").GetBoolean() || m14Ready.Contains((tank, ext))) _skins.Add((item, tank, ext));
+        }
         foreach (string file in new[] { "m81333_skins_catalog.json", "m81334_skins_catalog.json", "m81335_skins_catalog.json" })
         {
             using var sidecar = JsonDocument.Parse(File.ReadAllText(Path.Combine(originalClient, file)));
@@ -47,7 +63,35 @@ public sealed class PresentationCatalog : IPresentationCatalog
             _cosmetics.Add((id, container)); cosmetics.Add(new(id, container, item.GetProperty("goodsId").GetInt32(), price));
         }
         Cosmetics = cosmetics.AsReadOnly();
+        if (!string.IsNullOrEmpty(skinEffectsPath)) LoadSkinEffects(skinEffectsPath);
+    }
+    private void LoadSkinEffects(string path)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        if (doc.RootElement.GetProperty("schemaVersion").GetInt32() != 1)
+            throw new InvalidDataException("Skin effects schemaVersion changed.");
+        static IReadOnlyDictionary<int, int> ReadMap(JsonElement parent, string name)
+        {
+            if (!parent.TryGetProperty(name, out var node)) return new Dictionary<int, int>();
+            var dict = new Dictionary<int, int>();
+            foreach (var pair in node.EnumerateObject())
+                dict[int.Parse(pair.Name, System.Globalization.CultureInfo.InvariantCulture)] = pair.Value.GetInt32();
+            return dict;
+        }
+        foreach (var entry in doc.RootElement.GetProperty("effects").EnumerateObject())
+        {
+            int external = int.Parse(entry.Name, System.Globalization.CultureInfo.InvariantCulture);
+            int tank = entry.Value.GetProperty("tank").GetInt32();
+            _effects[(tank, external)] = new SkinEffectMap(
+                tank,
+                ReadMap(entry.Value, "skill"),
+                ReadMap(entry.Value, "buff"),
+                ReadMap(entry.Value, "scene"),
+                ReadMap(entry.Value, "npc"));
+        }
     }
     public bool SkinSupported(int item, int tank, int external) => _skins.Contains((item, tank, external));
     public bool CosmeticSupported(int item, int container) => _cosmetics.Contains((item, container));
+    public SkinEffectMap? SkinEffects(int tank, int external) =>
+        external > 0 && _effects.TryGetValue((tank, external), out var map) ? map : null;
 }

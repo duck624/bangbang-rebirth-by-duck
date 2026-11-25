@@ -81,6 +81,90 @@ if (args.Length == 7 && args[0] == "grant-currency")
     return 0;
 }
 
+if (args.Length == 3 && args[0] == "grant-all-skins")
+{
+    string project = Path.GetFullPath(args[1]);
+    if (!File.Exists(Path.Combine(project, "BangBang.sln"))) throw new ArgumentException("Not the existing C# project.");
+    string username = args[2];
+    string dataDirectory = Path.GetFullPath(Environment.GetEnvironmentVariable("BangBang__DataRoot") ?? Path.Combine(project, "data"));
+    string settingsFile = Path.Combine(dataDirectory, "postgres-local", "database.local.json");
+    JsonNode? settings = File.Exists(settingsFile) ? JsonNode.Parse(File.ReadAllText(settingsFile)) : null;
+    string provider = Environment.GetEnvironmentVariable("BangBang__Storage__Provider") ?? settings?["BangBang"]?["Storage"]?["Provider"]?.GetValue<string>() ?? "Sqlite";
+    var contentRepository = new BangBang.Infrastructure.FileCatalog(Path.Combine(project, "content", "catalog.json"));
+    var grantTables = new BangBang.Infrastructure.SourceTables(Path.Combine(project, "content", "templates"));
+    var visuals = new BangBang.Infrastructure.PresentationCatalog(Path.Combine(project, "client", "www", "html5"), Path.Combine(project, "content", "skin-effects.json"));
+    string? pgConnection = Environment.GetEnvironmentVariable("ConnectionStrings__BangBangDatabase") ?? settings?["ConnectionStrings"]?["BangBangDatabase"]?.GetValue<string>();
+    using var pgSource = provider.Equals("Postgres", StringComparison.OrdinalIgnoreCase)
+        ? Npgsql.NpgsqlDataSource.Create(pgConnection ?? throw new InvalidOperationException("Missing PostgreSQL connection."))
+        : null;
+    BangBang.Infrastructure.TransactionalPlayerProfiles profiles;
+    if (pgSource is not null)
+    {
+        BangBang.Infrastructure.PostgresDatabase.Initialize(pgSource);
+        profiles = new BangBang.Infrastructure.PostgresPlayerProfiles(pgSource, contentRepository, grantTables);
+    }
+    else if (provider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+    {
+        string database = Path.Combine(dataDirectory, "bangbang-csharp.sqlite3");
+        if (!File.Exists(database)) throw new FileNotFoundException("C# account database not found.");
+        var sqlite = new BangBang.Infrastructure.SqlitePlayerProfiles(database, contentRepository, grantTables);
+        sqlite.Initialize();
+        profiles = sqlite;
+    }
+    else throw new InvalidOperationException("Unsupported storage provider.");
+
+    var canonical = visuals.ReadySkins
+        .GroupBy(s => (s.Tank, s.External))
+        .OrderBy(g => g.Key.Tank).ThenBy(g => g.Key.External)
+        .Select(g => g.OrderBy(s => s.Item).First())
+        .ToArray();
+
+    var current = profiles.Get(username);
+    int added = 0;
+    string opId = "grant-all-skins-" + Guid.NewGuid().ToString("N")[..12];
+    var result = profiles.Execute(
+        username,
+        new BangBang.Contracts.ProfileCommand(current.State.Revision, opId, 0, ""),
+        opId,
+        state =>
+        {
+            var bag = state.Bag(6);
+            var existing = bag.Where(i => i.Count > 0 && i.LifeTime == 0).Select(i => i.TemplateId).ToHashSet();
+            var occupied = bag.Select(i => (int)i.SlotNo).ToHashSet();
+            int nextSlot = 0;
+            uint now = checked((uint)DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+            foreach (var (itemId, _, _) in canonical)
+            {
+                if (existing.Contains(itemId)) continue;
+                while (occupied.Contains(nextSlot)) nextSlot++;
+                string rawUuid = $"skin-{itemId}-{Guid.NewGuid():N}";
+                bag.Add(new BagItem
+                {
+                    Uuid = rawUuid[..Math.Min(32, rawUuid.Length)],
+                    TemplateId = itemId,
+                    LifeTime = 0,
+                    ExtFlag = 1,
+                    Count = 1,
+                    CreateTime = now,
+                    SlotNo = checked((short)nextSlot)
+                });
+                occupied.Add(nextSlot++);
+                existing.Add(itemId);
+                added++;
+            }
+            return [];
+        });
+    Console.WriteLine(JsonSerializer.Serialize(new
+    {
+        provider,
+        username = result.Profile.Username,
+        added,
+        bag6Total = result.Profile.State.Bag(6).Count,
+        revision = result.Profile.State.Revision
+    }));
+    return 0;
+}
+
 if (args.Length == 3 && args[0] == "client")
 {
     ClientImport.Run(args[1], args[2]);

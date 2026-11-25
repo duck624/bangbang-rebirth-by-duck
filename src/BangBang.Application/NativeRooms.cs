@@ -18,7 +18,7 @@ public sealed class NativePeer(PlayerProfileSnapshot profile)
 }
 
 /// <summary>Single authority for native rooms; no socket, database or timer in the room model.</summary>
-public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository catalog, ISourceTables tables, ISourceMaps maps, SourceCombatData battleData, FrozenBuildRules builds)
+public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository catalog, ISourceTables tables, ISourceMaps maps, SourceCombatData battleData, FrozenBuildRules builds, IPresentationCatalog? visuals = null)
 {
     private readonly object _guard = new();
     private readonly Dictionary<long, NativePeer> _peers = [];
@@ -292,7 +292,7 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
         var facts = world.Drain(); if (facts.Count == 0) return;
         foreach (var seat in room.Humans)
             if (_peers.TryGetValue(seat.Player.AccountId, out var peer) && peer.Connected)
-                PublishBatch(peer, NativeBattlePresentation.ForViewer(world, match.ActorId(peer.Id), room.Id, facts));
+                PublishBatch(peer, NativeBattlePresentation.ForViewer(world, match.ActorId(peer.Id), room.Id, facts, visuals));
     }
     private void CancelSelectionOrMatch(MatchRoom room, string message)
     {
@@ -484,7 +484,7 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
                     int scene = r.Id(); r.End(); var room = NeedRoom(p);
                     if (scene != room.Id || !_matches.TryGetValue(room.Id, out var match)) throw new ArgumentException("Không tìm thấy trận đang tải.");
                     foreach (long account in match.Enter(p.Id, now)) if (_peers.TryGetValue(account, out var peer))
-                        PublishBatch(peer, match.Entry(account));
+                        PublishBatch(peer, match.Entry(account, visuals));
                     break;
                 }
             case 501:
