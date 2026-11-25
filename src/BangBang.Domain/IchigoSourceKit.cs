@@ -4,7 +4,7 @@ namespace BangBang.Domain;
 /// Staged runtime, not a claim that other tank scripts/mode controllers are migrated.</summary>
 public sealed class IchigoSourceKit(SourceActorState self) : SourceBattleKit(self)
 {
-    public override bool BorrowChainPending=>_ready is not null;
+    public override bool BorrowChainPending => _ready is not null;
     public override void Resource(int delta, long now) => Resource(delta);
     public override IReadOnlyDictionary<int, int> Slots { get; } = new Dictionary<int, int> { [0] = 339100, [1] = 339201, [2] = 339301, [10] = 339401 };
     public override IReadOnlySet<int> ChargedSlots { get; } = new HashSet<int> { 1 };
@@ -17,6 +17,8 @@ public sealed class IchigoSourceKit(SourceActorState self) : SourceBattleKit(sel
     private Cuts? _vanish;
     private int _eCount = 3;
     private long _eNextCharge, _nextStackAt;
+    public bool BotReady => _ready is not null;
+    public bool BotVanish => _vanish is not null;
     public override bool CastLocked => _vanish is not null;
     public override bool WalkingLocked => _vanish is not null;
     public override bool CcImmune(bool slow) => _vanish is not null;
@@ -28,13 +30,14 @@ public sealed class IchigoSourceKit(SourceActorState self) : SourceBattleKit(sel
         if (slot == 10 && Self.HasBuff(339302, now)) return 339305;
         return Slots[slot];
     }
-    
-    public override IReadOnlyList<SourceStockState> StockState()=>[new(1,_eCount,_eNextCharge)];
-    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==1){_eCount=s.Count;_eNextCharge=s.NextCharge;}}}
-public override SkillStatus Status(int slot, long now)
+
+    public override IReadOnlyList<SourceStockState> StockState() => [new(1, _eCount, _eNextCharge)];
+    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks) { foreach (var s in stocks) { if (s.Slot == 1) { _eCount = s.Count; _eNextCharge = s.NextCharge; } } }
+    public override SkillStatus Status(int slot, long now)
     { int skill = Skill(slot, now); return new(skill, slot, slot == 1 ? _eCount : -1, skill == 339306 ? 0 : Self.Cooldowns[slot], slot == 1 ? _eNextCharge : 0); }
     private void Resource(int delta)
-    { if(Self.TryBorrowResource(delta,Arena.Now))return;
+    {
+        if (Self.TryBorrowResource(delta, Arena.Now)) return;
         if (Self.Stasis) return; int old = Self.Mp; Self.Mp = Math.Clamp(Self.Mp + delta, 0, 150); if (old != Self.Mp) Arena.Emit(new MpFact(Self.Id, Self.Mp));
     }
     public override void Spawn(long now)
@@ -44,10 +47,10 @@ public override SkillStatus Status(int slot, long now)
         Self.Buff(339101, now); Self.Buff(339102, now); Arena.Emit(new MpFact(Self.Id, Self.Mp));
         foreach (int slot in new[] { 0, 2, 10 }) Cooldown(slot, now, true);
     }
-    private void Empower(long now) { if(Self.BorrowExecution is not null)return; Self.Buff(339111, now); Cooldown(0, now, true); }
+    private void Empower(long now) { if (Self.BorrowExecution is not null) return; Self.Buff(339111, now); Cooldown(0, now, true); }
     private void HitSkill(SourceActorState target, SourceDecimal power, long now, bool criticalDisplay = false)
     {
-        if(Self.BorrowExecution is not null){Self.Damage(target,power,now);return;}
+        if (Self.BorrowExecution is not null) { Self.Damage(target, power, now); return; }
         bool lost = Self.Damage(target, power, now, criticalDisplay: criticalDisplay);
         if (lost && Self.Alive && now >= _nextStackAt)
         { _nextStackAt = now + 500; foreach (int template in new[] { 339112, 339113, 339114 }) Self.Buff(template, now); }

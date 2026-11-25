@@ -14,6 +14,9 @@ public sealed class MinionSourceKit(SourceActorState self) : SourceBatchKit(self
     private sealed record class Device(uint Prepare, uint Visual, MapPoint Position, SourceDecimal Power, int Generation) : SourceKitEvent { public uint Id; public long End; }
     private readonly Dictionary<uint, Component> _components = []; private Dictionary<(int Generation, ActorLife Target), (int Stacks, long End)> _marks = [];
     private Laser? _ready; private int _count = 2; private long _next;
+    internal bool BotReady => _ready is not null;
+    internal int BotECount => _count;
+    internal IReadOnlyList<(MapPoint Position, int Generation, long End)> BotComponents => _components.Values.Select(c => (c.Position, c.Generation, c.End)).ToArray();
     public override bool CastLocked => _ready is not null;
     public override bool WalkingLocked => CastLocked;
     public override bool AcceptsOutsideAim(int slot, long now) => slot is 0 or 10;

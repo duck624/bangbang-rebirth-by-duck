@@ -11,6 +11,7 @@ public sealed class ThachSanhSourceKit(SourceActorState self) : SourceBattleKit(
     private sealed record Roll(int Generation) : SourceKitEvent;
     private Roll? _roll;
     public override bool CastLocked => _roll is not null;
+    internal bool BotRoll => _roll is not null;
     public override bool AcceptsOutsideAim(int slot, long now) => slot == 2;
     public override SkillStatus Status(int slot, long now) => new(slot == 0 && Self.HasBuff(338302, now) ? 338311 : Slots[slot], slot, -1, Self.Cooldowns[slot], 0);
     private void BasicSlot(long now) { Cooldown(0, now, true); Cooldown(0, now); }
@@ -26,7 +27,8 @@ public sealed class ThachSanhSourceKit(SourceActorState self) : SourceBattleKit(
     }
     private SourceDecimal Bonus(int attribute, long now) => Arena.Controls.AttributeBonus(Self.ControlState(), new HashSet<int> { attribute }, now, Self.CrystalBonus(attribute));
     private void Reward(long now, int generation)
-    { if(Self.BorrowExecution is not null)return;
+    {
+        if (Self.BorrowExecution is not null) return;
         if (!Self.Alive || Self.Generation != generation) return;
         Self.Buff(338421, now); if (!Self.HasBuff(338305, now)) return;
         foreach (int buff in SpaceBuffs)
@@ -58,7 +60,7 @@ public sealed class ThachSanhSourceKit(SourceActorState self) : SourceBattleKit(
         var end = SourceGeometry.PointAt(path.Start, path.Destination, Math.Min(1, (double)(now - path.Begin) / (path.Finish - path.Begin)));
         double? wall = Arena.Map.WallContact(start, end);
         var contacts = Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp && !flight.Hits.Contains(a.Life))
-            .Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous,now))))
+            .Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous, now))))
             .Where(c => c.Hit.HasValue).OrderBy(c => c.Hit).ThenBy(c => c.Actor.Id).ToArray();
         foreach (var (target, hit) in contacts)
         {

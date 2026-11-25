@@ -16,16 +16,19 @@ public sealed class AthenaSourceKit(SourceActorState self) : SourceBattleKit(sel
     public override bool CastLocked => _ready is not null;
     public override bool WalkingLocked => CastLocked;
     public override bool AcceptsOutsideAim(int slot, long now) => slot != 0;
-    
-    public override IReadOnlyList<SourceStockState> StockState()=>[new(10,_rCount,_rNext)];
-    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==10){_rCount=s.Count;_rNext=s.NextCharge;}}}
-public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot, slot == 10 ? _rCount : -1, Self.Cooldowns[slot], slot == 10 ? _rNext : 0);
+    internal bool BotReady => _ready is not null;
+    internal int BotRCount => _rCount;
+
+    public override IReadOnlyList<SourceStockState> StockState() => [new(10, _rCount, _rNext)];
+    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks) { foreach (var s in stocks) { if (s.Slot == 10) { _rCount = s.Count; _rNext = s.NextCharge; } } }
+    public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot, slot == 10 ? _rCount : -1, Self.Cooldowns[slot], slot == 10 ? _rNext : 0);
     public void Resource(int delta) { if (Self.Stasis) return; int old = Self.Mp; Self.Mp = Math.Clamp(Self.Mp + delta, 0, (int)Self.BaseStat("iMp").TruncateInt64()); if (old != Self.Mp) Arena.Emit(new MpFact(Self.Id, Self.Mp)); }
     public override void Spawn(long now) { Self.Mp = (int)Self.BaseStat("iMp").TruncateInt64(); Self.Buff(359101, now); Arena.Emit(new MpFact(Self.Id, Self.Mp)); Arena.Schedule(now + 3000, new KitTickEvent(Self.Id, new Regen(Self.Generation))); }
     public override void Interrupt(long now) { if (_ready is null) return; _ready = null; Arena.Emit(new InterruptFact(Self.Id, 359201)); Self.SyncSpeed(now); }
     public override void Update(long now) { if (_ready is not null && Self.Sealed(1, now)) Interrupt(now); while (_rNext != 0 && _rNext <= now) { _rCount = Math.Min(3, _rCount + 1); _rNext = _rCount < 3 ? _rNext + Self.SkillCooldown(6000) : 0; Cooldown(10, now); } }
     private void Passive(SourceDecimal power, long now)
-    { if(Self.BorrowExecution is not null)return;
+    {
+        if (Self.BorrowExecution is not null) return;
         var ally = Arena.Actors.Where(a => a.Alive && a.Camp == Self.Camp && (a.Id >> 26) == 0 && SourceBattleMap.Distance(Self.PositionAt(now), a.PositionAt(now)) <= 300).OrderBy(a => a.Hp / a.MaxHp).ThenBy(a => a.Id).FirstOrDefault();
         if (ally is not null) { Arena.Emit(new SkillFact(Self.Id, 359111, Self.PositionAt(now), ally.PositionAt(now), ally.Id)); Self.Buff(359112, now, ally); ally.RestoreHp(power * D("1.5"), now); }
         Self.Buff(359113, now); for (int i = 1; i <= 5; i++) Arena.Schedule(now + i * 400, new KitTickEvent(Self.Id, new Hot(Self.Generation, Self.Buffs.Version(359113), power * D(".3"))));

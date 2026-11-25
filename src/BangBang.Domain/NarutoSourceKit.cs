@@ -11,6 +11,9 @@ public sealed class NarutoSourceKit(SourceActorState a) : SourceBatchKit(a)
     private sealed record class Dash(MapPoint Dest, MapPoint Direction, SourceDecimal Power, long Previous) : SourceKitEvent { public long Prev = Previous; }
     private sealed record Vortex(uint Object, MapPoint Position, SourceDecimal Power, int Generation, int Index) : SourceKitEvent;
     private int _shots; private Ready? _ready; private Dash? _dash; private ActorLife? _hitting; private readonly Dictionary<ActorLife, (long End, int Generation)> _assists = []; private Dictionary<(int, ActorLife), (long End, int Count)> _hits = [];
+    internal bool BotReady => _ready is not null;
+    internal bool BotDash => _dash is not null;
+    internal int BotShots => _shots;
     public override SkillStatus Status(int s, long now) => new(s == 0 && _shots > 0 && Self.HasBuff(318201, now) ? 318211 : Slots[s], s, -1, Self.Cooldowns[s], 0);
     public override bool CastLocked => _ready is not null || _dash is not null;
     public override bool WalkingLocked => _ready is not null;

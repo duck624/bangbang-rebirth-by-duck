@@ -11,6 +11,9 @@ public sealed class SaitamaSourceKit(SourceActorState self):SourceBatchKit(self)
     private sealed record Ready(int Slot,long Begin,MapPoint Destination,SourceDecimal Power):SourceKitEvent;
     private sealed record class Dash(long Previous,long End,SourceDecimal Power):SourceKitEvent{public long Prev=Previous;}
     private Ready? _ready;private Dash? _dash;private Serious? _serious;private int _stacks;private SourceDecimal _received;private long _basicAt,_skillAt;private bool _suppress;
+    internal bool BotReady => _ready is not null;
+    internal bool BotDash => _dash is not null;
+    internal (long Begin, MapPoint Destination)? BotCharge => _ready is { Slot: 2 } r ? (r.Begin, r.Destination) : null;
     public override bool AcceptsOutsideAim(int slot,long now)=>true;
     public override bool CastLocked=>_ready is not null||_dash is not null;
     public override bool WalkingLocked=>_ready is not null;

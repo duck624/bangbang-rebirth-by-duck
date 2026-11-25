@@ -52,6 +52,8 @@ try {
     if($LASTEXITCODE -ne 0){throw ('Test WebSocket close failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/pre-match-ui.test.mjs') $projectRoot 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'pre-match-ui.log')
     if($LASTEXITCODE -ne 0){throw ('Pre-match UI failed; inspect '+$runRoot)}
+    & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/native-match-ui.test.mjs') $projectRoot 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'native-match-ui.log')
+    if($LASTEXITCODE -ne 0){throw ('Native match UI failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/native-survival.test.mjs') $projectRoot 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'native-survival.log')
     if($LASTEXITCODE -ne 0){throw ('Survival reducer failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests\client-adapter.test.mjs') $projectRoot $url 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'client-adapter.log')

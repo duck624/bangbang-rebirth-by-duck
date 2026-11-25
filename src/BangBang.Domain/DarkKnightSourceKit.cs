@@ -12,6 +12,7 @@ public sealed class DarkKnightSourceKit(SourceActorState a) : SourceBatchKit(a)
     private sealed record Warning(int Generation, int Index) : SourceKitEvent;
     private Channel? _channel; private SourceDecimal? _impactPen; private readonly Dictionary<ActorLife, Poison> _poisons = []; private readonly Dictionary<uint, SourceDecimal> _pens = [];
     public override bool CastLocked => _channel is not null;
+    internal bool BotChanneling => _channel is not null;
     public override bool BlocksAction(string action) => false;
     public override bool ExtraUntargetable(long now) => Self.HasBuff(305202, now) && !Arena.Controls.Types(Self.ControlState(), now).Contains(32);
     public override SourceDecimal PercentPenetration(SourceDecimal bonus, long now) => bonus + (_impactPen ?? (Self.HasBuff(305201, now) ? D(".25") : 0));

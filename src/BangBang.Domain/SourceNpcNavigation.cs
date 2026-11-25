@@ -33,9 +33,30 @@ public sealed class SourceNpcNavigation(SourceBattleMap map)
         while (queue.TryDequeue(out var p)) foreach (var (q, _) in Neighbors(p)) if (seen.Add(q)) queue.Enqueue(q);
         foreach (var p in seen) _components[p] = seen; return seen;
     }
-    public List<MapPoint> Path(MapPoint start, MapPoint goal, IReadOnlyList<MapPoint>? blockers = null)
+    // Hai điểm truyền vào phải là ô đã lấy từ Nearest.
+    // Không trả HashSet ra ngoài để bên gọi sửa nhầm cache.
+    public bool CanReachCell(MapPoint source, MapPoint destination)
     {
-        blockers ??= []; var source = Nearest(start); var end = Nearest(goal); if (source is null) return [];
+        Invalidate();
+        return Reachable(source).Contains(destination);
+    }
+    public List<MapPoint> Path(
+       MapPoint start,
+       MapPoint goal,
+       IReadOnlyList<MapPoint>? blockers = null,
+       IReadOnlyList<MapPoint>? threats = null)
+    {
+        // blockers: vị trí đồng đội cần giữ khoảng cách.
+        // threats: vị trí nguy hiểm do bộ quan sát cung cấp.
+        // Không tự đọc vị trí địch ẩn trong bộ tìm đường.
+        blockers ??= [];
+        threats ??= [];
+
+        var source = Nearest(start);
+        var end = Nearest(goal);
+
+        if (source is null)
+            return [];
         if (end is null)
         {
             var c = Centre(goal); var reachable = Reachable(source.Value);
@@ -57,7 +78,21 @@ public sealed class SourceNpcNavigation(SourceBattleMap map)
             var p = row.Point; double g = row.G; if (g != costs[p]) continue; if (Dist(p, end.Value) < Dist(best, end.Value)) best = p; if (p == end) break;
             foreach (var (q, step) in Neighbors(p))
             {
-                if (blockers.Any(b => Dist(q, b) < Math.Min(64, Dist(p, b)))) continue; double ng = g + step;
+                if (blockers.Any(b =>
+                    Dist(q, b) < Math.Min(64, Dist(p, b))))
+                {
+                    continue;
+                }
+
+                // Theo bot_ai.Navigation.path:
+                // điểm càng gần vùng nguy hiểm, chi phí đường đi càng cao.
+                // Đây là chi phí chọn đường, không thay sát thương hay tốc độ.
+                double danger = threats.Count == 0
+                    ? 0
+                    : threats.Sum(threat =>
+                        Math.Max(0, 1 - Dist(q, threat) / 360d));
+
+                double ng = g + step + danger * 48;
                 if (ng >= costs.GetValueOrDefault(q, double.PositiveInfinity)) continue; costs[q] = ng; parents[q] = p; queue.Enqueue((q, ng), (ng + Estimate(q), ng, q.X, q.Y));
             }
         }

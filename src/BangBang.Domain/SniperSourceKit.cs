@@ -10,6 +10,9 @@ public sealed class SniperSourceKit(SourceActorState self):SourceBatchKit(self)
     private sealed record Special:SourceKitEvent{public int Index;}
     private sealed record class Trap(uint Id,MapPoint Position,SourceDecimal Power,int Generation,long Previous,long End):SourceKitEvent{public uint Object=Id;public long Prev=Previous,Until=End;public bool Triggered;}
     private Ready? _ready;private Special? _special;private readonly Dictionary<uint,Trap> _traps=[];private readonly Dictionary<uint,bool> _aimed=[];private long _begin,_next,_combat;private MapPoint _pos;private int _count;
+    internal bool BotReady => _ready is not null;
+    internal bool BotSpecial => _special is not null;
+    internal IReadOnlyList<MapPoint> BotTrapPositions => _traps.Values.Select(t => t.Position).ToArray();
     public override bool AcceptsOutsideAim(int slot,long now)=>true;
     public override bool CastLocked=>_ready is not null;
     public override bool WalkingLocked=>CastLocked;

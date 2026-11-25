@@ -11,6 +11,9 @@ public sealed class LacLongQuanSourceKit(SourceActorState self):SourceBatchKit(s
  private sealed record RemoveObject(uint Id,bool Destroy):SourceKitEvent;
  private sealed record Wave(MapPoint Position,SourceDecimal Power,int Generation,bool Enhanced,int Index):SourceKitEvent;
  private Dash? _dash;private Form? _form;private long _second,_gap;
+ internal bool BotDash => _dash is not null;
+ internal (long End, bool Used)? BotForm => _form is { } f ? (f.End, f.Used) : null;
+ internal long BotSecondUntil => _second;
  public override bool CastLocked=>_dash is not null;
  public override SkillStatus Status(int s,long now)=>new(s==0&&_form is not null?387311:s==1&&now<_second?387231:s==2&&_form is not null?Self.HasBuff(387313,now)&&Self.Buffs.Get(387313,now)!.Stacks>=4?387331:387321:Slots[s],s,-1,s==1&&now<_second?_gap:s==2&&_form is{Used:false}?0:Self.Cooldowns[s],0);
  public override void Spawn(long now){_dash=null;_form=null;_second=_gap=0;Self.AddShield(387101,Self.MaxHp*D(".15"),now);foreach(int s in new[]{0,1,2})Cooldown(s,now,true);}

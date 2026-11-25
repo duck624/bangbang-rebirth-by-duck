@@ -14,6 +14,8 @@ public sealed class StrangeSourceKit(SourceActorState a) : SourceBatchKit(a)
     private sealed record Pulse(CastState Cast) : SourceKitEvent;
     private sealed record Expire(uint Object) : SourceKitEvent;
     private CastState? _ready; private Shadow? _shadow; private Reveal? _reveal; private SourceDecimal _shieldPower; private readonly Dictionary<ActorLife, Mark> _marks = [];
+    internal bool BotReady => _ready is not null;
+    internal (int Id, long Begin)? BotShadow => _shadow is { } s ? (s.Id, s.Begin) : null;
     public override bool CastLocked => _ready is not null;
     public override bool WalkingLocked => _ready is not null;
     public override bool RejectBuff(SourceActorState source, int template) => source.Camp != Self.Camp && Arena.Data.Row("BuffTemplate_table", ("nBuffId", template)).Int("nEffectType") is 35 or 66;

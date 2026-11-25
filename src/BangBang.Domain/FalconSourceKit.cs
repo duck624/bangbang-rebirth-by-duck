@@ -11,6 +11,8 @@ public sealed class FalconSourceKit(SourceActorState self):SourceBatchKit(self)
     private sealed record Explosion(uint Id,MapPoint Position,SourceDecimal Power,int Index):SourceKitEvent;
     private sealed class Mark(ActorLife target,int gen,SourceDecimal power,int version,long end){public ActorLife Target=target;public int Generation=gen,Version=version,Index;public SourceDecimal Power=power;public long End=end;}
     private readonly Dictionary<int,Mark> _marks=[];private Reload? _reload;private Dash? _dash;private int _enhanced,_precision;
+    internal bool BotDash => _dash is not null;
+    internal int BotEnhanced => _enhanced;
     public override SkillStatus Status(int slot,long now)=>new(slot==0&&_enhanced>0?379211:Slots[slot],slot,-1,Self.Cooldowns[slot],0);
     public override void Spawn(long now){Self.Mp=(int)Self.BaseStat("iMp").TruncateInt64();_reload=null;_dash=null;_enhanced=_precision=0;Buffs(now,379101,379102,379103,379104,379105,379106);Cooldown(0,now,true);Arena.Emit(new MpFact(Self.Id,Self.Mp));}
     public override SourceDecimal FinalCombatStat(SourceDecimal v)=>v.RoundSignificantEven(28);

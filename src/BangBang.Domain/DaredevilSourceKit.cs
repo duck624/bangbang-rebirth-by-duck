@@ -12,6 +12,10 @@ public sealed class DaredevilSourceKit(SourceActorState self):SourceBatchKit(sel
  private sealed record Dodge(int Generation):SourceKitEvent;
  private sealed class Shot(bool empowered){public bool Empowered=empowered,Rewarded;}
  private Ledger? _ledger;private Ready? _ready;private Dash? _dash;private long _passiveReady;private readonly Dictionary<int,int> _counts=new(){[1]=2,[2]=3,[10]=2};private readonly Dictionary<int,long> _next=new(){[1]=0,[2]=0,[10]=0};private readonly Dictionary<uint,Shot> _shots=[];
+ internal bool BotReady => _ready is not null;
+ internal bool BotDash => _dash is not null;
+ internal bool BotHasLedger => _ledger is not null;
+ internal (SourceDecimal Healing, SourceDecimal Damage)? BotLedger => _ledger is { } l ? (l.Healing, l.Damage) : null;
  private SourceDecimal Missing=>SourceDecimal.Max(0,1-Self.Hp/Self.MaxHp);
  public override SkillStatus Status(int s,long now)=>new(s==0&&Self.HasBuff(391111,now)?391111:s==0&&Self.HasBuff(391307,now)?391311:Slots[s],s,_counts.GetValueOrDefault(s,-1),Self.Cooldowns[s],_next.GetValueOrDefault(s));
  public override IReadOnlyList<SourceStockState> StockState()=>_counts.Select(p=>new SourceStockState(p.Key,p.Value,_next[p.Key])).ToArray();public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks)if(_counts.ContainsKey(s.Slot)){_counts[s.Slot]=s.Count;_next[s.Slot]=s.NextCharge;}}

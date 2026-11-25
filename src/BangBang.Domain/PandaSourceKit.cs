@@ -3,7 +3,7 @@ namespace BangBang.Domain;
 /// <summary>panda_actions.py: source pull/stun order, mobile aura, AP-based reflection and swept roll.</summary>
 public sealed class PandaSourceKit(SourceActorState self) : SourceBattleKit(self)
 {
-    public override bool BorrowChainPending=>_ready is not null;
+    public override bool BorrowChainPending => _ready is not null;
     public override IReadOnlyDictionary<int, int> Slots { get; } = new Dictionary<int, int>
     { [0] = 301100, [1] = 301201, [2] = 301301, [10] = 301401 };
     private sealed record SkillCast(int Slot, SourceDecimal Power, int Generation, MapPoint Destination, ActorLife? Target = null);
@@ -23,6 +23,9 @@ public sealed class PandaSourceKit(SourceActorState self) : SourceBattleKit(self
     private long _auraEnd;
     private Roll? _roll;
     public override bool CastLocked => _ready is not null;
+    internal bool BotReady => _ready is not null;
+    internal bool BotAura => _aura is not null;
+    internal bool BotRoll => _roll is not null;
     public override void Interrupt(long now)
     {
         if (_ready is { } ready && (ready.Slot != 1 || !Self.Alive))

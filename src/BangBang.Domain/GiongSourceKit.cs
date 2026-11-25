@@ -11,6 +11,7 @@ public sealed class GiongSourceKit(SourceActorState self) : SourceBattleKit(self
     private Ready? _ready;
     private int _shotCount, _enhancedCount;
     public override bool CastLocked => _ready is not null;
+    internal bool BotHasEnhanced => _enhancedCount > 0;
     public override void Spawn(long now) { _shotCount = _enhancedCount = 0; Self.Buff(317101, now); }
     public override void Interrupt(long now)
     {
@@ -72,7 +73,7 @@ public sealed class GiongSourceKit(SourceActorState self) : SourceBattleKit(self
         }
         double? wall = path.ThroughWalls ? null : Arena.Map.WallContact(start, end);
         var contacts = Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp && !flight.Hits.Contains(a.Life))
-            .Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous,now), template == 317201 ? 72 : 36)))
+            .Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous, now), template == 317201 ? 72 : 36)))
             .Where(c => c.Hit.HasValue).OrderBy(c => c.Hit).ThenBy(c => c.Actor.Id).ToArray();
         foreach (var (target, hit) in contacts)
         {

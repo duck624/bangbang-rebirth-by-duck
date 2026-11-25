@@ -8,6 +8,7 @@ public sealed class TransformerSourceKit(SourceActorState self) : SourceBattleKi
     private sealed record Ready(int Slot, MapPoint Destination, SourceDecimal Power, int Generation) : SourceKitEvent;
     private sealed record Beam(Ready Cast, uint Id) : SourceKitEvent;
     private Ready? _ready; private int _rCount = 2; private long _rNext;
+    internal bool BotReady => _ready is not null;
     public override bool CastLocked => _ready is not null;
     public override bool WalkingLocked => CastLocked;
     

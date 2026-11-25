@@ -12,6 +12,7 @@ public sealed class SimayiSourceKit(SourceActorState a) : SourceBatchKit(a)
     private sealed record Shot(Volley Cast, MapPoint? Origin, int Template) : SourceKitEvent;
     private sealed record Expire(uint Object) : SourceKitEvent;
     private int _e = 3, _r = 2, _orbs; private long _eNext, _rNext; private readonly Dictionary<uint, Volley> _volleys = [];
+    internal int BotOrbCount => _orbs;
     
     public override IReadOnlyList<SourceStockState> StockState()=>[new(1,_e,_eNext),new(10,_r,_rNext)];
     public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==1){_e=s.Count;_eNext=s.NextCharge;}if(s.Slot==10){_r=s.Count;_rNext=s.NextCharge;}}}
@@ -34,6 +35,7 @@ public sealed class SimaOrbSourceKit(SourceActorState a, int owner, int generati
     private sealed record Expire : SourceKitEvent;
     private sealed record class Push(SourceDecimal Power, int Generation, long Previous, long Finish) : SourceKitEvent { public long Prev = Previous; public HashSet<ActorLife> Hits = []; }
     private Push? _push;
+    internal bool BotPushed => _push is not null;
     private SourceBorrowSession? BorrowOwner=>(Arena.Actor(owner)?.Kit as KakashiSourceKit)?.BorrowSession(Self.Info.Summon!.BorrowSerial);
     private SimayiSourceKit? Controller => BorrowOwner?.Kit as SimayiSourceKit??Arena.Actor(owner)?.Kit as SimayiSourceKit;
     public override void Spawn(long now) { Self.Cooldowns.Clear(); Self.Hidden = Self.Immune = true; Queue(now + 8000, new Expire()); foreach (int b in new[] { 373202, 373203, 373204, 373440 }) Self.Buff(b, now, duration: 8000); }

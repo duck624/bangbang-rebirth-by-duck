@@ -11,6 +11,9 @@ public sealed class NatsuSourceKit(SourceActorState self) : SourceBattleKit(self
     private sealed record Aura(int Generation, SourceDecimal Power);
     private sealed record AuraTick(Aura Cast, int Index) : SourceKitEvent;
     private Ready? _ready; private Dash? _dash; private Aura? _aura; private int _powerStacks;
+    internal bool BotReady => _ready is not null;
+    internal bool BotDash => _dash is not null;
+    internal bool BotAura => _aura is not null;
     public override bool CastLocked => _ready is not null || _dash is not null;
     public override bool WalkingLocked => CastLocked;
     public override bool AcceptsOutsideAim(int slot, long now) => slot == 2;

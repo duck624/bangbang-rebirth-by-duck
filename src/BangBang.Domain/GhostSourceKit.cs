@@ -14,6 +14,8 @@ public sealed class GhostSourceKit(SourceActorState self) : SourceBattleKit(self
     private Judgment? _channel;
     private (MapPoint Position, SourceDecimal Power)? _deathFlame;
     private long _passiveReady;
+    internal bool BotSoul => _soul is not null;
+    internal bool BotChanneling => _channel is not null;
     public override bool CastLocked => _soul is not null || _channel is not null;
     public override bool BlocksAction(string action) => _channel is not null || action == "attack" && _soul is not null;
     public override bool WalkingLocked => _channel is not null;

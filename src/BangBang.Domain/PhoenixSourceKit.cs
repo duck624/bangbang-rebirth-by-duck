@@ -13,6 +13,9 @@ public sealed class PhoenixSourceKit(SourceActorState self) : SourceBattleKit(se
     private sealed record Trail(uint Id, MapPoint Position, SourceDecimal Power, long End) : SourceKitEvent;
     private sealed record EggTick(Egg Cast, int Index) : SourceKitEvent;
     private Dash? _dash; private Egg? _egg; private long _secondUntil;
+    internal bool BotEgg => _egg is not null;
+    internal bool BotDash => _dash is not null;
+    internal long BotSecondUntil => _secondUntil;
     private readonly Dictionary<ActorLife, BurnMark> _burns = []; private readonly Dictionary<ActorLife, long> _trailHits = [];
     public override bool CastLocked => _dash is not null || _egg is not null;
     public override bool WalkingLocked => CastLocked;

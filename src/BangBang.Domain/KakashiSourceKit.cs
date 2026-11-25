@@ -8,6 +8,13 @@ public sealed class KakashiSourceKit(SourceActorState self):SourceBatchKit(self)
  private sealed record Step(CastState Cast,int Phase,int Index=0):SourceKitEvent;
  private sealed record Energy(int Generation):SourceKitEvent;private sealed record Expire(uint Id):SourceKitEvent;
  private CastState? _ready,_dash,_vanish,_kamui;private long _passiveReady;private int _serial;private SourceBorrowSession? _borrowed;
+ internal bool BotReady => _ready is not null;
+ internal bool BotDash => _dash is not null;
+ internal bool BotVanish => _vanish is not null;
+ internal (long Begin, MapPoint Position)? BotKamui => _kamui is { } k ? (k.Begin, k.Position) : null;
+ internal SourceBorrowSession? BotBorrowed => _borrowed;
+ internal SourceBorrowSession? BotBorrowedBasic(long now) => BorrowedBasic(now);
+ internal bool BotBorrowedBusy => Views.Any(s => s.Kit.CastLocked || s.Kit.WalkingLocked);
  private readonly Dictionary<(int Generation,int Tank),SourceBattleKit> _memory=[];
  private readonly List<SourceBorrowSession> _sessions=[];private readonly Dictionary<int,(int Version,SourceBorrowSession Session)> _buffOwners=[];
  internal SourceBorrowSession? BorrowSession(int serial)=>_sessions.FirstOrDefault(s=>s.Serial==serial);

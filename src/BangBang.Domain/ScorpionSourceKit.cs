@@ -17,10 +17,17 @@ public sealed class ScorpionSourceKit(SourceActorState self) : SourceBattleKit(s
     private int _spaceCount = 2;
     private long _spaceNext;
     public override bool AcceptsOutsideAim(int slot, long now) => slot is 1 or 2;
-    
-    public override IReadOnlyList<SourceStockState> StockState()=>[new(2,_spaceCount,_spaceNext)];
-    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==2){_spaceCount=s.Count;_spaceNext=s.NextCharge;}}}
-public override SkillStatus Status(int slot, long now) => new(slot == 0 && Self.HasBuff(343201, now) ? 343211 : Slots[slot], slot, slot == 2 ? _spaceCount : -1, Self.Cooldowns[slot], slot == 2 ? _spaceNext : 0);
+    internal bool BotSpray => _spray is not null;
+    internal int BotMarkStacks(SourceActorState target, long now) =>
+        _marks.TryGetValue(target.Id, out var mark) &&
+        mark.SourceGeneration == Self.Generation &&
+        Valid(target, mark, now)
+            ? mark.Stacks
+            : 0;
+
+    public override IReadOnlyList<SourceStockState> StockState() => [new(2, _spaceCount, _spaceNext)];
+    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks) { foreach (var s in stocks) { if (s.Slot == 2) { _spaceCount = s.Count; _spaceNext = s.NextCharge; } } }
+    public override SkillStatus Status(int slot, long now) => new(slot == 0 && Self.HasBuff(343201, now) ? 343211 : Slots[slot], slot, slot == 2 ? _spaceCount : -1, Self.Cooldowns[slot], slot == 2 ? _spaceNext : 0);
     private void BasicSlot(long now) { Cooldown(0, now, true); Cooldown(0, now); }
     public override void Spawn(long now) { Self.Buff(343101, now); Self.Buff(343102, now); BasicSlot(now); }
     public override void BuffRemovedState(int template, bool existed, long now) { if (template == 343201 && existed) BasicSlot(now); }
@@ -34,7 +41,8 @@ public override SkillStatus Status(int slot, long now) => new(slot == 0 && Self.
     public override void TargetDied(SourceActorState target, long now) => _marks.Remove(target.Id);
     private bool Valid(SourceActorState target, Mark mark, long now, bool final = false) => _marks.TryGetValue(target.Id, out var live) && ReferenceEquals(live, mark) && target.Alive && target.Life == mark.Target && target.Buffs.Version(mark.Template) == mark.Version && (final ? now <= mark.End : now < mark.End && target.HasBuff(mark.Template, now));
     private void Poison(SourceActorState target, SourceDecimal power, int generation, long now)
-    { if(Self.BorrowExecution is not null)return;
+    {
+        if (Self.BorrowExecution is not null) return;
         if (!target.Alive || target.Kit.RejectBuff(Self, 343111)) return;
         _marks.TryGetValue(target.Id, out var old); bool valid = old is not null && old.SourceGeneration == generation && Valid(target, old, now);
         int count = valid ? Math.Min(10, old!.Stacks + 1) : 1;
@@ -88,7 +96,7 @@ public override SkillStatus Status(int slot, long now) => new(slot == 0 && Self.
         var end = SourceGeometry.PointAt(path.Start, path.Destination, Math.Min(1, (double)(now - path.Begin) / (path.Finish - path.Begin)));
         double? wall = enhanced ? null : Arena.Map.WallContact(start, end);
         var contacts = Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp && !a.Untargetable && !flight.Hits.Contains(a.Life))
-            .Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous,now), enhanced ? 60 : 36)))
+            .Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous, now), enhanced ? 60 : 36)))
             .Where(c => c.Hit.HasValue).OrderBy(c => c.Hit).ThenBy(c => c.Actor.Id).ToArray();
         foreach (var (target, hit) in contacts)
         {

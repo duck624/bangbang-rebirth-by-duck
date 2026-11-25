@@ -9,6 +9,9 @@ public sealed class HadesSourceKit(SourceActorState a) : SourceBatchKit(a)
     private sealed record Phase(Warp Cast, int Index) : SourceKitEvent;
     private sealed record Expire(uint Object) : SourceKitEvent;
     private readonly long[] _banks = new long[2]; private bool _melee; private Warp? _ready, _vanish;
+    internal bool BotReady => _ready is not null;
+    internal bool BotVanish => _vanish is not null;
+    internal bool BotMelee => _melee;
     private int SkillId(int s, long now) { if (!_melee) return Slots[s]; if (s != 0) return s switch { 1 => 367601, 2 => 367301, _ => 367501 }; bool enhanced = Self.HasBuff(367602, now), alternate = Self.HasBuff(enhanced ? 367124 : 367113, now); return enhanced ? alternate ? 367140 : 367120 : alternate ? 367130 : 367110; }
     public override SkillStatus Status(int s, long now) => new(SkillId(s, now), s, -1, Self.Cooldowns[s], 0);
     public override SourceDecimal AttackSpeedAdjustment(long now) => !_melee && Self.HasBuff(367603, now) ? D("-1.5") : 0;

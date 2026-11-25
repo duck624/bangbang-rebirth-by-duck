@@ -22,6 +22,7 @@ public sealed class FireGodSourceKit(SourceActorState self) : SourceBattleKit(se
     public override bool WalkingLocked => CastLocked;
     public override bool AcceptsOutsideAim(int slot, long now) => slot is 2 or 10;
     private int? Melee(long now) => Enumerable.Range(0, 3).Cast<int?>().FirstOrDefault(i => Self.HasBuff(380402 + i!.Value, now));
+    internal int? BotMeleeStage(long now) => Melee(now);
     public override SkillStatus Status(int slot, long now) => new(slot == 0 && Melee(now) is { } stage ? 380141 + stage : Slots[slot], slot, -1, Self.Cooldowns[slot], 0);
     private void BasicSlot(long now) { Cooldown(0, now, true); Cooldown(0, now); }
     public override void Spawn(long now) { Self.Buff(380101, now); Self.Buff(380102, now); BasicSlot(now); }

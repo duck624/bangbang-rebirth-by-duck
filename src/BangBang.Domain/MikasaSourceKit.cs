@@ -16,6 +16,11 @@ public sealed class MikasaSourceKit(SourceActorState self):SourceBatchKit(self)
     public override bool WalkingLocked=>CastLocked;
     public override bool CcImmune(bool slow)=>_dash is not null||Self.HasBuff(352404,Arena.Now);
     public override bool InverseArmorSchool(string school,bool basic,long now)=>school=="physical";
+    internal bool BotReady => _ready is not null;
+    internal bool BotHook => _hook is not null;
+    internal bool BotDash => _dash is not null;
+    internal bool BotReload => _reload;
+    internal int BotECount => _eCount;
     
     public override IReadOnlyList<SourceStockState> StockState()=>[new(1,_eCount,_eNext),new(2,_spaceCount,_spaceNext)];
     public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==1){_eCount=s.Count;_eNext=s.NextCharge;}if(s.Slot==2){_spaceCount=s.Count;_spaceNext=s.NextCharge;}}}

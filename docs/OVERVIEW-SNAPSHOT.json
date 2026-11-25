@@ -1,0 +1,65 @@
+{
+  "reviewDate": "2026-11-25",
+  "purpose": "Source anchors for overview; not test acceptance, not an exhaustive semantic port audit.",
+  "lastUserReportedChecks": 2489,
+  "fullTestSuiteRerunForDocumentation": false,
+  "anchors": [
+    {
+      "path": "src/BangBang.Domain/SourceKitRegistry.cs",
+      "sha256": "dee3f35b51f70d43106ce78d0a39d1a39c2526c5780f7efa0026c3a0f0d9bf97"
+    },
+    {
+      "path": "src/BangBang.Domain/SourcePvpBotTankRegistry.cs",
+      "sha256": "2619defe25172deb52b2869a78c97c8d6d8138d0cf168e8c620ae516f60a1a76"
+    },
+    {
+      "path": "src/BangBang.Domain/SourcePvpBotMapScope.cs",
+      "sha256": "9b0c95adc2f5c0921ffc6cc94032eb338cf645d632733ba75a9fa20bf8c0a198"
+    },
+    {
+      "path": "src/BangBang.Domain/SourceMatchController.cs",
+      "sha256": "88361f183fe66b128cfb4fe9da516a2ab57793207cfebce5109b1fa523aa23ee"
+    },
+    {
+      "path": "src/BangBang.Application/NativeBattleSession.cs",
+      "sha256": "2f1fc28e935beb74ccd4206faed3bb038c2a05df8fd032f292c89d10e6c78df0"
+    },
+    {
+      "path": "src/BangBang.Application/NativeRooms.cs",
+      "sha256": "343064851fae0f65cca3d499e31a8eb7d037f40b8e06d8e7e70f5904ba03cb62"
+    },
+    {
+      "path": "src/BangBang.Infrastructure/TransactionalPlayerProfiles.cs",
+      "sha256": "e3e697cf4b2d40518638b0aed285f675b015d5775110c1d758acd3f60ce23dda"
+    },
+    {
+      "path": "src/BangBang.Infrastructure/PostgresPlayerProfiles.cs",
+      "sha256": "f0913e3e6d480dacae4fda2261e8a16ad2874094a6fb604f55f2a23fec5f50b0"
+    },
+    {
+      "path": "src/BangBang.Server/Program.cs",
+      "sha256": "c4439175bf55cafaa7fcee2132ec1a55be870f84b9095a6ef6fd90046e7c0c87"
+    },
+    {
+      "path": "src/BangBang.Server/wwwroot/html5/csharp_native_match.js",
+      "sha256": "c4eed075262de84113d90224d5b1eb9b662a8ad0355974c8b9856ab7d5b6222e"
+    },
+    {
+      "path": "tests/BangBang.Checks/NativeBotSessionChecks.cs",
+      "sha256": "6c2a7bffaca91a6626acb99d5dd0fc32080b8e76bf9bbff1498eb551ee8e10bf"
+    },
+    {
+      "path": "src/BangBang.Server/wwwroot/html5/csharp_ui.js",
+      "sha256": "9d24ae9eb9dc15d144d4bc3a9f0fc70f480cb5e3934fff8c66d25dae7ad55c35"
+    }
+  ],
+  "gitHeadObserved": "3e6e0cc",
+  "gitBranchObserved": "feat/pvp-bots",
+  "workingTreeHasUncommittedChanges": true,
+  "note": "Overview follows local working tree, not just HEAD. Three source files changed since initial inventory and were re-read before handoff; no new gameplay/test acceptance is inferred.",
+  "sourceChangesObservedDuringReview": [
+    "src/BangBang.Application/NativeBattleSession.cs",
+    "tests/BangBang.Checks/NativeBotSessionChecks.cs",
+    "src/BangBang.Server/wwwroot/html5/csharp_ui.js"
+  ]
+}

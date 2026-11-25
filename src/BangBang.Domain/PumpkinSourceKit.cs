@@ -14,6 +14,8 @@ public sealed class PumpkinSourceKit(SourceActorState a) : SourceBatchKit(a)
     private sealed record Trap(uint Id, MapPoint Position, SourceDecimal Power, long End, int Generation) : SourceKitEvent;
     private sealed record class Push(ActorLife Target, SourceMotion Motion, long Previous, bool Wall) : SourceKitEvent { public SourceMotion Current = Motion; public long Prev = Previous; public bool HitWall = Wall; }
     private Ready? _ready; private Volley? _volley; private int _count = 2; private long _next; private readonly Dictionary<uint, IReadOnlyDictionary<string, SourceDecimal>> _stats = [];
+    internal bool BotReady => _ready is not null;
+    internal bool BotVolley => _volley is not null;
     public override bool CastLocked => _ready is not null;
     public override bool WalkingLocked => _ready is not null;
     

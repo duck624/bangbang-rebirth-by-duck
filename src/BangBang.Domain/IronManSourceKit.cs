@@ -3,8 +3,7 @@ namespace BangBang.Domain;
 /// <summary>Human IronMan source executor. Bot beam rotation needs the separate source AI controller.</summary>
 public sealed class IronManSourceKit : SourceBattleKit
 {
-    public IronManSourceKit(SourceActorState self) : base(self)
-    { if (!self.Info.Human) throw new UnresolvedFormulaException("Bộ điều khiển tia của bot Iron Man chưa được chuyển."); }
+    public IronManSourceKit(SourceActorState self) : base(self) { }
     public override IReadOnlyDictionary<int, int> Slots { get; } = new Dictionary<int, int>
     { [0] = 363100, [1] = 363201, [2] = 363301, [10] = 363401 };
     private static readonly int[] ChannelBuffs = [363301, 363303, 363304, 363302, 363308, 363309];
@@ -21,6 +20,7 @@ public sealed class IronManSourceKit : SourceBattleKit
     private int _shieldEpoch;
     public override bool CastLocked => _ready is not null || _channel is not null;
     public override bool WalkingLocked => _channel is not null;
+    internal bool BotChanneling => _channel is not null;
     public override SkillStatus Status(int slot, long now) => new(slot == 2 && _cancelAvailable ? 363601 : Slots[slot], slot, -1,
         slot == 2 && _cancelAvailable ? 0 : Self.Cooldowns[slot], 0);
     public override void Spawn(long now) { _shieldEpoch++; Self.AddShield(363102, Self.MaxHp * D(".3"), now); }

@@ -35,10 +35,12 @@ public sealed record MatchKillFact(int Killer, int Victim, int Skill, MapPoint P
 public sealed record MatchResultFact(SourcePkKind Kind, int MapId, int Seconds, int Winner, int Camp1, int Camp2, IReadOnlyList<SourceScoreRow> Rows, long BestKiller, long BestAssistant, long Mvp, long Destroyer) : SourceBattleFact;
 public sealed record SourceFlagDefinition(int Index, MapPoint Position, int Camp, int Locked, int CaptureMs, int Score);
 public sealed record SourceFlagView(int Index, int Camp, int Locked, int Progress);
+public sealed record SourceFlagStatus(int Index, MapPoint Position, int Camp, int Score);
 public sealed record MatchFlagsFact(IReadOnlyList<SourceFlagView> Flags) : SourceBattleFact;
 public sealed record MatchFlagScoreFact(int Index, int Camp, int Gain) : SourceBattleFact;
 public sealed record SourcePortalDefinition(int Index, MapPoint Position, int Radius, int State, int CooldownMs, IReadOnlyList<int> Destinations);
 public sealed record MatchPortalsFact(IReadOnlyList<(int Index, int State)> Portals) : SourceBattleFact;
+public sealed record SourcePortalStatus(int Index, MapPoint Position, int Radius, int State, IReadOnlyList<int> Destinations);
 public sealed record MatchTickEvent : SourceBattleEvent;
 public sealed record MatchStartKitsEvent : SourceBattleEvent;
 
@@ -65,6 +67,7 @@ public sealed class SourcePkController : SourceMatchController
     private readonly Flag[] _flags;
     private readonly Portal[] _portals;
     private readonly Dictionary<int, int> _exits = [];
+    private readonly Dictionary<int, long> _portalJumps = [];
     private readonly Dictionary<int, SourceDecimal> _structures = [];
     private readonly int[] _scores = new int[3];
     private bool _firstBlood;
@@ -78,6 +81,21 @@ public sealed class SourcePkController : SourceMatchController
     public SourcePkRules Rules => _rules;
     public IReadOnlyList<SourceScoreRow> Rows => Array.AsReadOnly(_stats.Select(p => { var a = Arena.Actor(p.Key)!; return new SourceScoreRow(a.Id, a.Info.AccountId, a.Info.TankId, a.Info.TankLevel, a.Camp, a.Info.Human, Array.AsReadOnly(p.Value.ToArray())); }).ToArray());
     public int Score(int camp) => camp is 1 or 2 ? _scores[camp] : 0;
+    public IReadOnlyList<SourceFlagStatus> FlagStates =>
+    _flags.Select(f => new SourceFlagStatus(
+        f.Definition.Index,
+        f.Definition.Position,
+        f.Camp,
+        f.Definition.Score)).ToArray();
+    public IReadOnlyList<SourcePortalStatus> PortalStates =>
+    _portals.Select(p => new SourcePortalStatus(
+        p.Definition.Index,
+        p.Definition.Position,
+        p.Definition.Radius,
+        p.State,
+        p.Definition.Destinations)).ToArray();
+    internal bool HasPortalExit(int actorId) => _exits.ContainsKey(actorId);
+    public long PortalTeleportedAt(int actorId) => _portalJumps.GetValueOrDefault(actorId);
     private sealed class Flag(SourceFlagDefinition value)
     {
         public readonly SourceFlagDefinition Definition = value;
@@ -313,7 +331,7 @@ public sealed class SourcePkController : SourceMatchController
                 var candidates = from x in Enumerable.Range(-3, 7) from y in Enumerable.Range(-3, 7) where x * x + y * y <= 9 select new MapPoint(center.X + 24 * x, center.Y + 24 * y);
                 var land = candidates.OrderBy(q => SourceBattleMap.Distance(center, q)).ThenBy(q => q.X).ThenBy(q => q.Y).Where(q => Arena.Map.Clamp(q) == q && Arena.Map.WallContact(q, q, 35.999) is null && Arena.Map.WallContact(center, q) is null && SourceGeometry.RectangleContact(q, q, Arena.WaterRectangles(now), 35.999) is null && occupied.All(o => SourceBattleMap.Distance(q, o) >= 72)).Cast<MapPoint?>().FirstOrDefault();
                 if (!land.HasValue) continue;
-                actor.StopAt(land.Value, now); if (Arena.Map.Id == 40) _exits[actor.Id] = def.Destinations[0]; moved.Add(actor.Id); p.State = 2; p.ReadyAt = now + def.CooldownMs; changed = true; break;
+                actor.StopAt(land.Value, now); if (Arena.Map.Id == 40) _exits[actor.Id] = def.Destinations[0]; _portalJumps[actor.Id] = now; moved.Add(actor.Id); p.State = 2; p.ReadyAt = now + def.CooldownMs; changed = true; break;
             }
         }
         if (changed) Arena.Emit(Portals());

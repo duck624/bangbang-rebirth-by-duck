@@ -10,6 +10,8 @@ public sealed class NoelSourceKit(SourceActorState self):SourceBatchKit(self)
  private sealed record Box(ActorLife Target,int Version,int Generation):SourceKitEvent;
  private sealed record class Gift(uint Id,MapPoint Position,int Template,int Generation,long End,long Previous):SourceKitEvent{public long Prev=Previous;}
  private readonly Dictionary<int,int> _counts=new(){[1]=3,[10]=3};private readonly Dictionary<int,long> _next=new(){[1]=0,[10]=0};private Ready? _ready;
+ internal bool BotReady => _ready is not null;
+ internal int BotECount => _counts[1];
  public override bool CastLocked=>_ready is not null;public override bool WalkingLocked=>_ready is not null;
  public override SkillStatus Status(int s,long now)=>new(Slots[s],s,_counts.GetValueOrDefault(s,-1),Self.Cooldowns[s],_next.GetValueOrDefault(s));
  public override IReadOnlyList<SourceStockState> StockState()=>_counts.Select(p=>new SourceStockState(p.Key,p.Value,_next[p.Key])).ToArray();

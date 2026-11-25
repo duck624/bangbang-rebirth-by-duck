@@ -8,6 +8,10 @@ public sealed class ErlangSourceKit(SourceActorState self):SourceBatchKit(self)
  private sealed record Ready(int Slot,int Skill,MapPoint Dest,SourceDecimal Power,int Generation,int Phase,SourceFlight? Dog=null):SourceKitEvent;
  private sealed record Landing(ActorLife Target,int Version):SourceKitEvent;
  private SourceFlight? _dog;private Ready? _ready;private int _phase=1;private long _phaseEnd,_phaseGap;private readonly Dictionary<uint,Dictionary<ActorLife,int>> _counts=[];
+ internal bool BotReady => _ready is not null;
+ internal (MapPoint Start, MapPoint End, long Begin, long Finish)? BotDog => _dog is { } d ? (d.Path.Start, d.Path.Destination, d.Path.Begin, d.Path.Finish) : null;
+ internal int BotPhase => _phase;
+ internal long BotPhaseEnd => _phaseEnd;
  public override SkillStatus Status(int s,long now)=>new(s==1&&_dog is not null&&Self.HasBuff(361201,now)?361801:s==2&&_phase>1?_phase==2?361601:361701:Slots[s],s,-1,s==1&&_dog is not null&&Self.HasBuff(361201,now)?0:s==2&&_phase>1?_phaseGap:Self.Cooldowns[s],0);
  public override void Spawn(long now){_dog=null;_ready=null;_phase=1;_phaseEnd=_phaseGap=0;Buffs(now,361101,361102);Cooldown(1,now,true);Cooldown(2,now,true);}
  public override void Interrupt(long now){var c=_ready;_ready=null;if(c is null)return;if(c.Slot==2){_phase=1;_phaseEnd=0;Self.Cooldowns[2]=now+500;Remove(now,361303,361603);Cooldown(2,now,true);Cooldown(2,now);}Arena.Emit(new InterruptFact(Self.Id,c.Slot==2?c.Skill:361801));}

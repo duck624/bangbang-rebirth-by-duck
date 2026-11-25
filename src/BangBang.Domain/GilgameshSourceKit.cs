@@ -13,6 +13,7 @@ public sealed class GilgameshSourceKit(SourceActorState self):SourceBatchKit(sel
     private readonly Dictionary<int,Mark> _marks=[];private SweepState? _sweep;
     public override bool AcceptsOutsideAim(int slot,long now)=>slot!=1;
     public override bool CcImmune(bool slow)=>_sweep is {} c&&Arena.Now<c.Begin;
+    internal MapPoint? BotSweepDirection => _sweep?.Direction;
     public override void Spawn(long now){_marks.Clear();Buffs(now,362101,362102);}
     private void End(long now){_sweep=null;foreach(int b in Enumerable.Range(362302,4))if(Self.Buffs.GetRaw(b)is not null)Self.RemoveBuff(b,now);}
     public override void Interrupt(long now){if(!Self.Alive||_sweep is {} c&&now>=c.Begin)End(now);}

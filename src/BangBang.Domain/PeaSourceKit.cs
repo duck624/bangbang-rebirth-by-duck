@@ -28,6 +28,7 @@ public sealed class PeaSourceKit(SourceActorState self) : SourceBattleKit(self)
     private int _eCount = 2, _photoEpoch;
     private long _eNextCharge;
     private bool _gatling, _photosynthesis;
+    internal bool BotGatling => _gatling;
     
     public override IReadOnlyList<SourceStockState> StockState()=>[new(1,_eCount,_eNextCharge)];
     public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==1){_eCount=s.Count;_eNextCharge=s.NextCharge;}}}

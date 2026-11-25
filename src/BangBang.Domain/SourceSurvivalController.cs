@@ -5,6 +5,7 @@ public sealed record MatchRoundFact(long Begin, int Number) : SourceBattleFact;
 public sealed record MatchRoundWinnerFact(int Camp) : SourceBattleFact;
 public sealed record MatchAliveFact(int Camp1, int Camp2) : SourceBattleFact;
 public sealed record MatchRoundResetFact(IReadOnlyList<uint> Objects, IReadOnlyList<(int Owner, uint Instance)> Buffs) : SourceBattleFact;
+public sealed record SourceSurvivalVentStatus(MapPoint Position, long End);
 
 /// <summary>death_mode/death_city: two trophies,5s results, fresh kits/geometry per round.</summary>
 public sealed class SourceSurvivalController
@@ -21,6 +22,10 @@ public sealed class SourceSurvivalController
     private readonly Dictionary<int, int> _steps = [];
     private bool City => _arena.Map.Id == 40;
     private MapPoint Center => City ? new(1092, 840) : new(1092, 852);
+    public MapPoint SafeCenter => Center;
+    public long CollapseAt => _collapse;
+    public IReadOnlyList<SourceSurvivalVentStatus> VentStates =>
+        _vents.Select(v => new SourceSurvivalVentStatus(v.Position, v.End)).ToArray();
     private sealed class Vent(uint id, MapPoint pos, long now) { public uint Id = id; public readonly MapPoint Position = pos; public long Burst = now + 2000, End = now + 7000, Tick = now + 2500; public bool Active; }
     public SourceSurvivalController(SourceBattleArena arena, SourcePkController mode, long now) { _arena = arena; _mode = mode; MatchStarted = now; NewRound(now); }
     internal void NewRound(long now) { Waiting = false; _locks.Clear(); _vents.Clear(); _steps.Clear(); _warned = _collapsed = false; _collapse = _mode.IntroUntil + 60000; _collapseTick = _collapse + (City ? 1000 : 500); _ventDue = _mode.IntroUntil + 30000; }

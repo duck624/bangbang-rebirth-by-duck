@@ -18,6 +18,14 @@ public sealed class ThuyTinhSourceKit(SourceActorState self) : SourceBattleKit(s
     public override bool CcImmune(bool slow) => _ice is not null;
     public override bool RejectBuff(SourceActorState caster, int template) => _ice is not null && caster.Camp != Self.Camp;
     public override bool AcceptsOutsideAim(int slot, long now) => slot == 1 && Cancel(now);
+    internal bool BotIce => _ice is not null;
+    internal bool BotHasWall => _wall is not null;
+    internal IReadOnlyList<MapRectangle> BotWallRects =>
+        _wall is { } w
+            ? w.Blocks.Select(b => new MapRectangle(
+                b.Position.X - 36, b.Position.Y - 36,
+                b.Position.X + 36, b.Position.Y + 36)).ToArray()
+            : [];
     private bool Cancel(long now) => _wall is not null && Self.HasBuff(353501, now);
     public override SkillStatus Status(int slot, long now) => new(slot == 1 && Cancel(now) ? 353501 : Slots[slot], slot, -1, slot == 1 && Cancel(now) ? 0 : Self.Cooldowns[slot], 0);
     public override IReadOnlyList<MapRectangle> WaterRectangles(long now) => _wall is { } w && w.End > now ? w.Blocks.Select(b => new MapRectangle(b.Position.X - 36, b.Position.Y - 36, b.Position.X + 36, b.Position.Y + 36)).ToArray() : [];
@@ -30,7 +38,8 @@ public sealed class ThuyTinhSourceKit(SourceActorState self) : SourceBattleKit(s
     public override void Interrupt(long now) { if (_ready is not null) { _ready = null; Arena.Emit(new InterruptFact(Self.Id, 353301)); } if (!Self.Alive) EndIce(now); Self.SyncSpeed(now); }
     public override void Update(long now) { if (_ready is not null && Self.Sealed(2, now)) Interrupt(now); }
     private void Mark(SourceActorState target, long now, int count = 1)
-    { if(Self.BorrowExecution is not null)return;
+    {
+        if (Self.BorrowExecution is not null) return;
         if (!target.Alive || target.HasBuff(353403, now) || target.Kit.RejectBuff(Self, 353200)) return; int stage = Enumerable.Range(0, 4).Where(i => target.HasBuff(Marks[i], now)).Select(i => i + 1).DefaultIfEmpty(0).Max(); foreach (int buff in Marks) if (target.HasBuff(buff, now)) target.RemoveBuff(buff, now); if (stage + count < 5) Self.Buff(Marks[stage + count - 1], now, target); else foreach (int buff in new[] { 353401, 353403, 353205 }) Self.Buff(buff, now, target);
     }
     private void RemoveWall(long now) { var wall = _wall; _wall = null; if (wall is null) return; foreach (var block in wall.Blocks) Arena.RemoveObject(block.Id, true); Arena.RemoveObject(wall.Prop); Self.RemoveBuff(353501, now); Cooldown(1, now, true); Cooldown(1, now); }

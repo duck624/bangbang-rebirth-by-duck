@@ -10,6 +10,8 @@ public sealed class ApocalypseSourceKit(SourceActorState a) : SourceBatchKit(a)
     private sealed record class CastState(int Slot, int Skill, MapPoint Dest, SourceDecimal Power, int Generation) : SourceKitEvent { public Dictionary<ActorLife, SourceDecimal> Budget = []; }
     private sealed record Expire(uint Object) : SourceKitEvent;
     private CastState? _ready; private int _burst; private long _passive; private readonly Dictionary<uint, CastState> _pellets = [];
+    internal bool BotReady => _ready is not null;
+    internal int BotBurstCount => _burst;
     public override bool CastLocked => _ready is not null;
     public override bool WalkingLocked => _ready is not null;
     public override void Spawn(long now) { _ready = null; _burst = 0; _passive = 0; Queue(now + 3000, new Clock(Self.Generation, false)); Buffs(now, 346101, 346102, 346103); }

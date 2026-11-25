@@ -12,6 +12,8 @@ public sealed class DoraemonSourceKit(SourceActorState self):SourceBatchKit(self
  private sealed record Expire(uint Id):SourceKitEvent;
  private sealed record Mark(uint Cast,long End,int Version);
  private CastState? _ready;private readonly Dictionary<uint,Portal> _portals=[];private readonly Dictionary<(ActorLife,int),Mark> _marks=[];private readonly HashSet<(uint,uint,ActorLife)> _reactions=[];private readonly Dictionary<uint,CastState> _flights=[];private long _passiveReady;
+ internal bool BotReady => _ready is not null;
+ internal bool BotHasPortals => _portals.Count > 0;
  public override bool CastLocked=>_ready is not null;public override bool WalkingLocked=>_ready is not null;
  public override bool ExtraUntargetable(long now)=>Self.HasBuff(354121,now);
  public override bool AreaTargetable=>!Self.Stasis&&!Self.Hidden&&!(Self.HasBuff(358902,Arena.Now)&&!Arena.Controls.Types(Self.ControlState(),Arena.Now).Contains(32));

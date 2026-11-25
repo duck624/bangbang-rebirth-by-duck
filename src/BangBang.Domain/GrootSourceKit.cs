@@ -31,6 +31,8 @@ public sealed class GrootSourceKit(SourceActorState self) : SourceBattleKit(self
     private readonly Dictionary<uint, Field> _fields = [];
     private Drain? _drain;
     private long _passiveReady;
+    internal bool BotDrain => _drain is not null;
+    internal bool BotHasFields => _fields.Count > 0;
     public override void Spawn(long now) => Self.Buff(416101, now);
     public override void DamageReceived(SourceActorState source, SourceHit hit, string school, bool reflected, SourceDecimal attackerAttack, long now)
     {
@@ -138,7 +140,7 @@ public sealed class GrootSourceKit(SourceActorState self) : SourceBattleKit(self
         foreach (var target in Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp).ToArray())
         {
             if (!(target.Kit.AvoidProjectile(flight, now) || target.Kit.TryReflectProjectile(flight, now)) && !target.HasBuff(351401, now) && !new[] { 323401, 382121, 334212, 341401, 318402 }.Any(t => target.HasBuff(t, now))) continue;
-            double? hit = SourceProjectileRules.ActorContact(start, end, target.ProjectileView(path.Previous,now));
+            double? hit = SourceProjectileRules.ActorContact(start, end, target.ProjectileView(path.Previous, now));
             if (hit is null || wall.HasValue && hit.Value >= wall.Value) continue;
             if (target.HasBuff(351401, now)) target.Kit.Reflect(flight, now);
             Arena.EndFlight(flight.Id, false); return true;

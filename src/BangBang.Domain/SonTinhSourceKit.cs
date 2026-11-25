@@ -22,6 +22,10 @@ public sealed class SonTinhSourceKit(SourceActorState self) : SourceBattleKit(se
     private Form? _form;
     private long _rageUntil;
     private readonly Dictionary<int, Curse> _curses = [];
+    internal bool BotReady => _ready is not null;
+    internal bool BotHasForm => _form is not null;
+    internal bool BotFormActive => _form is { Active: true };
+    internal long BotRageUntil => _rageUntil;
     public override bool CastLocked => _ready is not null || _form is { Active: false };
     public override bool WalkingLocked => CastLocked;
     public override SourceDecimal DamageFloor => _form is { Active: false } ? 1 : 0;

@@ -1,3 +1,5 @@
+> **Tài liệu bàn giao cũ đã ngừng dùng.** Phạm vi và hướng dẫn checkout bên dưới là lịch sử, không phải tiến độ hiện tại. Dùng [NEXT-STEPS.md](NEXT-STEPS.md) và [COPY-PASTE-CODE-RULES.md](COPY-PASTE-CODE-RULES.md) để tiếp tục. Tài liệu chuyển đổi vẫn ở [MIGRATION.md](MIGRATION.md).
+
 # Bàn giao cho người code tiếp — Bang Bang Rebirth
 
 Ngày 24/11/2026. Tài liệu dành cho developer/AI mới tiếp nhận dự án. Công việc đề xuất tiếp theo là bot chơi PvP; đây là **đặc tả bàn giao để triển khai**, không phải thông báo bot đã có. Đợt viết tài liệu này không thay gameplay hoặc dữ liệu người chơi.

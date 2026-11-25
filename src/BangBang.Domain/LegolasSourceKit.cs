@@ -24,10 +24,17 @@ public sealed class LegolasSourceKit(SourceActorState self) : SourceBattleKit(se
     private int _eCount = 3;
     private long _eNextCharge;
     public override bool CastLocked => _ready is not null;
-    
-    public override IReadOnlyList<SourceStockState> StockState()=>[new(1,_eCount,_eNextCharge)];
-    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==1){_eCount=s.Count;_eNextCharge=s.NextCharge;}}}
-public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot, slot == 1 ? _eCount : -1, Self.Cooldowns[slot], slot == 1 ? _eNextCharge : 0);
+    internal bool BotReady => _ready is not null;
+    internal int BotECount => _eCount;
+    internal int BotMarkStage(SourceActorState target, long now) => Stage(target, now);
+    internal bool BotHasRootNear(MapPoint point) =>
+        _fields.Values.Any(f =>
+            f.Kind is FieldKind.RootStart or FieldKind.RootTick &&
+            SourceBattleMap.Distance(f.Position, point) <= 144);
+
+    public override IReadOnlyList<SourceStockState> StockState() => [new(1, _eCount, _eNextCharge)];
+    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks) { foreach (var s in stocks) { if (s.Slot == 1) { _eCount = s.Count; _eNextCharge = s.NextCharge; } } }
+    public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot, slot == 1 ? _eCount : -1, Self.Cooldowns[slot], slot == 1 ? _eNextCharge : 0);
     public override void Update(long now)
     {
         if (_eNextCharge == 0 || now < _eNextCharge) return;
@@ -39,7 +46,8 @@ public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot,
     { if (_ready is not null) { _ready = null; Arena.Emit(new InterruptFact(Self.Id, 315401)); } }
     private int Stage(SourceActorState target, long now) => Marks.Select((t, index) => target.HasBuff(t, now) && target.Buffs.LastCaster(t) == Self.Id ? index + 1 : 0).Max();
     private void BasicMark(SourceFlight flight, SourceActorState target, long now)
-    { if(Self.BorrowExecution is not null)return;
+    {
+        if (Self.BorrowExecution is not null) return;
         if (flight.Path.Template != 315100 || Self.Life != flight.SourceLife || !Self.Alive || !target.Alive) return;
         int stage = Math.Min(3, Stage(target, now) + 1);
         foreach (int mark in Marks) if (target.HasBuff(mark, now)) target.RemoveBuff(mark, now);
@@ -116,7 +124,7 @@ public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot,
         var start = SourceGeometry.PointAt(path.Start, path.Destination, (double)(path.Previous - path.Begin) / (path.Finish - path.Begin));
         var end = SourceGeometry.PointAt(path.Start, path.Destination, Math.Min(1, (double)(now - path.Begin) / (path.Finish - path.Begin)));
         var contacts = Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp && !flight.Hits.Contains(a.Life))
-            .Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous,now), flight.Basic ? 36 : 84)))
+            .Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous, now), flight.Basic ? 36 : 84)))
             .Where(c => c.Hit.HasValue).OrderBy(c => c.Hit).ThenBy(c => c.Actor.Id).ToArray();
         foreach (var (target, _) in contacts)
         {

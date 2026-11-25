@@ -12,6 +12,10 @@ public sealed class TsubasaSourceKit(SourceActorState a) : SourceBatchKit(a)
     private CastState? _ready, _dash; private readonly List<Reflection> _reflections = []; private int _used, _count = 2; private long _next; private readonly Dictionary<uint, Bounce> _bounces = []; private readonly HashSet<uint> _caught = [];
     public override bool CastLocked => _ready is not null || _dash is not null;
     public override bool WalkingLocked => CastLocked;
+    internal bool BotReady => _ready is not null;
+    internal bool BotDash => _dash is not null;
+    internal bool BotDashUnbounced => _dash is { Bounced: false };
+    internal bool BotHasReflection => _reflections.Count > 0;
     
     public override IReadOnlyList<SourceStockState> StockState()=>[new(1,_count,_next)];
     public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==1){_count=s.Count;_next=s.NextCharge;}}}

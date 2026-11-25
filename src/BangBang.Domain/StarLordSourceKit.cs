@@ -20,6 +20,13 @@ public sealed class StarLordSourceKit(SourceActorState self) : SourceBattleKit(s
     public override bool WalkingLocked => _ready is not null || _jump is not null;
     public override bool CcImmune(bool slow) => _jump is not null;
     public override bool AcceptsOutsideAim(int slot, long now) => slot == 2;
+    internal bool BotSweep => _sweep is not null;
+    internal int BotMarkStacks(SourceActorState target, long now) =>
+        _marks.TryGetValue(target.Id, out var mark) &&
+        mark.SourceGeneration == Self.Generation &&
+        Valid(target, mark, now)
+            ? mark.Stacks
+            : 0;
     public override void Spawn(long now) => Self.Buff(364101, now);
     public override void TargetDied(SourceActorState target, long now) => _marks.Remove(target.Id);
     private void EndJump(long now)
@@ -44,7 +51,8 @@ public sealed class StarLordSourceKit(SourceActorState self) : SourceBattleKit(s
     }
     private bool Valid(SourceActorState target, Mark mark, long now) => target.Alive && target.Life == mark.Target && _marks.TryGetValue(target.Id, out var current) && ReferenceEquals(current, mark) && now < mark.End && target.HasBuff(mark.Template, now) && target.Buffs.Version(mark.Template) == mark.Version;
     private void Burn(SourceActorState target, SourceDecimal power, int generation, long now)
-    { if(Self.BorrowExecution is not null)return;
+    {
+        if (Self.BorrowExecution is not null) return;
         if (!target.Alive || target.Kit.RejectBuff(Self, 364102)) return;
         _marks.TryGetValue(target.Id, out var old); bool valid = old is not null && old.SourceGeneration == generation && Valid(target, old, now);
         int stacks = valid ? old!.Stacks : 0; long next = valid ? old!.NextStack : 0;
@@ -111,7 +119,7 @@ public sealed class StarLordSourceKit(SourceActorState self) : SourceBattleKit(s
         var start = SourceGeometry.PointAt(path.Start, path.Destination, (double)(path.Previous - path.Begin) / (path.Finish - path.Begin));
         var end = SourceGeometry.PointAt(path.Start, path.Destination, Math.Min(1, (double)(now - path.Begin) / (path.Finish - path.Begin)));
         double? wall = Arena.Map.WallContact(start, end);
-        var contact = Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp && !a.Untargetable).Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous,now), basic ? 36 : 66)))
+        var contact = Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp && !a.Untargetable).Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous, now), basic ? 36 : 66)))
             .Where(c => c.Hit.HasValue).OrderBy(c => c.Hit).ThenBy(c => c.Actor.Id).FirstOrDefault();
         if (contact.Actor is { } target && (!wall.HasValue || contact.Hit < wall))
         {

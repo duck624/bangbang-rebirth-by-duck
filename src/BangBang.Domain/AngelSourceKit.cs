@@ -9,6 +9,9 @@ public sealed class AngelSourceKit(SourceActorState a) : SourceBatchKit(a)
     private sealed record Sanctuary(SourceDecimal Power) : SourceKitEvent;
     private sealed class Bounce(SourceDecimal power) { public SourceDecimal Power = power; public int Index; public HashSet<int> Visited = []; }
     private bool _fallen; private Pull? _ready; private Sanctuary? _sanctuary; private readonly Dictionary<uint, Bounce> _flights = [];
+    internal bool BotReady => _ready is not null;
+    internal bool BotFallen => _fallen;
+    internal bool BotSanctuary => _sanctuary is not null;
     private int SkillId(int s) => _fallen ? s switch { 0 => 336500, 1 => 336601, 2 => 336701, _ => 336501 } : Slots[s];
     public override SkillStatus Status(int s, long now) => new(SkillId(s), s, -1, Self.Cooldowns[s], 0);
     public override bool CastLocked => _ready is not null || _sanctuary is not null;

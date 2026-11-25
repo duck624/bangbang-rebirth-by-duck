@@ -11,10 +11,10 @@ public sealed class ChopperSourceKit(SourceActorState self) : SourceBattleKit(se
     private int _rCount = 2, _shieldEpoch;
     private long _rNextCharge;
     private HealAura? _aura;
-    
-    public override IReadOnlyList<SourceStockState> StockState()=>[new(10,_rCount,_rNextCharge)];
-    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==10){_rCount=s.Count;_rNextCharge=s.NextCharge;}}}
-public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot, slot == 10 ? _rCount : -1, Self.Cooldowns[slot], slot == 10 ? _rNextCharge : 0);
+    internal bool BotAura => _aura is not null;
+    public override IReadOnlyList<SourceStockState> StockState() => [new(10, _rCount, _rNextCharge)];
+    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks) { foreach (var s in stocks) { if (s.Slot == 10) { _rCount = s.Count; _rNextCharge = s.NextCharge; } } }
+    public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot, slot == 10 ? _rCount : -1, Self.Cooldowns[slot], slot == 10 ? _rNextCharge : 0);
     public override void Spawn(long now) { _shieldEpoch++; Self.AddShield(304111, Self.MaxHp * D(".25"), now); }
     public override void ShieldBroken(int template, long now)
     {
@@ -60,7 +60,7 @@ public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot,
         double? wall = Arena.Map.WallContact(start, end);
         foreach (var target in Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp && !flight.ObjectHits.Contains(a.Id)).ToArray())
         {
-            double? hit = SourceProjectileRules.ActorContact(start, end, target.ProjectileView(path.Previous,now), 134);
+            double? hit = SourceProjectileRules.ActorContact(start, end, target.ProjectileView(path.Previous, now), 134);
             if (hit is null || wall.HasValue && hit.Value >= wall.Value) continue;
             if (target.Kit.AvoidProjectile(flight, now) || target.Kit.TryReflectProjectile(flight, now) || target.HasBuff(351401, now)) { target.Kit.Reflect(flight, now); Arena.EndFlight(flight.Id, false); return true; }
             if (new[] { 323401, 382121, 334212, 341401, 318402 }.Any(t => target.HasBuff(t, now))) { Arena.EndFlight(flight.Id, false); return true; }

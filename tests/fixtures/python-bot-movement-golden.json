@@ -1,0 +1,1042 @@
+{
+  "sourceManifestSha256": "a0b46ae897ff8007a10c929fbe4f39500f7dc7c91fa64f74c14500aeb490b389",
+  "sources": [
+    {
+      "file": "combat_geometry.py",
+      "symbols": [
+        "point_at"
+      ],
+      "sha256": "47f4c30b3c1cd4e249a54b042675c4cabb6fdf3e94cdc84e98d064cc29a74a0b"
+    },
+    {
+      "file": "bot_ai.py",
+      "symbols": [
+        "advance_goal",
+        "evade"
+      ],
+      "sha256": "61553c2f6425fc0b2466bcbc45cbf6e31adda06c72a2ec6689d9990ebf463c70"
+    }
+  ],
+  "scope": "Hàm nguồn advance_goal và evade; tính toán và thứ tự thử hướng. Kết quả đường đi được tiêm vào, không chứng nhận vật lý bản đồ.",
+  "geometry": {
+    "width": 2400,
+    "height": 1200,
+    "bounds": [
+      36,
+      36,
+      2364,
+      1164
+    ],
+    "spawns": [
+      [
+        180,
+        600
+      ],
+      [
+        1380,
+        600
+      ]
+    ],
+    "respawns": [
+      [
+        204,
+        624
+      ],
+      [
+        1356,
+        624
+      ]
+    ]
+  },
+  "patrol": [
+    {
+      "name": "patrol-1-1-0",
+      "actorId": 1,
+      "camp": 1,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 0,
+      "expectedGoal": [
+        780,
+        600
+      ],
+      "expectedStage": 0
+    },
+    {
+      "name": "patrol-1-1-1",
+      "actorId": 1,
+      "camp": 1,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 1,
+      "expectedGoal": [
+        1020,
+        600
+      ],
+      "expectedStage": 1
+    },
+    {
+      "name": "patrol-1-2-0",
+      "actorId": 1,
+      "camp": 2,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 0,
+      "expectedGoal": [
+        780,
+        600
+      ],
+      "expectedStage": 0
+    },
+    {
+      "name": "patrol-1-2-1",
+      "actorId": 1,
+      "camp": 2,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 1,
+      "expectedGoal": [
+        540,
+        600
+      ],
+      "expectedStage": 1
+    },
+    {
+      "name": "patrol-2-1-0",
+      "actorId": 2,
+      "camp": 1,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 0,
+      "expectedGoal": [
+        780,
+        696
+      ],
+      "expectedStage": 0
+    },
+    {
+      "name": "patrol-2-1-1",
+      "actorId": 2,
+      "camp": 1,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 1,
+      "expectedGoal": [
+        1020,
+        696
+      ],
+      "expectedStage": 1
+    },
+    {
+      "name": "patrol-2-2-0",
+      "actorId": 2,
+      "camp": 2,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 0,
+      "expectedGoal": [
+        780,
+        504
+      ],
+      "expectedStage": 0
+    },
+    {
+      "name": "patrol-2-2-1",
+      "actorId": 2,
+      "camp": 2,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 1,
+      "expectedGoal": [
+        540,
+        504
+      ],
+      "expectedStage": 1
+    },
+    {
+      "name": "patrol-3-1-0",
+      "actorId": 3,
+      "camp": 1,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 0,
+      "expectedGoal": [
+        780,
+        504
+      ],
+      "expectedStage": 0
+    },
+    {
+      "name": "patrol-3-1-1",
+      "actorId": 3,
+      "camp": 1,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 1,
+      "expectedGoal": [
+        1020,
+        504
+      ],
+      "expectedStage": 1
+    },
+    {
+      "name": "patrol-3-2-0",
+      "actorId": 3,
+      "camp": 2,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 0,
+      "expectedGoal": [
+        780,
+        696
+      ],
+      "expectedStage": 0
+    },
+    {
+      "name": "patrol-3-2-1",
+      "actorId": 3,
+      "camp": 2,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 1,
+      "expectedGoal": [
+        540,
+        696
+      ],
+      "expectedStage": 1
+    },
+    {
+      "name": "patrol-4-1-0",
+      "actorId": 4,
+      "camp": 1,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 0,
+      "expectedGoal": [
+        780,
+        600
+      ],
+      "expectedStage": 0
+    },
+    {
+      "name": "patrol-4-1-1",
+      "actorId": 4,
+      "camp": 1,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 1,
+      "expectedGoal": [
+        1020,
+        600
+      ],
+      "expectedStage": 1
+    },
+    {
+      "name": "patrol-4-2-0",
+      "actorId": 4,
+      "camp": 2,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 0,
+      "expectedGoal": [
+        780,
+        600
+      ],
+      "expectedStage": 0
+    },
+    {
+      "name": "patrol-4-2-1",
+      "actorId": 4,
+      "camp": 2,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 1,
+      "expectedGoal": [
+        540,
+        600
+      ],
+      "expectedStage": 1
+    },
+    {
+      "name": "patrol-5-1-0",
+      "actorId": 5,
+      "camp": 1,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 0,
+      "expectedGoal": [
+        780,
+        696
+      ],
+      "expectedStage": 0
+    },
+    {
+      "name": "patrol-5-1-1",
+      "actorId": 5,
+      "camp": 1,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 1,
+      "expectedGoal": [
+        1020,
+        696
+      ],
+      "expectedStage": 1
+    },
+    {
+      "name": "patrol-5-2-0",
+      "actorId": 5,
+      "camp": 2,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 0,
+      "expectedGoal": [
+        780,
+        504
+      ],
+      "expectedStage": 0
+    },
+    {
+      "name": "patrol-5-2-1",
+      "actorId": 5,
+      "camp": 2,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 1,
+      "expectedGoal": [
+        540,
+        504
+      ],
+      "expectedStage": 1
+    },
+    {
+      "name": "patrol-6-1-0",
+      "actorId": 6,
+      "camp": 1,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 0,
+      "expectedGoal": [
+        780,
+        504
+      ],
+      "expectedStage": 0
+    },
+    {
+      "name": "patrol-6-1-1",
+      "actorId": 6,
+      "camp": 1,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 1,
+      "expectedGoal": [
+        1020,
+        504
+      ],
+      "expectedStage": 1
+    },
+    {
+      "name": "patrol-6-2-0",
+      "actorId": 6,
+      "camp": 2,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 0,
+      "expectedGoal": [
+        780,
+        696
+      ],
+      "expectedStage": 0
+    },
+    {
+      "name": "patrol-6-2-1",
+      "actorId": 6,
+      "camp": 2,
+      "position": [
+        100,
+        100
+      ],
+      "stage": 1,
+      "expectedGoal": [
+        540,
+        696
+      ],
+      "expectedStage": 1
+    },
+    {
+      "name": "stage-boundary-0-119",
+      "actorId": 1,
+      "camp": 1,
+      "position": [
+        899,
+        600
+      ],
+      "stage": 0,
+      "expectedGoal": [
+        780,
+        600
+      ],
+      "expectedStage": 1
+    },
+    {
+      "name": "stage-boundary-0-120",
+      "actorId": 1,
+      "camp": 1,
+      "position": [
+        900,
+        600
+      ],
+      "stage": 0,
+      "expectedGoal": [
+        780,
+        600
+      ],
+      "expectedStage": 0
+    },
+    {
+      "name": "stage-boundary-1-119",
+      "actorId": 1,
+      "camp": 1,
+      "position": [
+        1139,
+        600
+      ],
+      "stage": 1,
+      "expectedGoal": [
+        1020,
+        600
+      ],
+      "expectedStage": 0
+    },
+    {
+      "name": "stage-boundary-1-120",
+      "actorId": 1,
+      "camp": 1,
+      "position": [
+        1140,
+        600
+      ],
+      "stage": 1,
+      "expectedGoal": [
+        1020,
+        600
+      ],
+      "expectedStage": 1
+    }
+  ],
+  "evade": [
+    {
+      "name": "horizontal",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            200,
+            600
+          ],
+          "velocity": [
+            1000,
+            0
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [],
+      "expectedGoal": [
+        600,
+        696
+      ],
+      "expectedForceRepath": true,
+      "expectedWalkChecks": [
+        [
+          600,
+          696
+        ]
+      ]
+    },
+    {
+      "name": "even-id-opposite-side",
+      "actorId": 2,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            200,
+            600
+          ],
+          "velocity": [
+            1000,
+            0
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [],
+      "expectedGoal": [
+        600,
+        504
+      ],
+      "expectedForceRepath": true,
+      "expectedWalkChecks": [
+        [
+          600,
+          504
+        ]
+      ]
+    },
+    {
+      "name": "vertical",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            600,
+            200
+          ],
+          "velocity": [
+            0,
+            1000
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [],
+      "expectedGoal": [
+        504,
+        600
+      ],
+      "expectedForceRepath": true,
+      "expectedWalkChecks": [
+        [
+          504,
+          600
+        ]
+      ]
+    },
+    {
+      "name": "diagonal",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            200,
+            200
+          ],
+          "velocity": [
+            1000,
+            1000
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [],
+      "expectedGoal": [
+        532,
+        668
+      ],
+      "expectedForceRepath": true,
+      "expectedWalkChecks": [
+        [
+          532,
+          668
+        ]
+      ]
+    },
+    {
+      "name": "stationary",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            600,
+            600
+          ],
+          "velocity": [
+            0,
+            0
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [],
+      "expectedGoal": null,
+      "expectedForceRepath": false,
+      "expectedWalkChecks": []
+    },
+    {
+      "name": "arrival-zero",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            600,
+            600
+          ],
+          "velocity": [
+            1000,
+            0
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [],
+      "expectedGoal": null,
+      "expectedForceRepath": false,
+      "expectedWalkChecks": []
+    },
+    {
+      "name": "arrival-exactly-seven-tenths",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            -100,
+            600
+          ],
+          "velocity": [
+            1000,
+            0
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [],
+      "expectedGoal": null,
+      "expectedForceRepath": false,
+      "expectedWalkChecks": []
+    },
+    {
+      "name": "moving-away",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            800,
+            600
+          ],
+          "velocity": [
+            1000,
+            0
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [],
+      "expectedGoal": null,
+      "expectedForceRepath": false,
+      "expectedWalkChecks": []
+    },
+    {
+      "name": "wide-miss",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            200,
+            500
+          ],
+          "velocity": [
+            1000,
+            0
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [],
+      "expectedGoal": null,
+      "expectedForceRepath": false,
+      "expectedWalkChecks": []
+    },
+    {
+      "name": "miss-distance-68",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            200,
+            532
+          ],
+          "velocity": [
+            1000,
+            0
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [],
+      "expectedGoal": [
+        600,
+        696
+      ],
+      "expectedForceRepath": true,
+      "expectedWalkChecks": [
+        [
+          600,
+          696
+        ]
+      ]
+    },
+    {
+      "name": "miss-distance-69",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            200,
+            531
+          ],
+          "velocity": [
+            1000,
+            0
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [],
+      "expectedGoal": null,
+      "expectedForceRepath": false,
+      "expectedWalkChecks": []
+    },
+    {
+      "name": "aged-observation",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            200,
+            600
+          ],
+          "velocity": [
+            1000,
+            0
+          ],
+          "observed_at": 900
+        }
+      ],
+      "walkAllowed": [],
+      "expectedGoal": [
+        600,
+        696
+      ],
+      "expectedForceRepath": true,
+      "expectedWalkChecks": [
+        [
+          600,
+          696
+        ]
+      ]
+    },
+    {
+      "name": "future-observation-preserves-source-age",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            -50,
+            600
+          ],
+          "velocity": [
+            1000,
+            0
+          ],
+          "observed_at": 1100
+        }
+      ],
+      "walkAllowed": [],
+      "expectedGoal": null,
+      "expectedForceRepath": false,
+      "expectedWalkChecks": []
+    },
+    {
+      "name": "first-side-blocked",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            200,
+            600
+          ],
+          "velocity": [
+            1000,
+            0
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [
+        false,
+        true
+      ],
+      "expectedGoal": [
+        600,
+        504
+      ],
+      "expectedForceRepath": true,
+      "expectedWalkChecks": [
+        [
+          600,
+          696
+        ],
+        [
+          600,
+          504
+        ]
+      ]
+    },
+    {
+      "name": "both-sides-blocked",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            200,
+            600
+          ],
+          "velocity": [
+            1000,
+            0
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [
+        false,
+        false
+      ],
+      "expectedGoal": null,
+      "expectedForceRepath": false,
+      "expectedWalkChecks": [
+        [
+          600,
+          696
+        ],
+        [
+          600,
+          504
+        ]
+      ]
+    },
+    {
+      "name": "try-next-bullet-after-blocked-sides",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            200,
+            600
+          ],
+          "velocity": [
+            1000,
+            0
+          ],
+          "observed_at": 1000
+        },
+        {
+          "pos": [
+            600,
+            200
+          ],
+          "velocity": [
+            0,
+            1000
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [
+        false,
+        false,
+        true
+      ],
+      "expectedGoal": [
+        504,
+        600
+      ],
+      "expectedForceRepath": true,
+      "expectedWalkChecks": [
+        [
+          600,
+          696
+        ],
+        [
+          600,
+          504
+        ],
+        [
+          504,
+          600
+        ]
+      ]
+    },
+    {
+      "name": "skip-stationary-before-threat",
+      "actorId": 1,
+      "position": [
+        600,
+        600
+      ],
+      "now": 1000,
+      "bullets": [
+        {
+          "pos": [
+            600,
+            600
+          ],
+          "velocity": [
+            0,
+            0
+          ],
+          "observed_at": 1000
+        },
+        {
+          "pos": [
+            200,
+            600
+          ],
+          "velocity": [
+            1000,
+            0
+          ],
+          "observed_at": 1000
+        }
+      ],
+      "walkAllowed": [],
+      "expectedGoal": [
+        600,
+        696
+      ],
+      "expectedForceRepath": true,
+      "expectedWalkChecks": [
+        [
+          600,
+          696
+        ]
+      ]
+    }
+  ]
+}

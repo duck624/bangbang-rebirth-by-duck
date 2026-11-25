@@ -1,8 +1,8 @@
-import {M81337Connection as M8Connection} from './csharp_connection.js?v=pre-match-20261123';
-import {M8BattleAssets} from './m8_assets.js';
-import {M8UI} from './csharp_ui.js?v=pre-match-20261123';
-import {BattleView} from './battle_view.js';
-import {NATIVE_TANK_IDS} from './m6_control_contract.js';
+import { M81337Connection as M8Connection } from './csharp_connection.js?v=pre-match-20261123';
+import { M8BattleAssets } from './m8_assets.js';
+import { M8UI } from './csharp_ui.js?v=native-pre-match-20261124';
+import { BattleView } from './battle_view.js';
+import { NATIVE_TANK_IDS } from './m6_control_contract.js';
 
 const byId = id => document.getElementById(id);
 let catalog = {}, assets = {}, lastState = null;
@@ -13,17 +13,19 @@ let battleView = null, outsideUI = null;
 // Keep the accepted battle DOM independent of the replaced outside shell.
 document.body.append(byId('battle-panel'));
 const nativeTankIds = new Set(NATIVE_TANK_IDS);
-const phaseNames = {idle: 'Chưa kết nối', web: 'Xác thực web', auth: 'Đang đăng nhập', gate: 'Đang nối nhân vật',
-  sync: 'Đang đồng bộ', ready: 'Đã kết nối', disconnected: 'Đã ngắt', reconnecting: 'Đang kết nối lại', error: 'Cần kiểm tra'};
-const playNames = {lobby: 'Sảnh', room: 'Trong phòng', selecting: 'Chọn tank', loading: 'Đang tải scene', scene: 'Đã nhận scene'};
-const bagNames = {0: 'Tổng hợp', 2: 'Vật phẩm', 3: 'Nguyên liệu', 4: 'Avatar', 6: 'Skin', 7: 'Nền', 9: 'Kho 9', 10: 'Tinh thể'};
+const phaseNames = {
+  idle: 'Chưa kết nối', web: 'Xác thực web', auth: 'Đang đăng nhập', gate: 'Đang nối nhân vật',
+  sync: 'Đang đồng bộ', ready: 'Đã kết nối', disconnected: 'Đã ngắt', reconnecting: 'Đang kết nối lại', error: 'Cần kiểm tra'
+};
+const playNames = { lobby: 'Sảnh', room: 'Trong phòng', selecting: 'Chọn tank', loading: 'Đang tải scene', scene: 'Đã nhận scene' };
+const bagNames = { 0: 'Tổng hợp', 2: 'Vật phẩm', 3: 'Nguyên liệu', 4: 'Avatar', 6: 'Skin', 7: 'Nền', 9: 'Kho 9', 10: 'Tinh thể' };
 const tankName = id => {
   const name = catalog[id]?.name || assets.tanks?.[id]?.name || `Tank ${id}`;
   return id === 10000056 && name === 'Quan Công' ? 'Quan Công (Quan Vũ)' : name;
 };
 // The current server's bot_setup.configure_room supplies these Vietnamese
 // labels. The config pack retains Chinese names, which need optional fonts.
-const mapName = id => ({7: 'Sân tập sa mạc', 19: 'Robo', 20: 'Dắt bò'}[id] || `Map ${id}`);
+const mapName = id => ({ 7: 'Sân tập sa mạc', 19: 'Robo', 20: 'Dắt bò' }[id] || `Map ${id}`);
 const element = (tag, text, className) => {
   const node = document.createElement(tag);
   if (text != null) node.textContent = String(text);
@@ -36,7 +38,7 @@ function renderTanks(state) {
   const selection = state.play.selection;
   const enabled = state.phase === 'ready' && state.play.phase === 'selecting' && !state.play.busy;
   const key = JSON.stringify([state.tanks, query, Object.keys(catalog).length,
-    Object.keys(assets.tanks || {}).length, enabled, selection?.selectedTankId]);
+  Object.keys(assets.tanks || {}).length, enabled, selection?.selectedTankId]);
   if (renderingKey === key) return;
   renderingKey = key;
   const fragment = document.createDocumentFragment();
@@ -110,8 +112,8 @@ function renderPlay(state) {
     byId('bot-ai').value = p.setup.bot_ai_allies || p.setup.bot_ai || 'legacy';
     byId('bot-ai-enemies').value = p.setup.bot_ai_enemies || p.setup.bot_ai || 'legacy';
   }
-  const botName=value=>value==='elite_v1'?'ProV3':'Bot gốc';
-  byId('bot-summary').textContent = p.setup ? `PK không rank: ${p.setup.mode} · Cùng đội: ${botName(p.setup.bot_ai_allies||p.setup.bot_ai)} · Đối thủ: ${botName(p.setup.bot_ai_enemies||p.setup.bot_ai)} · ${p.setup.allies.length} bot cùng đội (cấp ${p.setup.allies.join(', ') || '—'}) · ${p.setup.enemies.length} bot đối thủ (cấp ${p.setup.enemies.join(', ')||'—'}).`
+  const botName = value => value === 'elite_v1' ? 'ProV3' : 'Bot gốc';
+  byId('bot-summary').textContent = p.setup ? `PK không rank: ${p.setup.mode} · Cùng đội: ${botName(p.setup.bot_ai_allies || p.setup.bot_ai)} · Đối thủ: ${botName(p.setup.bot_ai_enemies || p.setup.bot_ai)} · ${p.setup.allies.length} bot cùng đội (cấp ${p.setup.allies.join(', ') || '—'}) · ${p.setup.enemies.length} bot đối thủ (cấp ${p.setup.enemies.join(', ') || '—'}).`
     : 'Thiết lập hiện hành sẽ được tải sau khi đăng nhập.';
   const nextHallKey = JSON.stringify([p.rooms, p.hallReceived, free]);
   if (nextHallKey !== hallKey) {
@@ -223,9 +225,9 @@ const client = new M8Connection(state => {
   }
   if (renderTimer != null) return;
   renderTimer = setTimeout(() => { renderTimer = null; render(queuedState); }, 80);
-}, async(scene, accountId, progress) => {
-  const prepared=await battleAssets.prepareScene(scene, accountId, progress);
-  return battleView.prepareSceneGraphics(prepared,scene,progress);
+}, async (scene, accountId, progress) => {
+  const prepared = await battleAssets.prepareScene(scene, accountId, progress);
+  return battleView.prepareSceneGraphics(prepared, scene, progress);
 });
 render(client.snapshot());
 const run = async action => {
@@ -236,9 +238,9 @@ const run = async action => {
 battleView = new BattleView(client, battleAssets, run);
 client.prepareDynamicAssets = packet => battleAssets.preparePacket(packet);
 battleView.update(client.snapshot());
-outsideUI = new M8UI({host: byId('m8-shell'), client, run, getBattleView: () => battleView});
-outsideUI.ready.then(()=>{if(outsideUI.loaded)battleView.postmatch.setUI(outsideUI);});
-battleView.onOpenSettings=()=>outsideUI.showSettings();
+outsideUI = new M8UI({ host: byId('m8-shell'), client, run, getBattleView: () => battleView });
+outsideUI.ready.then(() => { if (outsideUI.loaded) battleView.postmatch.setUI(outsideUI); });
+battleView.onOpenSettings = () => outsideUI.showSettings();
 outsideUI.update(client.snapshot());
 byId('login-form').addEventListener('submit', event => {
   event.preventDefault();
@@ -251,14 +253,16 @@ byId('logout').onclick = () => run(() => client.logout());
 byId('tank-search').oninput = () => lastState && renderTanks(lastState);
 byId('refresh-hall').onclick = () => run(() => client.refreshHall());
 byId('create-room').onclick = () => run(() => client.createRoom());
-byId('preset-3v3').onclick = () => run(() => client.saveBotSetup({mode: 'pk_robo',
+byId('preset-3v3').onclick = () => run(() => client.saveBotSetup({
+  mode: 'pk_robo',
   allies: [5, 5], enemies: [5, 5, 5],
   bot_guild: !!client.state.play.setup?.bot_guild, bot_crystals: !!client.state.play.setup?.bot_crystals,
   bot_military: !!client.state.play.setup?.bot_military,
   bot_ai: client.state.play.setup?.bot_ai || 'legacy',
   bot_ai_allies: client.state.play.setup?.bot_ai_allies || client.state.play.setup?.bot_ai || 'legacy',
   bot_ai_enemies: client.state.play.setup?.bot_ai_enemies || client.state.play.setup?.bot_ai || 'legacy',
-  quanvu_execute_hint: client.state.play.setup?.quanvu_execute_hint || false}));
+  quanvu_execute_hint: client.state.play.setup?.quanvu_execute_hint || false
+}));
 byId('hall-rooms').onclick = event => {
   const button = event.target.closest('[data-join-room]');
   if (button && !button.disabled) run(() => client.joinRoom(Number(button.dataset.joinRoom)));
@@ -266,14 +270,16 @@ byId('hall-rooms').onclick = event => {
 byId('bot-form').onsubmit = event => {
   event.preventDefault();
   const level = Number(byId('bot-level').value);
-  run(() => client.saveBotSetup({mode: byId('bot-mode').value,
+  run(() => client.saveBotSetup({
+    mode: byId('bot-mode').value,
     allies: Array(Number(byId('bot-allies').value)).fill(level),
     enemies: Array(Number(byId('bot-enemies').value)).fill(level),
     bot_guild: byId('bot-guild').value === '1', bot_crystals: byId('bot-crystals').value === '1',
     bot_military: byId('bot-military').value === '1',
     bot_ai: byId('bot-ai').value,
-    bot_ai_allies: byId('bot-ai').value,bot_ai_enemies:byId('bot-ai-enemies').value,
-    quanvu_execute_hint: client.state.play.setup?.quanvu_execute_hint || false}));
+    bot_ai_allies: byId('bot-ai').value, bot_ai_enemies: byId('bot-ai-enemies').value,
+    quanvu_execute_hint: client.state.play.setup?.quanvu_execute_hint || false
+  }));
 };
 byId('room-ready').onclick = () => {
   const self = client.state.play.room?.characters.find(char => char.accountId === client.state.accountId);
@@ -289,23 +295,29 @@ byId('cancel-selection').onclick = byId('leave-room').onclick = () => run(() => 
 window.addEventListener('pagehide', () => { client.disconnect(false); });
 document.querySelector('.diagnostics').ontoggle = () => lastState && render(lastState);
 setInterval(countdown, 250);
-const diagnostics = Object.freeze({snapshot: () => client.snapshot()});
-Object.defineProperty(window, 'bbM2', {value: diagnostics, writable: false});
-Object.defineProperty(window, 'bbM3', {value: diagnostics, writable: false});
-const battleDiagnostics = Object.freeze({snapshot: () => ({
-  ...client.snapshot(), view: battleView.snapshot(),
-})});
-Object.defineProperty(window, 'bbM4', {value: battleDiagnostics, writable: false});
-Object.defineProperty(window, 'bbM5', {value: battleDiagnostics, writable: false});
-Object.defineProperty(window, 'bbM6', {value: battleDiagnostics, writable: false});
-Object.defineProperty(window, 'bbM7', {value: battleDiagnostics, writable: false});
-Object.defineProperty(window, 'bbM8', {value: Object.freeze({snapshot: () => ({
-  ...client.snapshot(), ui: outsideUI.snapshot(), view: battleView.snapshot(),
-})}), writable: false});
-Promise.all([fetch('./tank_catalog.json', {cache: 'no-store'}), fetch('./m3_asset_catalog.json', {cache: 'no-store'})])
+const diagnostics = Object.freeze({ snapshot: () => client.snapshot() });
+Object.defineProperty(window, 'bbM2', { value: diagnostics, writable: false });
+Object.defineProperty(window, 'bbM3', { value: diagnostics, writable: false });
+const battleDiagnostics = Object.freeze({
+  snapshot: () => ({
+    ...client.snapshot(), view: battleView.snapshot(),
+  })
+});
+Object.defineProperty(window, 'bbM4', { value: battleDiagnostics, writable: false });
+Object.defineProperty(window, 'bbM5', { value: battleDiagnostics, writable: false });
+Object.defineProperty(window, 'bbM6', { value: battleDiagnostics, writable: false });
+Object.defineProperty(window, 'bbM7', { value: battleDiagnostics, writable: false });
+Object.defineProperty(window, 'bbM8', {
+  value: Object.freeze({
+    snapshot: () => ({
+      ...client.snapshot(), ui: outsideUI.snapshot(), view: battleView.snapshot(),
+    })
+  }), writable: false
+});
+Promise.all([fetch('./tank_catalog.json', { cache: 'no-store' }), fetch('./m3_asset_catalog.json', { cache: 'no-store' })])
   .then(async responses => {
     if (!responses.every(response => response.ok)) throw new Error('Không tải được danh mục hiển thị.');
     [catalog, assets] = await Promise.all(responses.map(response => response.json()));
     renderingKey = ''; hallKey = ''; if (lastState) render(lastState);
-  }).catch(() => {});
+  }).catch(() => { });
 client.restore();

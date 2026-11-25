@@ -15,6 +15,11 @@ public sealed class StoneGodSourceKit(SourceActorState a) : SourceBatchKit(a)
     private sealed record StormTick(Storm Cast, bool End = false) : SourceKitEvent;
     private sealed record Fall(ActorLife Target, long End) : SourceKitEvent;
     private CastState? _ready, _dash, _attach; private Burrow? _burrow; private Storm? _storm;
+    internal bool BotReady => _ready is not null;
+    internal bool BotDash => _dash is not null;
+    internal bool BotAttach => _attach is not null;
+    internal (long Begin, long PhaseEnd)? BotBurrow => _burrow is { } b ? (b.Begin, b.PhaseEnd) : null;
+    internal int? BotStormCount => _storm?.Count;
     public bool Attached => _attach is not null;
     public override bool CastLocked => _ready is not null || _burrow is not null || _attach is not null || _dash is not null;
     public override bool WalkingLocked => _ready is not null || _burrow is not null || _attach is not null;

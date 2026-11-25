@@ -20,6 +20,8 @@ public sealed class ShadowbladeSourceKit(SourceActorState a) : SourceBatchKit(a)
     public override bool WalkingLocked => CastLocked;
     public override bool CcImmune(bool slow) => _dash is not null || _ready?.Slot == 2;
     public override bool RejectBuff(SourceActorState source, int template) => source.Camp != Self.Camp && CcImmune(false);
+    internal bool BotReady => _ready is not null;
+    internal bool BotDash => _dash is not null;
     public override int WalkingSpeed(int speed, long now) => Arena.Controls.Types(Self.ControlState(), now).Contains(36) ? 0 : Math.Max(0, speed + (int)(Self.BaseStat("iSpeed") * D(".05") * (Self.Mp / 10)).RoundEvenInt64());
     public override void Resource(int delta, long now) { if(Self.TryBorrowResource(delta,now))return; if (Self.Stasis) return; int old = Self.Mp; Self.Mp = Math.Clamp(Self.Mp + delta, 0, 100); if (old != Self.Mp) Arena.Emit(new MpFact(Self.Id, Self.Mp)); }
     public override bool BlockIncomingHit(SourceActorState source, string key, SourceDecimal amount, bool basic, bool periodic, long now) { if (basic && (Self.HasBuff(383402, now) || Self.HasBuff(383345, now))) { Self.RestoreHp(amount, now); return true; } return false; }

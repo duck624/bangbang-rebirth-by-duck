@@ -10,9 +10,9 @@ void Check(bool condition, string name) { if (!condition) throw new Exception("F
 void Throws<T>(Action action, string name) where T : Exception
 { try { action(); } catch (T) { Check(true, name); return; } throw new Exception("FAIL: " + name); }
 if (args.Length == 4 && args[1] == "--persistence-fixture")
-{ PersistenceFixture.Seed(args[0],args[2],args[3]); return 0; }
+{ PersistenceFixture.Seed(args[0], args[2], args[3]); return 0; }
 if (args.Length > 1 && args[1] == "--postgres")
-{ await PostgresChecks.Run(Path.GetFullPath(args[0]),Check); Console.WriteLine($"ALL {checks} POSTGRES CHECKS PASSED"); return 0; }
+{ await PostgresChecks.Run(Path.GetFullPath(args[0]), Check); Console.WriteLine($"ALL {checks} POSTGRES CHECKS PASSED"); return 0; }
 if (args.Length > 2 && args[1] == "--duel-batch") { using var cases = JsonDocument.Parse(File.ReadAllText(args[2])); var failures = new List<string>(); foreach (var c in cases.RootElement.EnumerateArray()) { try { ZoroDuelChecks.Run(Path.GetFullPath(args[0]), Check, c.GetProperty("kit").GetString()!, c.GetProperty("builds").GetBoolean(), c.TryGetProperty("edge", out var e) && e.GetBoolean()); } catch (Exception ex) { if (!args.Contains("--collect")) throw; string failure = c + " :: " + ex.Message; failures.Add(failure); Console.WriteLine("FAIL " + failure); } } if (failures.Count > 0) throw new Exception($"{failures.Count} fixture failures"); return 0; }
 if (args.Length > 2 && args[1] == "--duel")
 {
@@ -47,6 +47,90 @@ if (args.Length > 1 && args[1] == "--map-rules") { MapRuleChecks.Run(Path.GetFul
 if (args.Length > 1 && args[1] == "--final-twelve") { FinalTwelveKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--twenty-batch")
 { TwentyBatchKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+BotSetupChecks.Run(Check);
+BotBattleParticipantsChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotWalkChecks.Run(Check);
+BotReactionChecks.Run(Check);
+BotPerceptionChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotTargetingChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotSkillPolicyChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotKitBridgeChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotRuntimeChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotRoboMovementChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotRepairChecks.Run(Check);
+BotSurvivalChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotFiringPositionChecks.Run(Check);
+BotObstacleChecks.Run(Check);
+BotRoboStrategyChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+NativeBotSessionChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotPkMapChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotCaptureChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotMultiCaptureChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotQuicksandChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotPortalClearPathChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotMayaTotemChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotCowEnergyChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotBaseModeChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotEscortSurvivalChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotAiBatch5bChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotAiBatch5cChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotAiBatch5dChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotAiBatch5eChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotAiBatch5fChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotAiBatch5gChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
+BotAiBatch5hChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
 var tank = new TankDefinition(10000077, "Zoro", 6, new(4375, 288, 191, 26, 175, 336, 850), null, true, []);
 var other = tank with { Id = 10000064, Name = "Ichigo" };
 var fake = new FakeContent([tank, other, tank with { Id = 10000075, Name = "Lữ Bố", TrainingEnabled = false }]);

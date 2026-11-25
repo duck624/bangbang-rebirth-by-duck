@@ -17,10 +17,13 @@ public sealed class PikachuSourceKit(SourceActorState self) : SourceBattleKit(se
     private int _rCount = 2;
     private long _rNextCharge;
     public override bool CastLocked => _ready is not null;
-    
-    public override IReadOnlyList<SourceStockState> StockState()=>[new(10,_rCount,_rNextCharge)];
-    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==10){_rCount=s.Count;_rNextCharge=s.NextCharge;}}}
-public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot, slot == 10 ? _rCount : -1, Self.Cooldowns[slot], slot == 10 ? _rNextCharge : 0);
+    internal bool BotDischarge => _discharge is not null;
+    internal bool BotContact => _contact is not null;
+    internal int BotRCount => _rCount;
+
+    public override IReadOnlyList<SourceStockState> StockState() => [new(10, _rCount, _rNextCharge)];
+    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks) { foreach (var s in stocks) { if (s.Slot == 10) { _rCount = s.Count; _rNextCharge = s.NextCharge; } } }
+    public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot, slot == 10 ? _rCount : -1, Self.Cooldowns[slot], slot == 10 ? _rNextCharge : 0);
     public override void Update(long now)
     {
         if (_rNextCharge == 0 || now < _rNextCharge) return;
@@ -35,7 +38,7 @@ public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot,
     }
     private void Mark(SourceActorState target, int count, long now, bool periodic = false)
     {
-        if(Self.BorrowExecution is not null)return;
+        if (Self.BorrowExecution is not null) return;
         for (int i = 0; i < count && target.Alive; i++)
         {
             int stage = Marks.Select((t, index) => target.HasBuff(t, now) ? index + 1 : 0).Max();
@@ -71,7 +74,7 @@ public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot,
                 var previous = Self.PositionAt(contact.Previous); var current = Self.PositionAt(now);
                 foreach (var target in Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp && !contact.Hits.Contains(a.Life)).ToArray())
                 {
-                    if (SourceProjectileRules.ActorContact(previous, current, target.ProjectileView(contact.Previous,now), 73) is null) continue;
+                    if (SourceProjectileRules.ActorContact(previous, current, target.ProjectileView(contact.Previous, now), 73) is null) continue;
                     contact.Hits.Add(target.Life); Self.Damage(target, contact.Power * D("1.85"), now, school: "energy");
                     Mark(target, 2, now); Self.Buff(321213, now, target);
                 }
@@ -102,7 +105,7 @@ public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot,
         var start = SourceGeometry.PointAt(path.Start, path.Destination, (double)(path.Previous - path.Begin) / (path.Finish - path.Begin));
         var end = SourceGeometry.PointAt(path.Start, path.Destination, Math.Min(1, (double)(now - path.Begin) / (path.Finish - path.Begin)));
         var contacts = Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp && !flight.Hits.Contains(a.Life))
-            .Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous,now), 84)))
+            .Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous, now), 84)))
             .Where(c => c.Hit.HasValue).OrderBy(c => c.Hit).ThenBy(c => c.Actor.Id).ToArray();
         foreach (var (target, _) in contacts)
         {

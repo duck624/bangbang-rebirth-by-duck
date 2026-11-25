@@ -16,6 +16,9 @@ public sealed class AquamanSourceKit(SourceActorState a) : SourceBatchKit(a)
     public override bool CastLocked => _ready is not null || _dash is not null;
     public override bool BlocksAction(string action) => _ready is not null;
     public override bool WalkingLocked => _ready is not null;
+    internal long? BotReadyBegin => _ready?.Begin;
+    internal bool BotDash => _dash is not null;
+    internal int? BotRWindowPhase => _window?.Phase;
     public override SkillStatus Status(int s, long now) => new(s == 0 && _shots == 2 ? 385111 : s == 2 && _ready is not null ? 385321 : s == 10 && _window is { } w ? 385401 + w.Phase * 10 : Slots[s], s, -1, Self.Cooldowns[s], 0);
     public override void Resource(int delta, long now) { if(Self.TryBorrowResource(delta,now))return; if (Self.Stasis) return; int old = Self.Mp; Self.Mp = Math.Clamp(Self.Mp + delta, 0, 100); if (old != Self.Mp) Arena.Emit(new MpFact(Self.Id, Self.Mp)); }
     public override void Spawn(long now) { Self.Mp = 100; _shots = 0; _ready = null; _dash = null; _window = null; Queue(now + 3000, new Energy(Self.Generation)); Arena.Emit(new MpFact(Self.Id, 100)); foreach (int s in Slots.Keys) Cooldown(s, now, true); }

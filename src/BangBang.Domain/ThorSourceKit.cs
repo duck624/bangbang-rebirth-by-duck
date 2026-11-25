@@ -17,10 +17,11 @@ public sealed class ThorSourceKit(SourceActorState self) : SourceBattleKit(self)
     private Hammer? _ready;
     private readonly Dictionary<uint, Field> _fields = [];
     public override bool CastLocked => _ready is not null;
-    
-    public override IReadOnlyList<SourceStockState> StockState()=>[new(1,_eCount,_eNextCharge)];
-    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==1){_eCount=s.Count;_eNextCharge=s.NextCharge;}}}
-public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot, slot == 1 ? _eCount : -1, Self.Cooldowns[slot], slot == 1 ? _eNextCharge : 0);
+    internal bool BotHasFields => _fields.Count > 0;
+
+    public override IReadOnlyList<SourceStockState> StockState() => [new(1, _eCount, _eNextCharge)];
+    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks) { foreach (var s in stocks) { if (s.Slot == 1) { _eCount = s.Count; _eNextCharge = s.NextCharge; } } }
+    public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot, slot == 1 ? _eCount : -1, Self.Cooldowns[slot], slot == 1 ? _eNextCharge : 0);
     public override void Spawn(long now) => Self.Buff(313101, now);
     public override void Update(long now)
     {
@@ -37,7 +38,7 @@ public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot,
     }
     private void LightningHit(SourceActorState target, SourceDecimal raw, long now, bool periodic = false)
     {
-        if(Self.BorrowExecution is not null){Self.Damage(target,raw,now,"energy",periodic:periodic);return;}
+        if (Self.BorrowExecution is not null) { Self.Damage(target, raw, now, "energy", periodic: periodic); return; }
         int generation = target.Generation;
         bool lost = Self.Damage(target, raw, now, school: "energy", periodic: periodic);
         if (!lost || !target.Alive || target.Generation != generation) return;
@@ -101,7 +102,7 @@ public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot,
             end = SourceGeometry.PointAt(path.Start, path.Destination, Math.Min(1, (double)(now - path.Begin) / (path.Finish - path.Begin)));
             candidates = Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp);
         }
-        var contact = candidates.Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous,now))))
+        var contact = candidates.Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous, now))))
             .Where(c => c.Hit.HasValue).OrderBy(c => c.Hit).ThenBy(c => c.Actor.Id).FirstOrDefault();
         if (contact.Actor is { } blocked && (blocked.Kit.AvoidProjectile(flight, now) || blocked.Kit.TryReflectProjectile(flight, now) || blocked.HasBuff(351401, now) || new[] { 323401, 382121, 334212, 341401, 318402 }.Any(t => blocked.HasBuff(t, now))))
         { if (blocked.HasBuff(351401, now)) blocked.Kit.Reflect(flight, now); Arena.EndFlight(flight.Id, false); return true; }

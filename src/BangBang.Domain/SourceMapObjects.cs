@@ -28,6 +28,11 @@ public sealed class SourceMapObjects
         }
     }
     internal bool Locked(SourceMapNpc definition) => (_prerequisites.GetValueOrDefault(definition.Instance) ?? []).Any(id => _arena.Actor(id)?.Alive == true);
+    public bool IsLocked(SourceMapNpc definition) => Locked(definition);
+    public IReadOnlyList<int> UnlockedBy(int instance) =>
+        _prerequisites.TryGetValue(instance, out var list)
+            ? list
+            : Array.Empty<int>();
     internal void Destroyed(SourceActorState actor, long now)
     {
         if (actor.Info.MapNpc?.Base == true) { FinishBase(now); return; }
@@ -64,6 +69,8 @@ public sealed class SourceMapObjects
     {
         uint id = _arena.NewId(4); _drops[id] = (template, pos); _arena.AddStaticObject(new(id, 0, template, pos, 0, Hp: 1)); _arena.Emit(new ObjectAddedFact(id, 0, template, pos, 0, Hp: 1));
     }
+    internal long RepairReadyAt(int actorId) =>
+        _repairReady.GetValueOrDefault(actorId);
     internal bool RepairReady(SourceActorState tank, long now) => now >= _repairReady.GetValueOrDefault(tank.Id);
     internal void RepairStarted(SourceActorState tank, long now) => _repairReady[tank.Id] = now + 15000;
     public void Tick(long now)
@@ -102,6 +109,8 @@ public sealed class SourceMapObjectKit : SourceBattleKit
     private readonly SourceMapObjects _map;
     private readonly SourceMapNpc _definition;
     private Repair? _repair;
+    internal bool RepairBusy =>
+    _definition.Type == 6 && _repair is not null;
     private long _nextShot;
     private ActorLife? _turretTarget;
     private int _turretHits, _shotSerial;

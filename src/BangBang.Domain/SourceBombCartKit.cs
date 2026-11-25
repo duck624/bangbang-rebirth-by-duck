@@ -25,6 +25,8 @@ public sealed class SourceBombCartKit : SourceBattleKit
     public static bool Eligible(SourceActorState a, long now) => a.Info.Summon is null && a.Alive && !a.Untargetable && !a.Arena.Controls.Types(a.ControlState(), now).Contains(26);
     private SourceActorState[] Nearby(long now) => Arena.Actors.Where(a => Eligible(a, now) && SourceBattleMap.Distance(Self.PositionAt(now), a.PositionAt(now)) <= 200).ToArray();
     public bool Escorted(long now) => Nearby(now).Any(a => a.Camp == Self.Camp);
+    public MapPoint NextWaypoint => _route[Math.Min(_index, _route.Length - 1)];
+    public bool IsHerder(int actorId) => _herders.Contains(actorId);
     private void Effects(SourceActorState[] friends, bool contested, long now)
     {
         int count = Math.Min(5, friends.Length), buff = count > 0 ? 7000000 + count * 10 + 1 : 0; var ids = friends.Select(a => a.Id).ToHashSet();

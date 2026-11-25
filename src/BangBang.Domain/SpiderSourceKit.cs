@@ -30,6 +30,10 @@ public sealed class SpiderSourceKit(SourceActorState self) : SourceBattleKit(sel
     private readonly Dictionary<uint, Web> _webs = [];
     private readonly Dictionary<uint, Field> _fields = [];
     private readonly Dictionary<ActorLife, Dot> _dots = [];
+    internal bool BotDash => _dash is not null;
+    internal IReadOnlyList<(MapPoint Position, long End)> BotFields =>
+        _fields.Values.Select(f => (f.Position, f.End)).ToArray();
+    internal MapPoint BotClipped(MapPoint start, MapPoint dest) => Clipped(start, dest);
     
     public override IReadOnlyList<SourceStockState> StockState()=>[new(10,_rCount,_rNextCharge)];
     public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==10){_rCount=s.Count;_rNextCharge=s.NextCharge;}}}

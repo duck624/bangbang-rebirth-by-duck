@@ -14,14 +14,15 @@ public sealed class HikariSourceKit(SourceActorState self) : SourceBattleKit(sel
     public override bool CastLocked => _ready is not null;
     public override bool WalkingLocked => _ready is not null;
     public override bool AcceptsOutsideAim(int slot, long now) => slot == 2;
-    
-    public override IReadOnlyList<SourceStockState> StockState()=>[new(1,_eCount,_eNext)];
-    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==1){_eCount=s.Count;_eNext=s.NextCharge;}}}
-public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot, slot == 1 ? _eCount : -1, slot == 2 && _temple is not null ? 0 : Self.Cooldowns[slot], slot == 1 ? _eNext : 0);
+    internal bool BotTemple => _temple is not null;
+
+    public override IReadOnlyList<SourceStockState> StockState() => [new(1, _eCount, _eNext)];
+    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks) { foreach (var s in stocks) { if (s.Slot == 1) { _eCount = s.Count; _eNext = s.NextCharge; } } }
+    public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot, slot == 1 ? _eCount : -1, slot == 2 && _temple is not null ? 0 : Self.Cooldowns[slot], slot == 1 ? _eNext : 0);
     public override void Spawn(long now) { Self.Buff(382101, now); Self.Buff(382102, now); }
     private SourceActorState[] Near(MapPoint center, int radius, long now, bool allied = false) => Arena.Actors.Where(a => a.Alive && (a.Camp == Self.Camp) == allied && (allied || !a.Untargetable) && SourceBattleMap.Distance(center, a.PositionAt(now)) <= radius).ToArray();
-    private void Inspire(long now) { if(Self.BorrowExecution is not null)return; Self.Buff(382122, now); Self.Buff(382123, now); foreach (var target in Near(Self.PositionAt(now), 432, now, true)) Self.Buff(382121, now, target); }
-    private void Mark(SourceActorState target, long now) { if(Self.BorrowExecution is not null)return; foreach (int buff in new[] { 382111, 382112, 382113 }) Self.Buff(buff, now, target); }
+    private void Inspire(long now) { if (Self.BorrowExecution is not null) return; Self.Buff(382122, now); Self.Buff(382123, now); foreach (var target in Near(Self.PositionAt(now), 432, now, true)) Self.Buff(382121, now, target); }
+    private void Mark(SourceActorState target, long now) { if (Self.BorrowExecution is not null) return; foreach (int buff in new[] { 382111, 382112, 382113 }) Self.Buff(buff, now, target); }
     private void Impact(SourceActorState target, SourceDecimal power, SourceDecimal ratio, long now)
     {
         var missing = target.MaxHp - target.Hp; bool lost = Self.Damage(target, power, now, school: "energy");
@@ -97,7 +98,7 @@ public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot,
         var path = flight.Path; if (path.Template == 382100) return false;
         var start = SourceGeometry.PointAt(path.Start, path.Destination, (double)(path.Previous - path.Begin) / (path.Finish - path.Begin));
         var end = SourceGeometry.PointAt(path.Start, path.Destination, Math.Min(1, (double)(now - path.Begin) / (path.Finish - path.Begin)));
-        var contact = Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp && !a.Untargetable).Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous,now), 72)))
+        var contact = Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp && !a.Untargetable).Select(a => (Actor: a, Hit: SourceProjectileRules.ActorContact(start, end, a.ProjectileView(path.Previous, now), 72)))
             .Where(c => c.Hit.HasValue).OrderBy(c => c.Hit).ThenBy(c => c.Actor.Id).FirstOrDefault();
         if (contact.Actor is { } target)
         {

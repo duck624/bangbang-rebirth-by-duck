@@ -16,6 +16,7 @@ public sealed class MedusaSourceKit(SourceActorState self) : SourceBatchKit(self
     public override bool CastLocked=>_ready is not null;
     public override bool WalkingLocked=>CastLocked;
     public override bool AcceptsOutsideAim(int slot,long now)=>slot is 1 or 2;
+    internal bool BotChanneling => _channel is not null;
     
     public override IReadOnlyList<SourceStockState> StockState()=>[new(1,_count,_next)];
     public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==1){_count=s.Count;_next=s.NextCharge;}}}

@@ -8,6 +8,8 @@ public sealed class SpongeSourceKit : SourceBattleKit
     private sealed record Soap(uint Id, MapPoint Position, long End) : SourceKitEvent { public long Previous; }
     private readonly Dictionary<uint, Soap> _soaps = [];
     public override bool AcceptsOutsideAim(int slot, long now) => slot == 2;
+    internal IReadOnlyList<(MapPoint Position, long End)> BotSoaps =>
+    _soaps.Values.Select(s => (s.Position, s.End)).ToArray();
     public override void Spawn(long now) => Self.Buff(319101, now);
     private void Lob(int template, MapPoint start, MapPoint dest, long now, SourceDecimal power)
     {
@@ -17,7 +19,8 @@ public sealed class SpongeSourceKit : SourceBattleKit
         Arena.RegisterSourceFlight(Self, new(template, start, dest, now, now + duration, speed, now, start), 0, "energy", power);
     }
     private void Passive(long now, int generation)
-    { if(Self.BorrowExecution is not null)return;
+    {
+        if (Self.BorrowExecution is not null) return;
         if (!Self.Alive || Self.Generation != generation) return;
         var start = Self.PositionAt(now); var candidates = new List<MapPoint>();
         foreach (int radius in new[] { 72, 120, 168 })
@@ -63,7 +66,7 @@ public sealed class SpongeSourceKit : SourceBattleKit
             foreach (var target in Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp))
             {
                 if (!(target.Kit.AvoidProjectile(flight, now) || target.Kit.TryReflectProjectile(flight, now)) && !target.HasBuff(351401, now) && !new[] { 323401, 382121, 334212, 341401, 318402 }.Any(t => target.HasBuff(t, now))) continue;
-                if (SourceProjectileRules.ActorContact(start, end, target.ProjectileView(path.Previous,now)) is null) continue;
+                if (SourceProjectileRules.ActorContact(start, end, target.ProjectileView(path.Previous, now)) is null) continue;
                 if (target.HasBuff(351401, now)) target.Kit.Reflect(flight, now); Arena.EndFlight(flight.Id, false); return true;
             }
         }

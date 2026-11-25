@@ -13,6 +13,8 @@ public sealed class ZhugeSourceKit(SourceActorState self):SourceBatchKit(self)
  private sealed record Step(Area Area,int Phase,int Index=0):SourceKitEvent;
  private sealed record Landing(ActorLife Target,SourceDecimal Power,int Generation,long End,bool Lifted):SourceKitEvent;
  private int _weather,_guardVersion;private readonly List<string> _blocked=[];private readonly Dictionary<ActorLife,(long End,int Generation)> _assists=[];private ActorLife? _hitting;
+ internal int BotWeather => _weather;
+ internal bool BotFogPending => Arena.Objects.Values.Any(o => o.Owner == Self.Id && o.Template == 358901);
  private int Id(int slot)=>Skills[_weather][slot==10?3:slot];
  public override SkillStatus Status(int slot,long now)=>new(Id(slot),slot,-1,Self.Cooldowns[slot],0);
  public override void Resource(int delta,long now){ if(Self.TryBorrowResource(delta,now))return;if(Self.Stasis)return;int before=Self.Mp;Self.Mp=Math.Clamp(Self.Mp+delta,0,100);if(before!=Self.Mp)Arena.Emit(new MpFact(Self.Id,Self.Mp));}

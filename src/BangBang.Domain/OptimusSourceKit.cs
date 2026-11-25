@@ -10,6 +10,10 @@ public sealed class OptimusSourceKit(SourceActorState self):SourceBatchKit(self)
     private sealed record class Sword(uint Id,MapPoint Position,SourceDecimal Power,int Generation,long End):SourceKitEvent{public uint Object=Id;public long Until=End;public bool Landed;}
     private sealed record class Dash(long Previous,SourceDecimal Power):SourceKitEvent{public long Prev=Previous;public HashSet<ActorLife> Hits=[];}
     private Form? _form;private Dash? _dash;private int _swing=819012;private readonly List<Sword> _swords=[];private readonly Dictionary<ActorLife,long> _proc=[];
+    internal bool BotForm => _form is not null;
+    internal bool BotDash => _dash is not null;
+    internal bool BotHasSwords => _swords.Count > 0;
+    internal IReadOnlyList<(MapPoint Position, long End, int Generation)> BotSwords => _swords.Select(s => (s.Position, s.Until, s.Generation)).ToArray();
     public override bool AcceptsOutsideAim(int slot,long now)=>slot!=10;
     public override SkillStatus Status(int slot,long now)=>new(slot==0&&_form is not null?_swing:Slots[slot],slot,-1,Self.Cooldowns[slot],0);
     public override int FireInterval(int interval,long now){if(!Self.HasBuff(8190101,now))return interval;var bonus=Arena.Controls.AttributeBonus(Self.ControlState(),new HashSet<int>{10},now,Self.CrystalBonus(10))+D(".5")*Self.Mp/200;return Math.Max(1,(int)(Self.BaseStat("iFireInterv")/SourceDecimal.Max(D(".01"),1+bonus)).RoundEvenInt64());}

@@ -12,6 +12,10 @@ public sealed class NezhaSourceKit(SourceActorState a) : SourceBatchKit(a)
     private sealed record Spread(HashSet<ActorLife> Visited, ActorLife Target, int Version) : SourceKitEvent;
     private CastState? _ready, _form; private Follow? _follow; private long _passive; private readonly Dictionary<uint, CastState> _rings = []; private readonly Dictionary<uint, HashSet<ActorLife>> _roots = [];
     private bool Vanished => _form is { Landed: false };
+    internal bool BotReady => _ready is not null;
+    internal bool BotForm => _form is not null;
+    internal bool BotVanished => Vanished;
+    internal bool BotHasFollow => _follow is not null;
     public override bool CastLocked => _ready is not null || Vanished;
     public override bool WalkingLocked => Vanished;
     public override bool CcImmune(bool slow) => Vanished;

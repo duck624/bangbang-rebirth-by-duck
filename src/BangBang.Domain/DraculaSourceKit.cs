@@ -10,6 +10,9 @@ public sealed class DraculaSourceKit(SourceActorState self):SourceBatchKit(self)
  private sealed record Regen(int Generation):SourceKitEvent{public long Until;}
  private sealed record Step(CastState Cast,int Phase,int Index=0):SourceKitEvent;
  private CastState? _ready,_bat,_link;private Regen? _regen;private readonly Dictionary<(ActorLife,int),Blood> _dots=[];
+ internal bool BotReady => _ready is not null;
+ internal long? BotBatBegin => _bat?.Begin;
+ internal bool BotHasLink => _link is not null;
  public override bool CastLocked=>_ready is not null;public override bool WalkingLocked=>_ready is not null;
  public override SkillStatus Status(int s,long now)=>new(s==1&&_bat is not null?332221:Slots[s],s,-1,s==1&&_bat is{}b?b.Begin+500:Self.Cooldowns[s],0);
  public override void Spawn(long now){_ready=_bat=_link=null;_regen=null;Cooldown(1,now,true);Buffs(now,332101,332102,332103);}

@@ -3,7 +3,7 @@ namespace BangBang.Domain;
 /// <summary>zoro_actions.py port, staged behind the native-battle gate until complete scenario regression.</summary>
 public sealed class ZoroSourceKit(SourceActorState self) : SourceBattleKit(self)
 {
-    public override bool BorrowChainPending=>_ready is not null;
+    public override bool BorrowChainPending => _ready is not null;
     public override IReadOnlyDictionary<int, int> Slots { get; } = new Dictionary<int, int> { [0] = 351100, [1] = 351201, [2] = 351301, [10] = 351401 };
     public override IReadOnlySet<int> ChargedSlots { get; } = new HashSet<int> { 2 };
     private sealed record Blink(MapPoint Start, MapPoint Destination, SourceDecimal Power, int Generation) : SourceKitEvent;
@@ -14,15 +14,46 @@ public sealed class ZoroSourceKit(SourceActorState self) : SourceBattleKit(self)
     private long _spaceNextCharge;
     private readonly Dictionary<int, Mark> _marks = [];
     private readonly Queue<Reflection> _reflections = [];
+    private MapPoint? _botAim;
+    private int _botAimGeneration = -1;
+
+    // Chỉ đọc trạng thái thật; không cho AI tự sửa scatter hoặc ready.
+    public bool BotReady => _ready is not null;
+    public int BotScatterCount => _scatterCount;
+
+    internal void SetBotAim(ActorLife life, MapPoint destination)
+    {
+        if (Self.Info.Human ||
+            Self.Info.Summon is not null ||
+            Self.Life != life ||
+            !Self.Alive)
+        {
+            throw new InvalidOperationException(
+                "Không thể cập nhật hướng ngắm cho đời bot này.");
+        }
+
+        if (!Arena.Map.Inside(destination))
+            throw new ArgumentException("Hướng ngắm bot không hợp lệ.");
+
+        _botAim = destination;
+        _botAimGeneration = life.Generation;
+    }
     public override bool CastLocked => _ready is not null;
     public override bool WalkingLocked => _ready is not null;
-    
-    public override IReadOnlyList<SourceStockState> StockState()=>[new(2,_spaceCount,_spaceNextCharge)];
-    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==2){_spaceCount=s.Count;_spaceNextCharge=s.NextCharge;}}}
-public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot, slot == 2 ? _spaceCount : -1, Self.Cooldowns[slot], slot == 2 ? _spaceNextCharge : 0);
-    public override void Spawn(long now) { _reflections.Clear(); Self.Buff(351101, now); }
+
+    public override IReadOnlyList<SourceStockState> StockState() => [new(2, _spaceCount, _spaceNextCharge)];
+    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks) { foreach (var s in stocks) { if (s.Slot == 2) { _spaceCount = s.Count; _spaceNextCharge = s.NextCharge; } } }
+    public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot, slot == 2 ? _spaceCount : -1, Self.Cooldowns[slot], slot == 2 ? _spaceNextCharge : 0);
+    public override void Spawn(long now)
+    {
+        _reflections.Clear();
+        _botAim = null;
+        _botAimGeneration = -1;
+        Self.Buff(351101, now);
+    }
     private void ApplyMark(SourceActorState target, long now, int generation)
-    { if(Self.BorrowExecution is not null)return;
+    {
+        if (Self.BorrowExecution is not null) return;
         foreach (int t in new[] { 351111, 351112, 351113 }) Self.Buff(t, now, target);
         if (target.Buffs.Get(351112, now)?.Caster == Self.Id) _marks[target.Id] = new(generation, target.Generation, now + 3000, target.Buffs.Version(351112));
     }
@@ -65,8 +96,25 @@ public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot,
             case Reflection r:
                 if (!Self.Alive || Self.Generation != r.Generation) return;
                 _reflections.Enqueue(r);
-                // Original bot AI supplies its delayed aim; until that controller exists, no invented target aim is used.
-                if (Self.Info.Human) Arena.Emit(new AutoBulletFact(), only: Self.Id);
+
+                if (Self.Info.Human)
+                {
+                    Arena.Emit(new AutoBulletFact(), only: Self.Id);
+                }
+                else
+                {
+                    // Theo zoro_actions.py: bot dùng hướng đã lưu.
+                    // Chưa có hướng hợp lệ thì dùng chính vị trí bản thân;
+                    // AutoAim sẽ bỏ yêu cầu thay vì tự nhìn địch mới.
+                    var destination =
+                        _botAim.HasValue &&
+                        _botAimGeneration == Self.Generation
+                            ? _botAim.Value
+                            : Self.PositionAt(now);
+
+                    AutoAim(destination, now);
+                }
+
                 break;
             case Blink cast:
                 if (!ReferenceEquals(_ready, cast) || !Self.Alive) return;
@@ -118,11 +166,11 @@ public override SkillStatus Status(int slot, long now) => new(Slots[slot], slot,
             bool scatter = Self.HasBuff(351204, now) && _scatterCount > 0;
             if (scatter && --_scatterCount == 0) Self.RemoveBuff(351204, now);
             double angle = Math.Atan2(dest.Y - start.Y, dest.X - start.X); var hits = new HashSet<ActorLife>();
-            foreach (int offset in Self.BorrowExecution is not null?new[]{0,-15,15}:scatter ? new[] { -15, 0, 15 } : new[] { 0 })
+            foreach (int offset in Self.BorrowExecution is not null ? new[] { 0, -15, 15 } : scatter ? new[] { -15, 0, 15 } : new[] { 0 })
             {
                 double d = angle + offset * Math.PI / 180;
-                var aim = new MapPoint(Math.Round(start.X + (Self.BorrowExecution is null?336:600) * Math.Cos(d), MidpointRounding.ToEven), Math.Round(start.Y + (Self.BorrowExecution is null?336:600) * Math.Sin(d), MidpointRounding.ToEven));
-                Arena.Shoot(Self, Self.BorrowExecution is null?351100:330100, start, aim, Self.BorrowExecution is null?power:Self.Stat("iEgAtk",now), Self.BorrowExecution is null?"physical":"energy", basic: true, sharedHits: Self.BorrowExecution is null&&scatter ? hits : null);
+                var aim = new MapPoint(Math.Round(start.X + (Self.BorrowExecution is null ? 336 : 600) * Math.Cos(d), MidpointRounding.ToEven), Math.Round(start.Y + (Self.BorrowExecution is null ? 336 : 600) * Math.Sin(d), MidpointRounding.ToEven));
+                Arena.Shoot(Self, Self.BorrowExecution is null ? 351100 : 330100, start, aim, Self.BorrowExecution is null ? power : Self.Stat("iEgAtk", now), Self.BorrowExecution is null ? "physical" : "energy", basic: true, sharedHits: Self.BorrowExecution is null && scatter ? hits : null);
             }
         }
         else if (slot == 10) { Self.Buff(351401, now); Self.Buff(351402, now); }

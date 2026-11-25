@@ -15,6 +15,9 @@ public sealed class SasukeSourceKit(SourceActorState a) : SourceBatchKit(a)
     private sealed record Dot(ActorLife Target, SourceDecimal Power, int Generation, int Template, int Version, Chain Chain, long End, bool Form) : SourceKitEvent;
     private sealed record DotTick(Dot Dot, int Index, bool Spread) : SourceKitEvent;
     private CastState? _ready; private Dash? _dash; private Counter? _counter; private int _wards; private readonly HashSet<string> _blocked = []; private readonly Dictionary<ActorLife, Dot> _dots = [];
+    internal bool BotReady => _ready is not null;
+    internal bool BotDash => _dash is not null;
+    internal (int TargetId, int TargetGeneration, MapPoint Vector)? BotCounter => _counter is { } c ? (c.Target.ObjectId, c.Target.Generation, c.Vector) : null;
     public override bool CastLocked => _ready is not null || _dash is not null;
     public override bool WalkingLocked => _ready is not null;
     private int SkillId(int s, long now) => s == 0 && Self.HasBuff(368301, now) ? 368310 : s == 2 && Self.HasBuff(368304, now) ? 368320 : s == 10 && Self.HasBuff(368404, now) ? 368410 : Slots[s];

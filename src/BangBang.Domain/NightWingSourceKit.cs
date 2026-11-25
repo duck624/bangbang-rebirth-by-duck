@@ -19,6 +19,8 @@ public sealed class NightWingSourceKit(SourceActorState a) : SourceBatchKit(a)
     public override bool BlocksAction(string action) => _ready is not null;
     public override bool WalkingLocked => _ready is not null;
     public override bool ExtraUntargetable(long now) => (Self.HasBuff(390201, now) || Self.HasBuff(390304, now)) && !Arena.Controls.Types(Self.ControlState(), now).Contains(32);
+    internal bool BotReady => _ready is not null;
+    internal long BotChannelEnd => _channel?.End ?? 0;
     
     public override IReadOnlyList<SourceStockState> StockState()=>[new(10,_count,_next)];
     public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==10){_count=s.Count;_next=s.NextCharge;}}}

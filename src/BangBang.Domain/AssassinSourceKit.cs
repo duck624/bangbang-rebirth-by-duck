@@ -27,6 +27,12 @@ public sealed class AssassinSourceKit(SourceActorState self) : SourceBattleKit(s
     private long _spaceNextCharge;
     public override bool CastLocked => _ready is not null || _dash is not null;
     public override bool AcceptsOutsideAim(int slot, long now) => slot == 1 || slot == 2 && Self.HasBuff(322302, now);
+    internal bool BotReady => _ready is not null;
+    internal bool BotDash => _dash is not null;
+    internal bool BotHasMark(SourceActorState target, long now) =>
+        _marks.TryGetValue(target.Id, out var m) &&
+        m.Target.Generation == target.Generation &&
+        target.HasBuff(322404, now);
     
     public override IReadOnlyList<SourceStockState> StockState()=>[new(2,_spaceCount,_spaceNextCharge)];
     public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==2){_spaceCount=s.Count;_spaceNextCharge=s.NextCharge;}}}

@@ -11,6 +11,10 @@ public sealed class DeadpoolSourceKit(SourceActorState a) : SourceBatchKit(a)
     private sealed record Expire(uint Object) : SourceKitEvent;
     private sealed class PushProgress(long previous) { public long Previous = previous; public HashSet<ActorLife> Hits = []; }
     private Recast? _ready; private Rebirth? _rebirth; private Mark? _mark; private readonly Dictionary<WallPush, PushProgress> _pushes = new(ReferenceEqualityComparer.Instance);
+    internal bool BotReady => _ready is not null;
+    internal bool BotRebirth => _rebirth is not null;
+    internal bool BotHasMark => _mark is not null;
+    internal bool BotMarked(SourceActorState target, long now) => _mark is { } m && m.Target.ObjectId == target.Id && m.Target.Generation == target.Generation && target.HasBuff(344211, now) && target.Buffs.Version(344211) == m.Version;
     private bool Follow(long now) => _mark is not null && Self.HasBuff(344212, now);
     public override SkillStatus Status(int s, long now) => new(s == 1 && Follow(now) ? 344202 : Slots[s], s, -1, s == 1 && Follow(now) ? 0 : Self.Cooldowns[s], 0);
     public override bool CastLocked => _rebirth is not null || _ready is not null;

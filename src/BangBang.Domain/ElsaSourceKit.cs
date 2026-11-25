@@ -3,7 +3,7 @@ namespace BangBang.Domain;
 /// <summary>elsa_actions.py: per-logical-hit cap, owner-marked spell hits and five cancellable channel waves.</summary>
 public sealed class ElsaSourceKit(SourceActorState a) : SourceBatchKit(a)
 {
-    public override bool BorrowChainPending=>_ready is not null;
+    public override bool BorrowChainPending => _ready is not null;
     public override IReadOnlyDictionary<int, int> Slots { get; } = new Dictionary<int, int> { [0] = 381100, [1] = 381201, [2] = 381301, [10] = 381401 };
     public override IReadOnlySet<int> ChargedSlots { get; } = new HashSet<int> { 10 };
     private sealed record class CastState(int Slot, MapPoint Position, MapPoint Dest, SourceDecimal Power, long Begin, int Generation) : SourceKitEvent { public uint Object; }
@@ -12,15 +12,17 @@ public sealed class ElsaSourceKit(SourceActorState a) : SourceBatchKit(a)
     private CastState? _ready, _channel; private int _count = 2; private long _next; private readonly Dictionary<string, SourceDecimal> _caps = [];
     public override bool CastLocked => _ready is not null || _channel is not null;
     public override bool WalkingLocked => CastLocked;
-    
-    public override IReadOnlyList<SourceStockState> StockState()=>[new(10,_count,_next)];
-    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==10){_count=s.Count;_next=s.NextCharge;}}}
-public override SkillStatus Status(int s, long now) => new(s == 2 && _channel is not null ? 381501 : Slots[s], s, s == 10 ? _count : -1, s == 2 && _channel is { } c ? c.Begin + 1000 : Self.Cooldowns[s], s == 10 ? _next : 0);
+    internal (long Begin, MapPoint Position)? BotChannel =>
+    _channel is { } c ? (c.Begin, c.Position) : null;
+
+    public override IReadOnlyList<SourceStockState> StockState() => [new(10, _count, _next)];
+    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks) { foreach (var s in stocks) { if (s.Slot == 10) { _count = s.Count; _next = s.NextCharge; } } }
+    public override SkillStatus Status(int s, long now) => new(s == 2 && _channel is not null ? 381501 : Slots[s], s, s == 10 ? _count : -1, s == 2 && _channel is { } c ? c.Begin + 1000 : Self.Cooldowns[s], s == 10 ? _next : 0);
     public override void Spawn(long now) { _ready = _channel = null; _caps.Clear(); Cooldown(2, now, true); foreach (int b in Enumerable.Range(381101, 5)) Self.Buff(b, now); }
     public override SourceDecimal LimitHit(string key, SourceDecimal amount, long now) { var remaining = _caps.GetValueOrDefault(key, (Self.MaxHp * D(".15")).Quantize()); var allowed = SourceDecimal.Min(amount, remaining); _caps[key] = remaining - allowed; return allowed; }
     private void Mark(SourceActorState t, long now) { foreach (int b in Enumerable.Range(381111, 6)) Self.Buff(b, now, t, duration: 2000); }
     public override void SkillDamageReceived(SourceActorState source, SourceHit hit, long now) { if (Self.Alive && hit.HpLoss > 0) { Mark(source, now); Buffs(now, 381121, 381122); } }
-    private void SkillHit(SourceActorState t, SourceDecimal raw, long now) {if(Self.BorrowExecution is not null){Self.Damage(t,raw,now,"energy");return;} bool marked = t.HasBuff(381114, now) && t.Buffs.LastCaster(381114) == Self.Id; if (!Self.Damage(t, raw * (marked ? D("1.5") : 1), now, "energy")) return; Mark(t, now); if (marked && Arena.Random() < .25) { Self.Buff(381131, now, t); if (t.HasBuff(381131, now)) Self.Buff(381132, now, t, duration: 500); } }
+    private void SkillHit(SourceActorState t, SourceDecimal raw, long now) { if (Self.BorrowExecution is not null) { Self.Damage(t, raw, now, "energy"); return; } bool marked = t.HasBuff(381114, now) && t.Buffs.LastCaster(381114) == Self.Id; if (!Self.Damage(t, raw * (marked ? D("1.5") : 1), now, "energy")) return; Mark(t, now); if (marked && Arena.Random() < .25) { Self.Buff(381131, now, t); if (t.HasBuff(381131, now)) Self.Buff(381132, now, t, duration: 500); } }
     public override void Interrupt(long now) { if (_ready is not null) { Arena.Emit(new InterruptFact(Self.Id, 381201)); _ready = null; } if (_channel is { } c) { Arena.RemoveObject(c.Object); _channel = null; Arena.Emit(new InterruptFact(Self.Id, 381301)); Remove(now, 381303, 381305, 381306, 381307, 381308); Cooldown(2, now, true); } Self.SyncSpeed(now); }
     public override void Controlled(SourceActorState source, int template, long now) { var row = Arena.Data.Row("BuffTemplate_table", ("nBuffId", template)); int mask = row.Int("fEffectValB"); bool blocked = _ready is not null && (mask == 0 || (mask & 2) != 0) || _channel is not null && (mask == 0 || (mask & 4) != 0); if (row.Int("nEffectType") is 35 or 66 && blocked) Interrupt(now); }
     public override void Update(long now) { while (_next != 0 && _next <= now) { _count = Math.Min(2, _count + 1); _next = _count < 2 ? _next + Self.SkillCooldown(8000) : 0; Cooldown(10, now); } if (_ready is not null && Self.Sealed(1, now)) Interrupt(now); if (_channel is not null && Self.Buffs.Active(now).Any(b => b.Template is not (381305 or 381308) && SilencesSpace(b.Template))) Interrupt(now); var live = Arena.LiveAttackKeys; foreach (var key in _caps.Keys.Where(k => !live.Contains(k)).ToArray()) _caps.Remove(key); }

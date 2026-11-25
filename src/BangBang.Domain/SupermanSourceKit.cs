@@ -10,6 +10,7 @@ public sealed class SupermanSourceKit : SourceBatchKit
     private sealed record class Dash(long previous, MapPoint direction, SourceDecimal power) : SourceKitEvent { public long Previous=previous; public MapPoint Direction=direction; public SourceDecimal Power=power; public HashSet<ActorLife> Hits=[]; public int Count; }
     private sealed record Landing(ActorLife Target, SourceDecimal Power, uint Warning) : SourceKitEvent;
     private Dash? _dash; private int _nearby;
+    internal bool BotDash => _dash is not null;
     public override void Spawn(long now) { _nearby=0; Queue(now,new Aura(Self.Generation)); Self.Buff(328131,now); }
     public override void Interrupt(long now) { if(_dash is null)return; _dash=null; Self.Position=Self.PositionAt(now); Self.Motion=null; Self.ForcedUntil=now; Remove(now,328212); Self.SyncSpeed(now); }
     public override void Event(SourceKitEvent value,long now)

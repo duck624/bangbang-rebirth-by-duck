@@ -25,6 +25,7 @@ public sealed class ChuDuSourceKit(SourceActorState self) : SourceBattleKit(self
     public override bool WalkingLocked => CastLocked;
     public override bool CcImmune(bool slow) => _channel is not null;
     public override bool AcceptsOutsideAim(int slot, long now) => slot == 2;
+    internal bool BotChanneling => _channel is not null;
     
     public override IReadOnlyList<SourceStockState> StockState()=>[new(1,_eCount,_eNext)];
     public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==1){_eCount=s.Count;_eNext=s.NextCharge;}}}

@@ -9,6 +9,7 @@ public sealed class MagnetoSourceKit(SourceActorState self):SourceBatchKit(self)
  private sealed record Step(CastState Cast,int Phase,int Index=0):SourceKitEvent;
  private sealed record RemoveObject(uint Id,bool Destroy=false):SourceKitEvent;
  private CastState? _ready;
+ internal bool BotReady => _ready is not null;
  public override bool CastLocked=>_ready is not null;public override bool WalkingLocked=>_ready is not null;
  public override void Spawn(long now){_ready=null;Self.Buff(372101,now);}
  public override void Interrupt(long now){if(_ready is not null){_ready=null;Arena.Emit(new InterruptFact(Self.Id,372401));Self.SyncSpeed(now);}}

@@ -1,3 +1,5 @@
+> **Điểm bắt đầu hiện tại (25/11/2026):** [tổng quan kỹ thuật](docs/TECHNICAL-OVERVIEW.md), [công việc tiếp theo](docs/NEXT-STEPS.md), [quy chuẩn gửi code để chủ dự án tự dán](docs/COPY-PASTE-CODE-RULES.md). Các mốc bên dưới là lịch sử với phạm vi nghiệm thu riêng; AI đã có code mới hơn phần giới thiệu cũ.
+
 # Bang Bang Rebirth — C# / ASP.NET Core
 
 Source riêng tại `D:\source game\BangBang-CSharp`. Bản Python và Duck Arena cũ giữ nguyên.

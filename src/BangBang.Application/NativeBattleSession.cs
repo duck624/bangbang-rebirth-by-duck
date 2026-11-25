@@ -4,108 +4,397 @@ using BangBang.Domain;
 
 namespace BangBang.Application;
 
-/// <summary>Load barrier / actor binding for explicitly accepted source maps.
-/// Deliberately refuses every unported kit, AI and PK/PvE controller instead of substituting mechanics.</summary>
+/// <summary>
+/// Quản lý tải, vào trận và định danh người gửi lệnh.
+/// Chỉ mở các tổ hợp map/kit/AI đã được chấp nhận.
+/// </summary>
 public sealed class NativeBattleSession
 {
-    private readonly Dictionary<long, int> _bindings;
-    private readonly Dictionary<long, int> _loaded = [];
-    private readonly HashSet<long> _entered = [];
-    private readonly IReadOnlyList<SourceActorInfo> _actors;
+    private readonly NativeBattleParticipants _participants;
     private readonly SourceCombatData _data;
     private readonly SourceMapDefinition _map;
+    private readonly List<SourcePvpBotRuntime> _bots = [];
+    private SourceBattleMap? _botMap;
+    private bool _closed;
+
     public SourceBattleArena? World { get; private set; }
     public int SceneId { get; }
     public long Created { get; }
     public long StartSeconds { get; private set; }
-    public bool Running => World is not null;
-    public IReadOnlyCollection<long> Accounts => _bindings.Keys;
-    public static IReadOnlyList<int> MapIds { get; } = Array.AsReadOnly(new[] { 1, 4, 7, 9, 10, 12, 14, 17, 18, 19, 20, 21, 30, 34, 35, 36, 37, 40, 50, 70, 101, 169, 170 });
-    public static bool KitReady(int id) => SourceKitRegistry.Ready(id);
-    public NativeBattleSession(MatchRoom room, IReadOnlyDictionary<long, PlayerProfileSnapshot> profiles, ISourceMaps maps,
-        SourceCombatData data, FrozenBuildRules builds, long now)
-    {
-        Preflight(room); SceneId = room.Id; Created = now; _data = data; _map = maps.Get(room.MapId);
-        _bindings = new(room.RuntimeIds());
-        var map = new SourceBattleMap(_map);
-        var indexes = room.Humans.GroupBy(s => s.Camp).SelectMany(g => g.OrderBy(s => s.Slot).Select((s, i) => (s.Player.AccountId, Index: i))).ToDictionary(p => p.AccountId, p => p.Index);
-        _actors = room.Humans.Select(seat =>
+    public bool Running => !_closed && World is not null;
+    public bool Closed => _closed;
+
+
+    // Danh sách nhận packet chỉ gồm người thật.
+    public IReadOnlyCollection<long> Accounts => _participants.Accounts;
+
+    public static IReadOnlyList<int> MapIds { get; } =
+        Array.AsReadOnly(new[]
         {
-            var state = profiles[seat.Player.AccountId].State; var tank = seat.Player.Tank;
-            return new SourceActorInfo(_bindings[seat.Player.AccountId], seat.Player.AccountId, seat.Player.Name, tank.TankId, tank.Level, seat.Camp,
-                map.Spawn(seat.Camp, indexes[seat.Player.AccountId]), tank.StrengthenLevel, true, builds.Crystals(state, tank), builds.Military(FrozenBuildRules.CountStars(state.Tanks)), SpawnIndex: indexes[seat.Player.AccountId]);
-        }).ToArray();
+            1, 4, 7, 9, 10, 12, 14, 17, 18, 19, 20, 21,
+            30, 34, 35, 36, 37, 40, 50, 70, 101, 169, 170
+        });
+
+    public static bool KitReady(int id) => SourceKitRegistry.Ready(id);
+
+    public NativeBattleSession(
+        MatchRoom room,
+        IReadOnlyDictionary<long, PlayerProfileSnapshot> profiles,
+        ISourceMaps maps,
+        SourceCombatData data,
+        FrozenBuildRules builds,
+        long now)
+    {
+        Preflight(room);
+
+        SceneId = room.Id;
+        Created = now;
+        _data = data;
+        _map = maps.Get(room.MapId);
+
+        _participants = new(room, profiles, _map, builds);
     }
+
     public static void Preflight(MatchRoom room)
     {
-        if (!MapIds.Contains(room.MapId) || room.Occupied.Any(s => s.Player.Bot) || !room.Humans.All(s => KitReady(s.Player.Tank.TankId)))
-            throw new InvalidOperationException("Map/chế độ hoặc AI bot còn đang chuyển tiếp. Hiện mở 22 map PvP cho người với người; map101 chỉ kiểm backend. Không dùng luật giả thay cho phần chưa chuyển.");
-        if (room.Occupied.Count() < 2 || room.Humans.GroupBy(s => s.Camp).Count() != 2) throw new InvalidOperationException("Mỗi phe cần ít nhất một người chơi.");
-        if (room.MapId == 101 && room.Occupied.Count() != 2) throw new InvalidOperationException("Map101 chỉ dành cho hai người kiểm backend.");
+        var seats = room.Occupied.ToArray();
+        var humans = room.Humans.ToArray();
+        var bots = seats.Where(seat => seat.Player.Bot).ToArray();
+
+        if (!MapIds.Contains(room.MapId) ||
+            !humans.All(seat => KitReady(seat.Player.Tank.TankId)))
+        {
+            throw new InvalidOperationException(
+                "Map hoặc tank chưa có bộ xử lý chiến đấu.");
+        }
+
+        if (bots.Length > 0)
+        {
+            bool supported =
+                SourcePvpBotMapScope.Supports(room.MapId) &&
+                room.Mode == 3 &&
+                room.RoomType == 2 &&
+                seats.Length == 2 &&
+                humans.Length == 1 &&
+                bots.Length == 1 &&
+                humans[0].Player.AccountId == room.Owner &&
+                seats.Select(seat => seat.Camp).Distinct().Count() == 2 &&
+                humans.All(seat =>
+                    KitReady(seat.Player.Tank.TankId)) &&
+                bots.All(seat =>
+                    SourcePvpBotTankRegistry.Supports(seat.Player.Tank.TankId)) &&
+                bots[0].Player.Tank.Level == 6 &&
+                bots[0].Player.Tank.StrengthenLevel == 0 &&
+                room.Policies.GetValueOrDefault(
+                    bots[0].Camp == 1 ? "1" : "2", "legacy") == "legacy";
+
+            if (!supported)
+            {
+                throw new InvalidOperationException(
+                    "Bot thử nghiệm chỉ hỗ trợ một người đấu một bot cấp 6 " +
+                    "trên 22 map PvP đã mở, " +
+                    "dùng AI legacy và tank bot đã mở chính sách.");
+            }
+
+            return;
+        }
+
+
+        if (seats.Length < 2 ||
+            humans.GroupBy(seat => seat.Camp).Count() != 2)
+        {
+            throw new InvalidOperationException(
+                "Mỗi phe cần ít nhất một người chơi.");
+        }
+
+        if (room.MapId == 101 && seats.Length != 2)
+        {
+            throw new InvalidOperationException(
+                "Map101 chỉ dành cho hai người kiểm backend.");
+        }
     }
-    public int ActorId(long account) => _bindings.GetValueOrDefault(account) is int id && id > 0 ? id : throw new UnauthorizedAccessException("Bạn không thuộc trận này.");
+
+    public void Advance(long now)
+    {
+        if (_closed || World is not { } world)
+            return;
+
+        world.Advance(Math.Max(world.Now, now));
+
+        if (world.Match?.Finished == true)
+        {
+            StopBots();
+            return;
+        }
+
+        // BO3 Sinh Tồn dựng lại map và actor mới ở ResetRound; tái tạo runtime bot sạch cho vòng mới.
+        if (_bots.Count > 0 && !ReferenceEquals(_botMap, world.Map))
+        {
+            StopBots();
+            _bots.AddRange(CreateBots(world));
+            _botMap = world.Map;
+        }
+
+        foreach (var bot in _bots)
+        {
+            if (world.Match?.Finished == true)
+                break;
+
+            bot.Tick();
+        }
+
+        if (world.Match?.Finished == true)
+            StopBots();
+    }
+
+    public void Stop()
+    {
+        if (_closed)
+            return;
+
+        _closed = true;
+        StopBots();
+    }
+
+    private void StopBots()
+    {
+        foreach (var bot in _bots)
+            bot.Stop();
+
+        _bots.Clear();
+        _botMap = null;
+    }
+
+    private static List<SourcePvpBotRuntime> CreateBots(
+        SourceBattleArena world)
+    {
+        var actors = world.Actors
+            .Where(actor => !actor.Info.Human && actor.Info.Summon is null)
+            .ToArray();
+
+        var bots = new List<SourcePvpBotRuntime>();
+
+        if (actors.Length == 0)
+            return bots;
+
+        var navigation = new SourceNpcNavigation(world.Map);
+        var random = new SourceNpcRandom(world.Random);
+
+        var captureOrders = new SourcePvpBotCaptureOrders();
+        var strategies = new List<SourcePvpRoboStrategy>();
+
+        foreach (var actor in actors)
+        {
+            var strategy = new SourcePvpRoboStrategy(
+                world,
+                actor.Id,
+                navigation,
+                (low, high) => low + (high - low) * random.Next(),
+                (mean, sigma) => mean + random.Gauss(sigma),
+                () => strategies,
+                captureOrders);
+
+            strategies.Add(strategy);
+
+            bots.Add(new(
+                world, actor.Id, navigation, strategy,
+                (low, high) => random.Int(low, high)));
+        }
+
+        return bots;
+    }
+
+    private void RequireOpen()
+    {
+        if (_closed)
+            throw new InvalidOperationException("Phiên đấu đã kết thúc.");
+    }
+
+    public int ActorId(long account)
+    {
+        RequireOpen();
+        return _participants.ActorId(account);
+    }
+
+
     public SixcubeFrame Loaded(long account, int delay, int loaded)
     {
-        ActorId(account); if (delay is < 0 or > 60000 || loaded is < 0 or > 100) throw new ArgumentException("Tiến độ tải map không hợp lệ.");
-        _loaded[account] = loaded; using var w = new NativeWriter(); return new(1709, w.U32(account).U32(delay).U32(loaded).Bytes());
+        RequireOpen();
+        _participants.SetLoaded(account, delay, loaded);
+
+        using var writer = new NativeWriter();
+
+        return new(
+            1709,
+            writer.U32(account).U32(delay).U32(loaded).Bytes());
     }
+
     public IReadOnlyList<long> Enter(long account, long now)
     {
-        ActorId(account);
-        if (_loaded.GetValueOrDefault(account) != 100) throw new InvalidOperationException("Hãy tải xong map trước khi vào trận.");
-        _entered.Add(account);
-        if (World is not null) return [account];
-        if (_entered.Count != _bindings.Count) return [];
-        var world = new SourceBattleArena(new(_map), _data, _actors, now, SourceKitRegistry.Create,
-            () => RandomNumberGenerator.GetInt32(1 << 24) / (double)(1 << 24),
-            _map.Id == 101 ? null : a => new SourcePkController(a, _map.Script!.Flags, _map.Script.Portals, installObjects: true));
-        world.Drain(); World = world; StartSeconds = now / 1000; return _bindings.Keys.ToArray();
+        RequireOpen();
+        _participants.MarkEntered(account);
+
+        // Người kết nối lại nhận snapshot của trận hiện có.
+        if (World is not null)
+            return [account];
+
+        // Chờ người thật; không đợi bot gửi xác nhận tải.
+        if (!_participants.AllEntered)
+            return [];
+
+        var world = new SourceBattleArena(
+            new(_map),
+            _data,
+            _participants.Actors,
+            now,
+            SourceKitRegistry.Create,
+            () => RandomNumberGenerator.GetInt32(1 << 24) /
+                  (double)(1 << 24),
+            _map.Id == 101
+                ? null
+                : arena => new SourcePkController(
+                    arena,
+                    _map.Script!.Flags,
+                    _map.Script.Portals,
+                    installObjects: true));
+
+        var bots = CreateBots(world);
+        world.Drain();
+        _bots.AddRange(bots);
+        _botMap = world.Map;
+        World = world;
+        StartSeconds = now / 1000;
+
+        return Accounts.ToArray();
     }
-    public void Reconnecting(long account) { ActorId(account); _loaded.Remove(account); _entered.Remove(account); }
+
+    public void Reconnecting(long account)
+    {
+        RequireOpen();
+        _participants.Reconnecting(account);
+    }
+
+
     public IReadOnlyList<SixcubeFrame> Entry(long account)
     {
-        var world = World ?? throw new InvalidOperationException("Đang chờ người chơi còn lại tải map.");
-        var packets = NativeBattlePresentation.Entry(world, ActorId(account), StartSeconds, SceneId).ToList();
-        // Local adapter completion marker for the existing HTML5 renderer. No scoreboard/result is fabricated.
-        // The legacy Python map101 entry predates the HTML5 object's-ready barrier and has no static NPC list.
-        if (_map.Id == 101) { using var marker = new NativeWriter(); packets.Add(new(1561, marker.U16(0).Bytes())); }
+        var world = World ?? throw new InvalidOperationException(
+            "Đang chờ người chơi còn lại tải map.");
+
+        var packets = NativeBattlePresentation.Entry(
+            world, ActorId(account), StartSeconds, SceneId).ToList();
+
+        // Map thử 101 không có danh sách NPC tĩnh của renderer HTML5.
+        if (_map.Id == 101)
+        {
+            using var marker = new NativeWriter();
+            packets.Add(new(1561, marker.U16(0).Bytes()));
+        }
+
         return packets;
     }
+
     public void Leave(long account)
     {
-        int id = ActorId(account); if (World?.Actor(id) is { } actor) { actor.InRoom = false; actor.Motion = null; }
-        _entered.Remove(account); _loaded.Remove(account);
+        int id = ActorId(account);
+
+        if (World?.Actor(id) is { } actor)
+        {
+            actor.InRoom = false;
+            actor.Motion = null;
+        }
+
+        _participants.Reconnecting(account);
     }
-    public void Input(long account, ushort message, NativeReader reader, long now)
+
+    public void Input(
+        long account,
+        ushort message,
+        NativeReader reader,
+        long now)
     {
-        int actor = ActorId(account); var world = World;
-        if (world is null || !_entered.Contains(account)) throw new InvalidOperationException("Trận chưa sẵn sàng nhận điều khiển.");
+        int actor = ActorId(account);
+        var world = World;
+
+        if (world is null || !_participants.HasEntered(account))
+        {
+            throw new InvalidOperationException(
+                "Trận chưa sẵn sàng nhận điều khiển.");
+        }
+
         now = Math.Max(now, world.Now);
+
         switch (message)
         {
             case 501:
                 {
-                    int x = reader.U16(), y = reader.U16(), direction = reader.U8(), scene = reader.Id(); reader.End();
-                    if (scene != SceneId) throw new ArgumentException("Lệnh di chuyển thuộc trận khác."); world.Move(actor, new(x, y), direction, now); break;
+                    int x = reader.U16(), y = reader.U16();
+                    int direction = reader.U8(), scene = reader.Id();
+                    reader.End();
+
+                    if (scene != SceneId)
+                        throw new ArgumentException(
+                            "Lệnh di chuyển thuộc trận khác.");
+
+                    world.Move(actor, new(x, y), direction, now);
+                    break;
                 }
+
             case 503:
                 {
-                    int scene = reader.Id(), target = reader.Id(), slot = reader.U8(), x = reader.I16(), y = reader.I16(); reader.End();
-                    if (scene != SceneId) throw new ArgumentException("Lệnh skill thuộc trận khác."); world.Cast(actor, slot, new(x, y), target, now); break;
+                    int scene = reader.Id(), target = reader.Id();
+                    int slot = reader.U8();
+                    int x = reader.I16(), y = reader.I16();
+                    reader.End();
+
+                    if (scene != SceneId)
+                        throw new ArgumentException(
+                            "Lệnh skill thuộc trận khác.");
+
+                    world.Cast(actor, slot, new(x, y), target, now);
+                    break;
                 }
+
             case 510:
                 {
-                    int scene = reader.Id(); reader.I16(); reader.I16(); int x = reader.I16(), y = reader.I16(); reader.End();
-                    if (scene != SceneId || !world.Map.Inside(new(x, y))) throw new ArgumentException("Hướng phản đạn không hợp lệ.");
-                    world.Advance(now); if (world.InputAllowed) world.Actor(actor)!.Kit.AutoAim(new(x, y), now); break;
+                    int scene = reader.Id();
+                    reader.I16();
+                    reader.I16();
+                    int x = reader.I16(), y = reader.I16();
+                    reader.End();
+
+                    if (scene != SceneId || !world.Map.Inside(new(x, y)))
+                        throw new ArgumentException(
+                            "Hướng phản đạn không hợp lệ.");
+
+                    world.Advance(now);
+
+                    if (world.InputAllowed)
+                        world.Actor(actor)!.Kit.AutoAim(new(x, y), now);
+
+                    break;
                 }
+
             case 514:
                 {
-                    int scene = reader.Id(); int x = reader.I16(), y = reader.I16(); reader.End();
-                    if (scene != SceneId) throw new ArgumentException("Lệnh ngắm thuộc trận khác.");
-                    world.Advance(now); if (world.InputAllowed) world.Actor(actor)!.Kit.CacheAim(new(x, y), now); break;
+                    int scene = reader.Id();
+                    int x = reader.I16(), y = reader.I16();
+                    reader.End();
+
+                    if (scene != SceneId)
+                        throw new ArgumentException(
+                            "Lệnh ngắm thuộc trận khác.");
+
+                    world.Advance(now);
+
+                    if (world.InputAllowed)
+                        world.Actor(actor)!.Kit.CacheAim(new(x, y), now);
+
+                    break;
                 }
-            default: throw new ArgumentException("Lệnh điều khiển trận chưa hỗ trợ.");
+
+            default:
+                throw new ArgumentException(
+                    "Lệnh điều khiển trận chưa hỗ trợ.");
         }
     }
 }

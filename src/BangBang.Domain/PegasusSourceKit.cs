@@ -12,6 +12,9 @@ public sealed class PegasusSourceKit(SourceActorState self) : SourceBattleKit(se
     private sealed record Impact(Vanish Cast) : SourceKitEvent;
     private sealed record Meteors(Meteor Cast) : SourceKitEvent;
     private Meteor? _ready; private Vanish? _vanish; private CombatState? _combat; private int _wards, _rCount = 2; private long _rNext;
+    internal bool BotReady => _ready is not null;
+    internal long? BotVanishBegin => _vanish?.Begin;
+    internal int BotWardCount => _wards;
     private readonly HashSet<string> _blocked = []; private readonly Dictionary<ActorLife, (long End, int Generation)> _assists = []; private readonly HashSet<ActorLife> _rewarded = []; private readonly Dictionary<uint, Dictionary<ActorLife, int>> _meteors = [];
     public override bool CastLocked => _ready is not null;
     public override bool WalkingLocked => CastLocked;

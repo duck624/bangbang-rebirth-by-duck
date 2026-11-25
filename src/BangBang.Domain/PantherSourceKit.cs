@@ -27,6 +27,8 @@ public sealed class PantherSourceKit(SourceActorState self) : SourceBattleKit(se
     public override bool WalkingLocked => _combo is not null;
     public override bool CcImmune(bool slow) => _combo?.Slot == 2;
     public override bool AcceptsOutsideAim(int slot, long now) => slot is 2 or 10;
+    internal bool BotCombo => _combo is not null;
+    internal bool BotComboR => _combo is { Slot: 10 };
     public override void Spawn(long now) { Self.Buff(375101, now); Self.Buff(375102, now); }
     private bool Valid(Combo cast) => ReferenceEquals(_combo, cast) && Self.Alive && Self.Generation == cast.Generation;
     private SourceActorState[] Enemies(MapPoint pos, double radius, long now) => Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp && !a.Untargetable && SourceBattleMap.Distance(pos, a.PositionAt(now)) <= radius && Arena.TeamVisible(Self, a, now)).ToArray();

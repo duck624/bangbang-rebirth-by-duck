@@ -9,6 +9,8 @@ public sealed class SongokuSourceKit:SourceBatchKit
     private sealed record Aura(int Generation):SourceKitEvent;
     private sealed record Teleport(ActorLife Target,SourceDecimal Power):SourceKitEvent;
     private Teleport? _teleport;private int _nearby;
+    internal bool BotTeleport => _teleport is not null;
+    internal bool BotHasForm(long now) => Form(now).HasValue;
     public override bool AcceptsOutsideAim(int slot,long now)=>true;
     private int Count(long now)=>Math.Min(3,AllEnemies().Count(a=>a.Info.Summon is null&&SourceBattleMap.Distance(Self.PositionAt(now),a.PositionAt(now))<=432));
     private int? Form(long now)=>Enumerable.Range(316311,4).Where(t=>Self.HasBuff(t,now)).Select(t=>(int?)(t-316311)).FirstOrDefault();

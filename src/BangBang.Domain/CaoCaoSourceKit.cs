@@ -9,6 +9,10 @@ public sealed class CaoCaoSourceKit(SourceActorState self):SourceBatchKit(self)
  private sealed record class Capture(ActorLife Target,int Generation,SourceDecimal Power):SourceKitEvent{public long End;}
  private sealed record Step(Capture Cast,int Phase,int Index=0):SourceKitEvent;
  private Capture? _ready,_dash,_hostage;private Aura? _aura;private SourceDecimal _passiveDamage;private long _passiveReady;
+ internal bool BotReady => _ready is not null;
+ internal bool BotDash => _dash is not null;
+ internal bool BotHostage => _hostage is not null;
+ internal bool BotAura => _aura is not null;
  public override bool CastLocked=>_ready is not null||_dash is not null||_hostage is not null;public override bool WalkingLocked=>CastLocked;
  public override void Spawn(long now){_ready=_dash=_hostage=null;_aura=null;_passiveDamage=0;_passiveReady=0;Buffs(now,366101,366102);}
  private void StartAura(long now){if(!Self.Alive)return;if(_aura is{}a&&a.Until>=now)a.Until=now+5000;else{_aura=new(Self.Generation,now+5000);Queue(now+500,_aura);}Buffs(now,366401,366402,366403,366404);}

@@ -8,6 +8,8 @@ public sealed class SourceEnergyKit : SourceTotemKit
 
     private long _next, _ready;
     private bool Electric => definition.Kind == SourceObjectiveKind.Electric;
+    public bool IsEnergyTower => !Electric;
+    public long EnergyReadyAt => _ready;
     private sealed record Strike(ActorLife Target, int Version) : SourceKitEvent;
     public override bool ExtraUntargetable(long now) => Electric;
     public override bool DamageImmune(string school, long now, bool periodic) => Electric;

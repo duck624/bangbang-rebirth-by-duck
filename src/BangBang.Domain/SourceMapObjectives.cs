@@ -51,6 +51,8 @@ public sealed class SourceCowKit : SourceBattleKit
     private readonly HashSet<int> _herders = [];
     private int _routeIndex = 1, _speed;
     private long _respawnAt;
+    public bool HasRoute => _route.Length > 0;
+    public MapPoint NextWaypoint => _route[Math.Min(_routeIndex, _route.Length - 1)];
     public SourceCowKit(SourceActorState self, SourceObjectiveDefinition definition, SourcePkController mode) : base(self)
     {
         _definition = definition; _mode = mode;

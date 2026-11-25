@@ -13,6 +13,8 @@ public class KurumiSourceKit(SourceActorState a) : SourceBatchKit(a)
     private Ready? _ready; private sealed class ComboState{public int Count;public long Until;}
     private ComboState _comboState=new();
     protected int Basic(long now) => Self.HasBuff(370207, now) ? 370220 : Self.HasBuff(370203, now) ? 370210 : Self.HasBuff(370204, now) ? 370211 : 370100;
+    internal bool BotReady => _ready is not null;
+    internal int BotBasic(long now) => Basic(now);
     public override SkillStatus Status(int s, long now) => new(s == 0 ? Basic(now) : Slots[s], s, -1, Self.Cooldowns[s], 0);
     public override bool CastLocked => _ready is not null;
     public override bool WalkingLocked => _ready is not null;

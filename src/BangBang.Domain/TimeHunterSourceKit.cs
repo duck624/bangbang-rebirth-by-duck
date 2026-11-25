@@ -12,6 +12,10 @@ public sealed class TimeHunterSourceKit(SourceActorState self) : SourceBattleKit
     private sealed record Warp(CastState Cast) : SourceKitEvent;
     private sealed record PulseTick(CastState Cast, int Index) : SourceKitEvent;
     private Rewind? _rewind; private Worm? _worm; private CastState? _ready, _channel; private long _passiveAt;
+    internal bool BotReady => _ready is not null;
+    internal bool BotChannel => _channel is not null;
+    internal bool BotRewind => _rewind is not null;
+    internal (MapPoint Position, long Begin, bool Used)? BotWorm => _worm is { } w ? (w.Position, w.Begin, w.Used) : null;
     public override bool CastLocked => _ready is not null || _channel is not null;
     public override bool WalkingLocked => CastLocked;
     public override bool AcceptsOutsideAim(int slot, long now) => slot is 1 or 2 || slot == 10 && CanWarp(now);

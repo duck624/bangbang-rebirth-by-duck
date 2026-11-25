@@ -18,12 +18,16 @@ public sealed class BaymaxSourceKit(SourceActorState self) : SourceBattleKit(sel
     public override bool CastLocked => _ready is not null || _dash is not null;
     public override bool WalkingLocked => _ready is not null;
     public override bool AcceptsOutsideAim(int slot, long now) => slot is 2 or 10;
-    
-    public override IReadOnlyList<SourceStockState> StockState()=>[new(1,_eCount,_eNext)];
-    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks){foreach(var s in stocks){if(s.Slot==1){_eCount=s.Count;_eNext=s.NextCharge;}}}
-public override SkillStatus Status(int slot, long now) => new(slot == 10 && _link is not null ? 347421 : Slots[slot], slot, slot == 1 ? _eCount : -1, Self.Cooldowns[slot], slot == 1 ? _eNext : 0);
+    internal bool BotReady => _ready is not null;
+    internal bool BotDash => _dash is not null;
+    internal bool BotForm => _form is not null;
+    internal int? BotLinkTarget => _link?.Target.ObjectId;
+
+    public override IReadOnlyList<SourceStockState> StockState() => [new(1, _eCount, _eNext)];
+    public override void RestoreStocks(IReadOnlyList<SourceStockState> stocks) { foreach (var s in stocks) { if (s.Slot == 1) { _eCount = s.Count; _eNext = s.NextCharge; } } }
+    public override SkillStatus Status(int slot, long now) => new(slot == 10 && _link is not null ? 347421 : Slots[slot], slot, slot == 1 ? _eCount : -1, Self.Cooldowns[slot], slot == 1 ? _eNext : 0);
     private void LinkSlot(long now) { Cooldown(10, now, true); Cooldown(10, now); }
-    private void Resource(int delta) { if(Self.TryBorrowResource(delta,Arena.Now))return; if (Self.Stasis) return; int old = Self.Mp; Self.Mp = Math.Clamp(Self.Mp + delta, 0, (int)Self.BaseStat("iMp").TruncateInt64()); if (old != Self.Mp) Arena.Emit(new MpFact(Self.Id, Self.Mp)); }
+    private void Resource(int delta) { if (Self.TryBorrowResource(delta, Arena.Now)) return; if (Self.Stasis) return; int old = Self.Mp; Self.Mp = Math.Clamp(Self.Mp + delta, 0, (int)Self.BaseStat("iMp").TruncateInt64()); if (old != Self.Mp) Arena.Emit(new MpFact(Self.Id, Self.Mp)); }
     public override void Spawn(long now) { Self.Mp = (int)Self.BaseStat("iMp").TruncateInt64(); _ready = _dash = _link = null; _form = null; Arena.Schedule(now + 1000, new KitTickEvent(Self.Id, new Mp(Self.Generation))); Self.Buff(347101, now); Arena.Emit(new MpFact(Self.Id, Self.Mp)); if (_passiveAt > now) Self.Buff(347103, now, duration: (int)(_passiveAt - now)); LinkSlot(now); }
     public override void Emergency(long now)
     {
@@ -77,7 +81,7 @@ public override SkillStatus Status(int slot, long now) => new(slot == 10 && _lin
             case DashTick tick:
                 var cast = tick.Cast; if (!ReferenceEquals(_dash, cast)) return; var followed = Arena.Actor(cast.Target.ObjectId); if (Self.Motion is null || !Self.Alive || followed?.Alive != true || followed.Life != cast.Target || Self.Sealed(2, now) || Arena.Controls.Blocked(Self.ControlState(), "attack", now)) { Interrupt(now); return; }
                 var begin = Self.PositionAt(cast.Previous); var end = Self.PositionAt(now);
-                foreach (var enemy in Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp && !cast.Hits.Contains(a.Life)).ToArray()) if (SourceProjectileRules.ActorContact(begin, end, enemy.ProjectileView(cast.Previous,now)) is not null) { cast.Hits.Add(enemy.Life); Self.Damage(enemy, cast.Power * D("2.66"), now); Self.Buff(347312, now, enemy); if (!ReferenceEquals(_dash, cast) || !Self.Alive) return; if (Self.Motion is null) { Interrupt(now); return; } }
+                foreach (var enemy in Arena.Actors.Where(a => a.Alive && a.Camp != Self.Camp && !cast.Hits.Contains(a.Life)).ToArray()) if (SourceProjectileRules.ActorContact(begin, end, enemy.ProjectileView(cast.Previous, now)) is not null) { cast.Hits.Add(enemy.Life); Self.Damage(enemy, cast.Power * D("2.66"), now); Self.Buff(347312, now, enemy); if (!ReferenceEquals(_dash, cast) || !Self.Alive) return; if (Self.Motion is null) { Interrupt(now); return; } }
                 var current = followed.PositionAt(now); if (SourceBattleMap.Distance(end, current) <= 1) { Arrive(cast, followed, now); return; }
                 if (Self.Motion!.Value.Destination != current) { Self.SetMotion(end, current, 720, now, 3); Self.ForcedUntil = Self.Motion!.Value.End; Arena.Emit(new PositionFact(Self.Id, Self.Motion.Value.Destination, 720, 3)); }
                 cast.Previous = now; Arena.Schedule(Math.Min(now + 20, Math.Max(now + 1, Self.ForcedUntil)), new KitTickEvent(Self.Id, tick)); break;
