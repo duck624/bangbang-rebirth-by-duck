@@ -4,6 +4,10 @@ namespace BangBang.Domain;
 /// A map without its own accepted controller cannot run under fallback trial rules.</summary>
 public sealed class SourceBattleArena
 {
+    private static readonly (int X, int Y)[] MoveDirs = [(-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (0, 0)];
+    private static readonly HashSet<int> BasicSpeedAttr = [23];
+    private static readonly HashSet<int> SkillSpeedAttr = [37];
+    private readonly List<SourceActorState> _tickActors = [];
     private readonly SourceTimeline<SourceBattleEvent> _timeline = new();
     private readonly List<BattleFactEnvelope> _facts = [];
     private readonly Dictionary<uint, SourceFlight> _flights = [];
@@ -221,10 +225,27 @@ public sealed class SourceBattleArena
         }
         if (Match?.Finished == true) return;
         Now = now;
-        foreach (var actor in Actors.ToArray()) { actor.NoelBox?.Hold(now); actor.ExpireStatLoans(now); actor.Kit.Update(now); actor.SyncSpeed(now); actor.Regenerate(now); }
+        _tickActors.Clear();
+        _tickActors.AddRange(_actors);
+        for (int i = 0; i < _tickActors.Count; i++)
+        {
+            var actor = _tickActors[i];
+            actor.NoelBox?.Hold(now); actor.ExpireStatLoans(now); actor.Kit.Update(now); actor.SyncSpeed(now); actor.Regenerate(now);
+        }
         Match?.AfterEvents(now);
     }
-    public IReadOnlyList<MapRectangle> WaterRectangles(long now) => Actors.SelectMany(a => a.Kit.WaterRectangles(now)).ToArray();
+    public IReadOnlyList<MapRectangle> WaterRectangles(long now)
+    {
+        List<MapRectangle>? list = null;
+        for (int i = 0; i < _actors.Count; i++)
+        {
+            var rects = _actors[i].Kit.WaterRectangles(now);
+            if (rects.Count == 0) continue;
+            list ??= new List<MapRectangle>(rects.Count);
+            for (int j = 0; j < rects.Count; j++) list.Add(rects[j]);
+        }
+        return list is null ? Array.Empty<MapRectangle>() : list;
+    }
     public MapPoint ClipMotion(MapPoint start, MapPoint destination)
     {
         var dest = Map.ClipMotion(start, destination); var water = WaterRectangles(Now); var hit = SourceGeometry.RectangleContact(start, dest, water, 35.999);
@@ -251,8 +272,7 @@ public sealed class SourceBattleArena
         if (!InputAllowed) return;
         if (direction is < 0 or > 8 || !Map.Inside(start) || a.Blocked("move", now) || a.Kit.WalkingLocked || a.Speed(now) <= 0) return;
         if (!Map.CanWalkTo(start)) { a.StopAt(a.PositionAt(now), now); return; }
-        (int X, int Y)[] dirs = [(-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (0, 0)];
-        var d = dirs[direction]; var dest = new MapPoint(start.X + 24 * d.X, start.Y + 24 * d.Y); var end = Map.WalkEnd(start, dest, WaterRectangles(now));
+        var d = MoveDirs[direction]; var dest = new MapPoint(start.X + 24 * d.X, start.Y + 24 * d.Y); var end = Map.WalkEnd(start, dest, WaterRectangles(now));
         if (end == dest)
         {
             a.Position = end; a.Motion = SourceMotion.Create(start, end, a.Speed(now), now);
@@ -267,7 +287,7 @@ public sealed class SourceBattleArena
         HashSet<ActorLife>? sharedHits = null, bool proc = false, double speedMultiplier = 1, SourceDecimal lifesteal = default, SourceDecimal? rangeMultiplier = null)
     {
         var row = Data.Row("SkillTemplate_table", ("nId", template));
-        var bonus = Controls.AttributeBonus(owner.ControlState(), new HashSet<int> { basic ? 23 : 37 }, Now, owner.CrystalBonus(basic ? 23 : 37));
+        var bonus = Controls.AttributeBonus(owner.ControlState(), basic ? BasicSpeedAttr : SkillSpeedAttr, Now, owner.CrystalBonus(basic ? 23 : 37));
         var path = SourceProjectileRules.Launch(new(template, row.Int("iLifeTime"), row.Int("iFlyRange")), start, dest, Now, target?.Life,
             speedMultiplier: speedMultiplier, launchSpeedBonus: bonus, fixedDestination: fixedDestination, throughWalls: throughWalls, rangeMultiplier: rangeMultiplier);
         if (path is null) return null;
@@ -352,7 +372,7 @@ public sealed class SourceBattleArena
             var target = Actor(contact.Target.ObjectId)!;
             if (target.Kit.AvoidProjectile(flight, now) || target.Kit.TryReflectProjectile(flight, now)) { EndFlight(id, false); return; }
             if (target.HasBuff(351401, now)) { target.Kit.Reflect(flight, now); EndFlight(id, false); return; }
-            if (new[] { 323401, 382121, 334212, 341401, 318402 }.Any(t => target.HasBuff(t, now))) { EndFlight(id, false); return; }
+            if (target.HasBuff(323401, now) || target.HasBuff(382121, now) || target.HasBuff(334212, now) || target.HasBuff(341401, now) || target.HasBuff(318402, now)) { EndFlight(id, false); return; }
             flight.Hits.Add(contact.Target); flight.Owner.Kit.Hit(flight, target, now);
             if (!piercing) { EndFlight(id, true); return; }
         }

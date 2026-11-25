@@ -17,7 +17,7 @@ public static class NativeRoomWire
     {
         using var w = new NativeWriter();
         return w.U32(t.TankId).U8(t.Level).U8(0).U32(0).U8(0).U8(0).U8(0).U32(0).U32(0).U32(0)
-            .U32(t.ExternalId).U32(t.HaloId).U8(0).U32(0).U32(0).U32(0).U32(0).Bytes();
+            .U32(SourceKitRegistry.NormalizeDefaultExternalId(t.TankId, t.ExternalId)).U32(t.HaloId).U8(0).U32(0).U32(0).U32(0).U32(0).Bytes();
     }
     public static byte[] Character(RoomSeat s, bool room = false)
     {
@@ -48,7 +48,7 @@ public static class NativeRoomWire
         return new(1721, w.U32(Math.Max(0, (room.SelectionDeadline - now + 999) / 1000)).Bytes());
     }
     public static SixcubeFrame Selected(RoomSeat seat)
-    { using var w = new NativeWriter(); return new(1727, w.U32(seat.Player.AccountId).U32(seat.Player.Tank.TankId).U32(0).U32(seat.Player.Tank.ExternalId).U32(0).U32(0).Bytes()); }
+    { using var w = new NativeWriter(); return new(1727, w.U32(seat.Player.AccountId).U32(seat.Player.Tank.TankId).U32(0).U32(SourceKitRegistry.NormalizeDefaultExternalId(seat.Player.Tank.TankId, seat.Player.Tank.ExternalId)).U32(0).U32(0).Bytes()); }
     public static SixcubeFrame Locked(RoomSeat seat)
     { using var w = new NativeWriter(); return new(1728, w.U32(seat.Player.AccountId).U32(seat.Player.Tank.TankId).U32(0).Bytes()); }
     public static SixcubeFrame Start(MatchRoom room)

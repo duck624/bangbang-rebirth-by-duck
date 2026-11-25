@@ -393,7 +393,7 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
                 Uuid = $"room-bot-{_botId}",
                 TankId = selected.Id,
                 Level = level,
-                ExternalId = row.Int("nExternal")
+                ExternalId = SourceKitRegistry.NormalizeDefaultExternalId(selected.Id, row.Int("nExternal"))
             },
             ++_joinOrder,
             true);

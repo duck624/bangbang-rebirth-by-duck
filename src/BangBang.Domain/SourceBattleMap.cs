@@ -10,22 +10,62 @@ public sealed class SourceBattleMap
 {
     private sealed class Index
     {
-        private readonly Dictionary<(int X, int Y), HashSet<MapRectangle>> _bins = [];
+        private readonly MapRectangle[]?[] _grid;
+        private readonly int _minX, _maxX, _minY, _maxY, _rows;
         public Index(IEnumerable<MapRectangle> rectangles)
         {
+            var bins = new Dictionary<(int X, int Y), HashSet<MapRectangle>>();
+            int minX = int.MaxValue, maxX = int.MinValue, minY = int.MaxValue, maxY = int.MinValue;
             foreach (var r in rectangles)
-                for (int x = (int)Math.Floor(r.Left / 192); x <= Math.Floor(r.Right / 192); x++)
-                    for (int y = (int)Math.Floor(r.Top / 192); y <= Math.Floor(r.Bottom / 192); y++)
-                    { if (!_bins.TryGetValue((x, y), out var bucket)) _bins[(x, y)] = bucket = []; bucket.Add(r); }
+            {
+                int x0 = (int)Math.Floor(r.Left / 192), x1 = (int)Math.Floor(r.Right / 192);
+                int y0 = (int)Math.Floor(r.Top / 192), y1 = (int)Math.Floor(r.Bottom / 192);
+                if (x0 < minX) minX = x0; if (x1 > maxX) maxX = x1;
+                if (y0 < minY) minY = y0; if (y1 > maxY) maxY = y1;
+                for (int x = x0; x <= x1; x++)
+                    for (int y = y0; y <= y1; y++)
+                    { if (!bins.TryGetValue((x, y), out var bucket)) bins[(x, y)] = bucket = []; bucket.Add(r); }
+            }
+            if (bins.Count == 0) { _grid = []; _minX = 0; _maxX = -1; _minY = 0; _maxY = -1; _rows = 0; return; }
+            _minX = minX; _maxX = maxX; _minY = minY; _maxY = maxY; _rows = maxY - minY + 1;
+            _grid = new MapRectangle[]?[(maxX - minX + 1) * _rows];
+            foreach (var ((x, y), bucket) in bins)
+                _grid[(x - minX) * _rows + (y - minY)] = bucket.ToArray();
         }
         public double? Contact(MapPoint a, MapPoint b, double padding, IReadOnlySet<MapRectangle>? exclude = null)
         {
-            var candidates = new HashSet<MapRectangle>();
-            for (int x = (int)Math.Floor((Math.Min(a.X, b.X) - padding) / 192); x <= Math.Floor((Math.Max(a.X, b.X) + padding) / 192); x++)
-                for (int y = (int)Math.Floor((Math.Min(a.Y, b.Y) - padding) / 192); y <= Math.Floor((Math.Max(a.Y, b.Y) + padding) / 192); y++)
-                    if (_bins.TryGetValue((x, y), out var bucket)) candidates.UnionWith(bucket);
-            if (exclude is not null) candidates.ExceptWith(exclude);
-            return SourceGeometry.RectangleContact(a, b, candidates, padding);
+            SourceGeometry.Finite(a.X, a.Y, b.X, b.Y, padding);
+            if (_grid.Length == 0) return null;
+            int x0 = (int)Math.Floor((Math.Min(a.X, b.X) - padding) / 192);
+            int x1 = (int)Math.Floor((Math.Max(a.X, b.X) + padding) / 192);
+            int y0 = (int)Math.Floor((Math.Min(a.Y, b.Y) - padding) / 192);
+            int y1 = (int)Math.Floor((Math.Max(a.Y, b.Y) + padding) / 192);
+            if (x0 < _minX) x0 = _minX; if (x1 > _maxX) x1 = _maxX;
+            if (y0 < _minY) y0 = _minY; if (y1 > _maxY) y1 = _maxY;
+            if (x0 > x1 || y0 > y1) return null;
+            double ax = a.X, ay = a.Y, dx = b.X - ax, dy = b.Y - ay;
+            double? first = null;
+            for (int x = x0; x <= x1; x++)
+            {
+                int colOffset = (x - _minX) * _rows;
+                for (int y = y0; y <= y1; y++)
+                {
+                    var bucket = _grid[colOffset + (y - _minY)];
+                    if (bucket is null) continue;
+                    for (int i = 0; i < bucket.Length; i++)
+                    {
+                        var rect = bucket[i];
+                        if (exclude is not null && exclude.Contains(rect)) continue;
+                        double? low = SourceGeometry.RectangleContactSingle(ax, ay, dx, dy, rect, padding);
+                        if (low is not null && (first is null || low.Value < first.Value))
+                        {
+                            first = low;
+                            if (first == 0) return first;
+                        }
+                    }
+                }
+            }
+            return first;
         }
     }
     private readonly SourceMapDefinition _definition;
@@ -89,20 +129,25 @@ public sealed class SourceBattleMap
     public bool CanWalkTo(MapPoint p) => Inside(p) && WalkBounds(p) && WalkContact(p, p, true) is null && (GridClear(p) || WalkContact(p, p) is null);
     public bool CanWalkStep(MapPoint start, MapPoint dest, IReadOnlyList<MapRectangle>? water = null)
     {
-        water ??= [];
         if (!CanWalkTo(start) || !CanWalkTo(dest)) return false;
-        if (WalkContact(start, dest, true) is not null || SourceGeometry.RectangleContact(start, dest, water, 35.999) is not null ||
-            SourceGeometry.RectangleContact(start, dest, _exterior, 35.999) is not null) return false;
+        if (WalkContact(start, dest, true) is not null ||
+            (water is not null && water.Count > 0 && SourceGeometry.RectangleContact(start, dest, water, 35.999) is not null) ||
+            (_exterior.Length > 0 && SourceGeometry.RectangleContact(start, dest, _exterior, 35.999) is not null)) return false;
         if (WalkContact(start, dest) is null) return true;
         var cuts = new SortedSet<double> { 0, 1 };
-        foreach (var (a, b) in new[] { (start.X, dest.X), (start.Y, dest.Y) })
+        if (start.X != dest.X)
         {
-            if (a == b) continue;
-            for (int cell = (int)Math.Floor((Math.Min(a, b) - 36) / 24) + 1; cell < Math.Ceiling((Math.Max(a, b) - 36) / 24); cell++)
-            { double fraction = (36 + 24 * cell - a) / (b - a); if (fraction > 0 && fraction < 1) cuts.Add(fraction); }
+            for (int cell = (int)Math.Floor((Math.Min(start.X, dest.X) - 36) / 24) + 1; cell < Math.Ceiling((Math.Max(start.X, dest.X) - 36) / 24); cell++)
+            { double fraction = (36 + 24 * cell - start.X) / (dest.X - start.X); if (fraction > 0 && fraction < 1) cuts.Add(fraction); }
+        }
+        if (start.Y != dest.Y)
+        {
+            for (int cell = (int)Math.Floor((Math.Min(start.Y, dest.Y) - 36) / 24) + 1; cell < Math.Ceiling((Math.Max(start.Y, dest.Y) - 36) / 24); cell++)
+            { double fraction = (36 + 24 * cell - start.Y) / (dest.Y - start.Y); if (fraction > 0 && fraction < 1) cuts.Add(fraction); }
         }
         var points = cuts.ToArray();
-        if (points.Skip(1).SkipLast(1).Any(t => !CanWalkTo(SourceGeometry.PointAt(start, dest, t)))) return false;
+        for (int i = 1; i < points.Length - 1; i++)
+            if (!CanWalkTo(SourceGeometry.PointAt(start, dest, points[i]))) return false;
         for (int i = 0; i < points.Length - 1; i++)
             if (!GridClear(SourceGeometry.PointAt(start, dest, (points[i] + points[i + 1]) / 2)) &&
                 WalkContact(SourceGeometry.PointAt(start, dest, points[i]), SourceGeometry.PointAt(start, dest, points[i + 1])) is not null) return false;

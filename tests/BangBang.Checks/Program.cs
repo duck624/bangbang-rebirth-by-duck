@@ -23,6 +23,8 @@ if (args.Length > 1 && args[1] == "--interactions")
 { SourceKitInteractionChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--lightning")
 { LightningKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--bench")
+{ BotPerfBenchmark.Run(Path.GetFullPath(args[0])); return 0; }
 if (args.Length > 1 && args[1] == "--legolas-contract")
 { LegolasKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--bamboo-assassin")

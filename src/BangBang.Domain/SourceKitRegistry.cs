@@ -177,4 +177,29 @@ public static class SourceKitRegistry
         10000062 => new OptimusSourceKit(actor),
         _ => throw new UnresolvedFormulaException("Tank này chưa có bộ xử lý skill C# đã đối chiếu.")
     };
+
+    // 13 tank mà mã ngoại hình gốc trong m6_asset_catalog.json (baseByExternal) khác mã cấp 6 trong TankUpTemplate_table.
+    // Chỉ ánh xạ khi externalId đúng bằng mã cấp 6 cũ (không ghi đè skin người chơi đã mua/trang bị).
+    private static readonly IReadOnlyDictionary<int, (int LegacyLv6, int M6Base)> M6BaseExternalOverrides =
+        new Dictionary<int, (int, int)>
+        {
+            [10000002] = (483, 833),
+            [10000060] = (10504, 10507),
+            [10000063] = (452, 453),
+            [10000082] = (641, 642),
+            [10000084] = (661, 662),
+            [10000090] = (721, 723),
+            [10000096] = (781, 782),
+            [10000098] = (867, 869),
+            [10000103] = (823, 825),
+            [10000105] = (870, 872),
+            [10000107] = (864, 866),
+            [10000109] = (880, 882),
+            [10000111] = (886, 887)
+        };
+
+    public static int NormalizeDefaultExternalId(int tankId, int externalId) =>
+        M6BaseExternalOverrides.TryGetValue(tankId, out var pair) && externalId == pair.LegacyLv6
+            ? pair.M6Base
+            : externalId;
 }

@@ -275,5 +275,49 @@ static class BotCoopRoomChecks
             "bot 2v2 hard: runs cleanly with 2 humans vs 2 hard bots");
 
         hardSession.Stop();
+
+        // 6. Kiểm đủ 91/91 tank có ExternalId mặc định hợp lệ với manifest M6/M81319 (nativeSupport == "ready").
+        var readyExternals = new Dictionary<int, HashSet<int>>();
+        foreach (string manifestName in new[] { "m6_asset_catalog.json", "m81319_tanks_catalog.json" })
+        {
+            string manifestPath = Path.Combine(root, "client/www/html5", manifestName);
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(manifestPath));
+            var tanksNode = doc.RootElement.GetProperty("dependencyManifests").GetProperty("tanks");
+            foreach (var prop in tanksNode.EnumerateObject())
+            {
+                int tid = int.Parse(prop.Name, System.Globalization.CultureInfo.InvariantCulture);
+                if (!readyExternals.TryGetValue(tid, out var set))
+                    readyExternals[tid] = set = [];
+
+                foreach (string bucket in new[] { "levelLooks", "baseByExternal", "skins" })
+                {
+                    if (!prop.Value.TryGetProperty(bucket, out var mapNode)) continue;
+                    foreach (var entry in mapNode.EnumerateObject())
+                    {
+                        if (entry.Value.TryGetProperty("nativeSupport", out var sup) &&
+                            sup.GetString() == "ready" &&
+                            int.TryParse(entry.Name, System.Globalization.CultureInfo.InvariantCulture, out int ext))
+                        {
+                            set.Add(ext);
+                        }
+                    }
+                }
+            }
+        }
+
+        int m6ReadyCount = 0;
+        foreach (var cap in SourceKitRegistry.Capabilities)
+        {
+            int rawLv6 = SourceRules.Require(
+                tables, "TankUpTemplate_table",
+                ("nTankId", cap.TankId), ("nLevel", 6)).Int("nExternal");
+            int normalized = SourceKitRegistry.NormalizeDefaultExternalId(cap.TankId, rawLv6);
+            if (readyExternals.TryGetValue(cap.TankId, out var set) && set.Contains(normalized))
+                m6ReadyCount++;
+        }
+
+        check(
+            m6ReadyCount == 91,
+            "bot 5v5: all 91/91 default tank ExternalIds resolve to ready M6/M81319 manifests");
     }
 }

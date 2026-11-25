@@ -45,7 +45,7 @@ public abstract class TransactionalPlayerProfiles : IPlayerProfiles
             foreach (var t in _catalog.Catalog.Tanks)
             {
                 var row = SourceRules.Require(_tables, "TankUpTemplate_table", ("nTankId", t.Id), ("nLevel", t.Level));
-                state.Tanks.Add(new() { Uuid = $"char-{id}-tank-{t.Id}", TankId = t.Id, Level = t.Level, ExternalId = row.Int("nExternal") });
+                state.Tanks.Add(new() { Uuid = $"char-{id}-tank-{t.Id}", TankId = t.Id, Level = t.Level, ExternalId = SourceKitRegistry.NormalizeDefaultExternalId(t.Id, row.Int("nExternal")) });
             }
             foreach (int bag in new[] { 2, 3, 4, 5, 6, 7, 9, 10 }) state.Bags[bag] = [];
             Save(c, tx, username, state);

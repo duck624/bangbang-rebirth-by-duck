@@ -97,16 +97,64 @@ public sealed class SourceActorState
         CrystalSpeedBonus = CrystalBonus(11),
         CrystalAttackSpeedBonus = CrystalBonus(10) + (Kit?.AttackSpeedAdjustment(Arena.Now) ?? 0)
     };
-    public SourceDecimal CrystalBonus(params int[] attributes) => (Info.Crystals ?? []).Where(a => a.ValueType == 2 && attributes.Contains(a.Attribute))
-        .Aggregate((SourceDecimal)0, (sum, a) => sum + a.Value);
+    private static readonly HashSet<int> AttackAttrs = [1, 4];
+    private static readonly HashSet<int> EgAtkAttrs = [1, 5];
+    private static readonly HashSet<int> ArmorAttrs = [2, 6];
+    private static readonly HashSet<int> EgArmorAttrs = [2, 7];
+    private static readonly HashSet<int> CentesisAttrs = [3, 8];
+    private static readonly HashSet<int> EgCtsisAttrs = [3, 9];
+    private static readonly HashSet<int> PercentPenAttrs = [34];
+    public SourceDecimal CrystalBonus(int attribute)
+    {
+        var crystals = Info.Crystals;
+        if (crystals is null || crystals.Count == 0) return 0;
+        SourceDecimal sum = 0;
+        for (int i = 0; i < crystals.Count; i++)
+        { var a = crystals[i]; if (a.ValueType == 2 && a.Attribute == attribute) sum += a.Value; }
+        return sum;
+    }
+    public SourceDecimal CrystalBonus(int attr1, int attr2)
+    {
+        var crystals = Info.Crystals;
+        if (crystals is null || crystals.Count == 0) return 0;
+        SourceDecimal sum = 0;
+        for (int i = 0; i < crystals.Count; i++)
+        { var a = crystals[i]; if (a.ValueType == 2 && (a.Attribute == attr1 || a.Attribute == attr2)) sum += a.Value; }
+        return sum;
+    }
+    public SourceDecimal CrystalBonus(params int[] attributes)
+    {
+        var crystals = Info.Crystals;
+        if (crystals is null || crystals.Count == 0) return 0;
+        SourceDecimal sum = 0;
+        for (int i = 0; i < crystals.Count; i++)
+        { var a = crystals[i]; if (a.ValueType == 2 && Array.IndexOf(attributes, a.Attribute) >= 0) sum += a.Value; }
+        return sum;
+    }
     public SourceDecimal Stat(string key, long now)
     {
-        int[] attrs = key switch { "iAttack" => [1, 4], "iEgAtk" => [1, 5], "iArmor" => [2, 6], "iEgArmor" => [2, 7], "iCentesis" => [3, 8], "iEgCtsis" => [3, 9], _ => throw new ArgumentException("Chỉ số chiến đấu chưa có ánh xạ.") };
-        var bonus = Arena.Controls.AttributeBonus(ControlState(), attrs.ToHashSet(), now, CrystalBonus(attrs));
+        var (attrs, a1, a2) = key switch
+        {
+            "iAttack" => (AttackAttrs, 1, 4),
+            "iEgAtk" => (EgAtkAttrs, 1, 5),
+            "iArmor" => (ArmorAttrs, 2, 6),
+            "iEgArmor" => (EgArmorAttrs, 2, 7),
+            "iCentesis" => (CentesisAttrs, 3, 8),
+            "iEgCtsis" => (EgCtsisAttrs, 3, 9),
+            _ => throw new ArgumentException("Chỉ số chiến đấu chưa có ánh xạ.")
+        };
+        var bonus = Arena.Controls.AttributeBonus(ControlState(), attrs, now, CrystalBonus(a1, a2));
         var value = Kit.FinalCombatStat(_stats[key] * Kit.FinalCombatStat(1 + Kit.StatBonus(key, bonus, now)));
-        var loans = StatLoans.Values.Where(link => link.End > now && HasBuff(key is "iArmor" or "iEgArmor" ? link.ArmorBuff : link.AttackBuff, now))
-            .Aggregate((SourceDecimal)0, (sum, link) => Kit.FinalCombatStat(sum + link.Values.GetValueOrDefault(key)));
-        value = Kit.FinalCombatStat(value + loans);
+        if (StatLoans.Count > 0)
+        {
+            SourceDecimal loans = 0;
+            bool isArmor = key is "iArmor" or "iEgArmor";
+            foreach (var link in StatLoans.Values)
+                if (link.End > now && HasBuff(isArmor ? link.ArmorBuff : link.AttackBuff, now))
+                    loans = Kit.FinalCombatStat(loans + link.Values.GetValueOrDefault(key));
+            value = Kit.FinalCombatStat(value + loans);
+        }
+        else value = Kit.FinalCombatStat(value);
         value = Kit.AdjustCombatStat(key, value, now);
         return key is "iArmor" or "iEgArmor" ? value : SourceDecimal.Max(0, value);
     }
@@ -198,7 +246,10 @@ public sealed class SourceActorState
     internal void StripDefenses(long now)
     { foreach (var buff in Buffs.All().Where(b => DefenseBuff(b.Template)).ToArray()) RemoveBuff(buff.Template, now); Kit.DefensesStripped(now); }
     internal void ExpireStatLoans(long now)
-    { foreach (var key in StatLoans.Where(p => p.Value.End <= now).Select(p => p.Key).ToArray()) StatLoans.Remove(key); }
+    {
+        if (StatLoans.Count == 0) return;
+        foreach (var key in StatLoans.Where(p => p.Value.End <= now).Select(p => p.Key).ToArray()) StatLoans.Remove(key);
+    }
     public void SyncSpeed(long now)
     {
         if (Info.Summon is not null && Info.Robot?.Role != SourceRobotRole.Mascot) return;
@@ -240,7 +291,7 @@ public sealed class SourceActorState
         EnergyArmor = Stat("iEgArmor", now),
         Penetration = Stat("iCentesis", now),
         EnergyPenetration = Stat("iEgCtsis", now),
-        PercentPenetration = Kit.PercentPenetration(Arena.Controls.AttributeBonus(ControlState(), new HashSet<int> { 34 }, now, CrystalBonus(34)), now),
+        PercentPenetration = Kit.PercentPenetration(Arena.Controls.AttributeBonus(ControlState(), PercentPenAttrs, now, CrystalBonus(34)), now),
         DamageImmune = Immune || Kit.DamageImmune(school, now, periodic),
         SkillDamageMultiplier = Info.MapNpc?.SkillDamageMultiplier ?? 1,
         EscortedBombCart = Kit is SourceBombCartKit cart && cart.Escorted(now),

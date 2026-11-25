@@ -7,12 +7,27 @@ namespace BangBang.Domain;
 /// <summary>combat_data.py cache/ambiguity policy. Call Preload before accepting battle inputs.</summary>
 public sealed class SourceCombatData(ISourceTables source)
 {
+    private static readonly IReadOnlySet<int> EmptyIntSet = new HashSet<int>();
     private readonly ConcurrentDictionary<(string Table, string Field), IReadOnlyDictionary<string, SourceRow[]>> _indexes = new();
     private readonly ConcurrentDictionary<string, SourceRow> _matches = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<(string Table, string Field, int Value), SourceRow> _singleMatches = new();
+    private readonly ConcurrentDictionary<(string Table, string F1, int V1, string F2, int V2), SourceRow> _pairMatches = new();
+    private readonly ConcurrentDictionary<int, int> _buffEffectTypes = new();
     public void Preload()
     {
         foreach (string name in new[] { "TankBase", "TankUp", "TankStrengthen", "Skill", "Effect", "Buff", "AINpc", "AINpcArms", "AINpcLevel" })
             _ = source.Rows(name + "Template_table");
+    }
+    public SourceRow Row(string table, (string Field, int Value) key)
+    {
+        if (table.EndsWith(".xml", StringComparison.Ordinal)) table = table[..^4];
+        return _singleMatches.GetOrAdd((table, key.Field, key.Value), k => Row(k.Table, new[] { (k.Field, k.Value) }));
+    }
+    public SourceRow Row(string table, (string Field, int Value) key1, (string Field, int Value) key2)
+    {
+        if (table.EndsWith(".xml", StringComparison.Ordinal)) table = table[..^4];
+        return _pairMatches.GetOrAdd((table, key1.Field, key1.Value, key2.Field, key2.Value),
+            k => Row(k.Table, new[] { (k.F1, k.V1), (k.F2, k.V2) }));
     }
     public SourceRow Row(string table, params (string Field, int Value)[] keys)
     {
@@ -37,7 +52,15 @@ public sealed class SourceCombatData(ISourceTables source)
             return matches[^1];
         });
     }
-    public IReadOnlySet<int> BuffEffectTypes(IEnumerable<int> templates) => templates.Select(id => Row("BuffTemplate_table", ("nBuffId", id)).Int("nEffectType")).ToHashSet();
+    internal int BuffEffectType(int id) =>
+        _buffEffectTypes.GetOrAdd(id, buffId => Row("BuffTemplate_table", ("nBuffId", buffId)).Int("nEffectType"));
+    public IReadOnlySet<int> BuffEffectTypes(IEnumerable<int> templates)
+    {
+        if (templates is IReadOnlyCollection<int> { Count: 0 }) return EmptyIntSet;
+        HashSet<int>? set = null;
+        foreach (int id in templates) { set ??= []; set.Add(BuffEffectType(id)); }
+        return set ?? EmptyIntSet;
+    }
     public Dictionary<string, string> TankStats(int tank, int level, int strength = 0)
     {
         var stats = new Dictionary<string, string>(Row("TankUpTemplate_table", ("nTankId", tank), ("nLevel", level)).Values, StringComparer.Ordinal);
