@@ -25,6 +25,13 @@ public sealed class MatchRoom(int id, string name, int mapId, int mode, int room
     public RoomSeat?[] Seats { get; } = new RoomSeat?[10];
     public HashSet<long> Locked { get; } = [];
     public Dictionary<string, string> Policies { get; } = new() { ["1"] = "legacy", ["2"] = "legacy" };
+    public int AutoFillTeamSize { get; set; }
+    public bool AutoFillAllyBots
+    {
+        get => AutoFillTeamSize > 0;
+        set => AutoFillTeamSize = value ? 5 : 0;
+    }
+    public string BotDifficulty { get; set; } = "normal";
     public IEnumerable<RoomSeat> Occupied => Seats.OfType<RoomSeat>();
     public IEnumerable<RoomSeat> Humans => Occupied.Where(s => !s.Player.Bot);
     public RoomSeat Seat(long account) => Occupied.SingleOrDefault(s => s.Player.AccountId == account)
@@ -49,6 +56,14 @@ public sealed class MatchRoom(int id, string name, int mapId, int mode, int room
     {
         // Native hub balances humans first; a human may replace a bot when full.
         if (camp is not null) return NeedSlot(EmptySlot(camp.Value, true));
+        if (AutoFillTeamSize > 0)
+        {
+            int cap = Math.Clamp(AutoFillTeamSize, 1, 5);
+            for (int i = 0; i < cap; i++)
+                if (Seats[i] is null) return i;
+            for (int i = cap - 1; i >= 0; i--)
+                if (Seats[i]!.Player.Bot) return i;
+        }
         var camps = new[] { 1, 2 }.OrderBy(c => Humans.Count(s => s.Camp == c)).ThenBy(c => Occupied.Count(s => s.Camp == c)).ThenBy(c => c);
         foreach (int candidate in camps) { int slot = EmptySlot(candidate, true); if (slot >= 0) return slot; }
         throw new InvalidOperationException("Phòng đã đủ người chơi.");

@@ -3,7 +3,7 @@ import { battleMapName } from './m810_modes.js';
 import { selectionSecondsLeft } from './m8_flow_state.js';
 import { selectionTankInfo } from './m81_selection_info.js';
 import { loadingProgress, preloadLoadingRoster } from './m86_loading.js';
-import { FLOW_GROUPS, TANK_GROUPS, roomMaps, matchTanks, readyCount, selectedMap, roomSetup, mapObjective, legacyBotMap, LEGACY_BOT_TANKS } from './csharp_pre_match_model.js';
+import { FLOW_GROUPS, TANK_GROUPS, BOT_DIFFICULTIES, roomMaps, matchTanks, readyCount, selectedMap, roomSetup, mapObjective, legacyBotMap, LEGACY_BOT_TANKS } from './csharp_pre_match_model.js';
 
 
 export function installPreMatchStyles() {
@@ -38,7 +38,7 @@ function trapFocus(root, event) {
 
 export class CreateRoomView {
   constructor(ui) {
-    this.ui = ui; this.group = 'Tất cả'; this.selected = selectedMap(ui.client.nativeBattleMapIds, ui.state.play.setup?.mode); this.botTankId = 0; this.submitting = false;
+    this.ui = ui; this.group = 'Tất cả'; this.selected = selectedMap(ui.client.nativeBattleMapIds, ui.state.play.setup?.mode); this.botTankId = 0; this.botDifficulty = 'normal'; this.submitting = false;
     this.focus = document.activeElement; this.previousInert = [...ui.content.children].map(n => [n, n.inert]);
     for (const [n] of this.previousInert) n.inert = true;
     this.root = element('div', null, 'bb-create-shade'); this.root.dataset.testid = 'bb-create-dialog'; ui.createShade = this.root;
@@ -151,6 +151,11 @@ export class CreateRoomView {
 
     const botOptions = [
       [0, 'Không dùng bot'],
+      [-2, '2v2 đấu bot (tự bù bot đồng minh)'],
+      [-3, '3v3 đấu bot (tự bù bot đồng minh)'],
+      [-4, '4v4 đấu bot (tự bù bot đồng minh)'],
+      [-5, '5v5 đấu bot (tự bù bot đồng minh)'],
+      [-1, '1v1 đấu bot ngẫu nhiên · Cấp 6'],
       ...LEGACY_BOT_TANKS.map(id => [id, `${this.ui.assets.tankName(id)} · Bot cấp 6`])
     ];
 
@@ -163,19 +168,40 @@ export class CreateRoomView {
     this.botSelect.value = String(this.botTankId);
     this.botSelect.disabled = !legacyBotMap(map.mapId);
 
+    this.difficultySelect = element('select');
+    this.difficultySelect.setAttribute('aria-label', 'Chọn độ khó bot');
+    this.difficultySelect.dataset.testid = 'bb-bot-difficulty';
+    for (const item of BOT_DIFFICULTIES) {
+      const option = element('option', item.label);
+      option.value = item.id;
+      this.difficultySelect.append(option);
+    }
+    this.difficultySelect.value = this.botDifficulty;
+    this.difficultySelect.disabled = !legacyBotMap(map.mapId) || this.botTankId === 0;
+
     this.botSelect.addEventListener('change', () => {
       this.botTankId = Number(this.botSelect.value);
+      if (this.difficultySelect)
+        this.difficultySelect.disabled = !legacyBotMap(this.selected?.mapId) || this.botTankId === 0;
+    });
+
+    this.difficultySelect.addEventListener('change', () => {
+      this.botDifficulty = this.difficultySelect.value;
     });
 
     const botLabel = element('label', null, 'bb-bot-label');
     botLabel.append(element('span', 'Đối thủ'), this.botSelect);
 
+    const diffLabel = element('label', null, 'bb-bot-label');
+    diffLabel.append(element('span', 'Độ khó bot'), this.difficultySelect);
+
     this.detail.append(
       botLabel,
+      diffLabel,
       element(
         'p',
         legacyBotMap(map.mapId)
-          ? `Đấu một bot cấp 6 theo luật legacy (${LEGACY_BOT_TANKS.length} tank đã mở).`
+          ? `Hỗ trợ 2v2–5v5 (thiếu người tự bù bot đồng minh) hoặc 1v1 cấp 6 (${LEGACY_BOT_TANKS.length} tank). Độ khó chỉ chỉnh tốc độ phản ứng & độ chuẩn ngắm.`
           : 'Bot chỉ khả dụng trên các bản đồ đã mở hỗ trợ AI.',
         'bb-help'
       ),
@@ -204,6 +230,10 @@ export class CreateRoomView {
       this.botSelect.disabled =
         busy || !legacyBotMap(this.selected?.mapId);
     }
+    if (this.difficultySelect) {
+      this.difficultySelect.disabled =
+        busy || !legacyBotMap(this.selected?.mapId) || this.botTankId === 0;
+    }
 
     for (const [, b] of [...this.mapButtons, ...this.groupButtons])
       b.disabled = busy;
@@ -227,7 +257,7 @@ export class CreateRoomView {
     const ui = this.ui, map = this.selected, generation = ui.client.generation, account = ui.state.accountId, token = ui.screenToken; this.submitting = true; this.update(ui.state);
     return ui.run(async () => {
       try {
-        const saved = await ui.client.saveBotSetup(roomSetup(ui.state.play.setup, map, this.botTankId));
+        const saved = await ui.client.saveBotSetup(roomSetup(ui.state.play.setup, map, this.botTankId, this.botDifficulty));
         if (saved === null || this.disposed || generation !== ui.client.generation || account !== ui.state.accountId || token !== ui.screenToken || ui.createShade !== this.root || ui.state.phase !== 'ready' || ui.state.play.phase !== 'lobby') return;
         await ui.client.createRoom();
       } finally { this.submitting = false; if (!this.disposed) this.update(ui.state); }

@@ -25,6 +25,11 @@ export const LEGACY_BOT_TANKS = [
   10000055, 10000094, 10000097, 10000113
 ];
 export const FLOW_GROUPS = ['Tất cả', 'PK', 'Phá trụ', 'Chiếm cứ điểm', 'Sinh Tử', 'Hộ tống'];
+export const BOT_DIFFICULTIES = [
+  { id: 'easy', label: 'Dễ (phản ứng chậm hơn)' },
+  { id: 'normal', label: 'Vừa (chuẩn nguồn)' },
+  { id: 'hard', label: 'Khó (phản ứng nhanh & ngắm chuẩn)' }
+];
 export const TANK_GROUPS = [{ id: 4, label: 'Tất cả' }, { id: 1, label: 'Tấn công' }, { id: 2, label: 'Phòng thủ' }, { id: 3, label: 'Hỗ trợ' }];
 export const searchText = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLocaleLowerCase('vi').trim();
 export function roomMaps(readyIds, group = 'Tất cả', query = '') {
@@ -46,21 +51,25 @@ export function readyCount(flow) {
 export function selectedMap(readyIds, mode) {
   const maps = roomMaps(readyIds); return maps.find(m => m.mode === mode) || maps.find(m => m.mapId === 19) || maps[0] || null;
 }
-export function roomSetup(previous, map, botTankId = 0) {
-  const bot = legacyBotMap(map.mapId)
-    && LEGACY_BOT_TANKS.includes(Number(botTankId))
-    ? Number(botTankId) : 0;
+export function roomSetup(previous, map, botTankId = 0, botDifficulty = 'normal') {
+  const id = Number(botTankId);
+  const ok = legacyBotMap(map.mapId);
+  const teamSize = ok && [-2, -3, -4, -5].includes(id) ? Math.abs(id) : 0;
+  const random1v1 = ok && id === -1;
+  const fixed = ok && LEGACY_BOT_TANKS.includes(id) ? id : 0;
+  const difficulty = BOT_DIFFICULTIES.some(d => d.id === botDifficulty) ? botDifficulty : 'normal';
 
   return {
     ...previous,
     mode: map.mode,
-    allies: [],
-    enemies: bot ? [6] : [],
+    allies: teamSize ? Array(teamSize - 1).fill(6) : [],
+    enemies: teamSize ? Array(teamSize).fill(6) : (random1v1 || fixed) ? [6] : [],
     ally_tank_ids: [],
-    enemy_tank_ids: bot ? [bot] : [],
+    enemy_tank_ids: fixed ? [fixed] : [],
     bot_ai: 'legacy',
     bot_ai_allies: 'legacy',
-    bot_ai_enemies: 'legacy'
+    bot_ai_enemies: 'legacy',
+    bot_difficulty: difficulty
   };
 }
 export const mapObjective = map => map ? battleObjectiveText(map.mapId) : '';

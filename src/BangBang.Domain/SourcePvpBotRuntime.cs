@@ -17,7 +17,7 @@ public sealed class SourcePvpBotRuntime
     private readonly SourcePvpBotWalker _walker;
 
     private readonly SourcePvpBotLegacyReaction<SourcePvpBotPerceptionFrame>
-        _reaction = new(() => SourcePvpBotPerceptionFrame.Empty);
+        _reaction;
 
     private SourcePvpBotPerceptionFrame _observed =
         SourcePvpBotPerceptionFrame.Empty;
@@ -35,10 +35,15 @@ public sealed class SourcePvpBotRuntime
         int botId,
         SourceNpcNavigation navigation,
         ISourcePvpBotStrategy strategy,
-        Func<int, int, int> randomIntInclusive)
+        Func<int, int, int> randomIntInclusive,
+        SourcePvpBotDifficulty? difficulty = null)
     {
         ArgumentNullException.ThrowIfNull(strategy);
         ArgumentNullException.ThrowIfNull(randomIntInclusive);
+
+        _reaction = new(
+            () => SourcePvpBotPerceptionFrame.Empty,
+            (difficulty ?? SourcePvpBotDifficulty.Normal).ReactionScale);
 
         _arena = arena;
         _actor = arena.Actor(botId)

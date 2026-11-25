@@ -24,6 +24,7 @@ public sealed class BotSetup
     public string Bot_ai { get; set; } = "legacy";
     public string Bot_ai_allies { get; set; } = "legacy";
     public string Bot_ai_enemies { get; set; } = "legacy";
+    public string Bot_difficulty { get; set; } = "normal";
 
     public static IReadOnlyDictionary<string, int> Maps { get; } =
         new Dictionary<string, int>
@@ -78,6 +79,9 @@ public sealed class BotSetup
                 throw new ArgumentException("AI bot không hợp lệ.");
         }
 
+        if (!SourcePvpBotDifficulty.IsValid(Bot_difficulty))
+            throw new ArgumentException("Độ khó bot không hợp lệ.");
+
         // Preserve the existing mode normalization.
         if (Mode == "test_desert")
         {
@@ -104,11 +108,10 @@ public sealed class BotSetup
                 "Số tank bot được chọn phải khớp số bot trong phe.");
         }
 
-        // Initial fixed-selection scope: Zoro and Ichigo.
-        if (ids.Any(id => id is not (10000077 or 10000064)))
+        if (ids.Any(id => !SourcePvpBotTankRegistry.Supports(id)))
         {
             throw new ArgumentException(
-                "Lựa chọn tank bot hiện chỉ hỗ trợ Zoro và Ichigo.");
+                "Tank bot được chọn chưa được hỗ trợ chính sách AI.");
         }
 
         if (ids.Distinct().Count() != ids.Length)

@@ -131,6 +131,9 @@ BotAiBatch5gChecks.Run(
 BotAiBatch5hChecks.Run(
     Path.GetFullPath(args.Length > 0 ? args[0] : "."),
     Check);
+BotCoopRoomChecks.Run(
+    Path.GetFullPath(args.Length > 0 ? args[0] : "."),
+    Check);
 var tank = new TankDefinition(10000077, "Zoro", 6, new(4375, 288, 191, 26, 175, 336, 850), null, true, []);
 var other = tank with { Id = 10000064, Name = "Ichigo" };
 var fake = new FakeContent([tank, other, tank with { Id = 10000075, Name = "Lữ Bố", TrainingEnabled = false }]);

@@ -158,6 +158,8 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
         name = r.Name,
         room_type = r.RoomType,
         bot_ai_camps = r.Policies,
+        bot_difficulty = r.BotDifficulty,
+        auto_fill_team_size = r.AutoFillTeamSize,
         seats = Enumerable.Range(0, 10).Select(i =>
         {
             var s = r.Seats[i]; var p = s?.Player;
@@ -266,6 +268,9 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
         }
         else if (room.Phase == "waiting")
         {
+            if (room.AutoFillAllyBots)
+                RefillCoopBots(room);
+
             Broadcast(room, NativeRoomWire.Enter(room));
         }
     }
@@ -326,6 +331,17 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
             if (changed) Notify();
         }
     }
+    private void RefillCoopBots(MatchRoom room)
+    {
+        int target = Math.Clamp(room.AutoFillTeamSize, 0, 5);
+        if (target == 0) return;
+
+        while (room.Occupied.Count(s => s.Camp == 1) < target && room.EmptySlot(1) >= 0)
+            room.Add(Bot(room, 6, 1), 1);
+
+        while (room.Occupied.Count(s => s.Camp == 2) < target && room.EmptySlot(2) >= 0)
+            room.Add(Bot(room, 6, 2), 2);
+    }
     private RoomPlayer Bot(
     MatchRoom room,
     int level,
@@ -335,10 +351,10 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
         if (level is < 1 or > 6)
             throw new ArgumentException("Cấp bot không hợp lệ.");
 
-        if (fixedTankId is not (0 or 10000077 or 10000064))
+        if (fixedTankId != 0 && !SourcePvpBotTankRegistry.Supports(fixedTankId))
         {
             throw new ArgumentException(
-                "Lựa chọn tank bot hiện chỉ hỗ trợ Zoro và Ichigo.");
+                "Tank bot được chọn chưa được hỗ trợ chính sách AI.");
         }
 
         var used = room.Occupied
@@ -347,6 +363,7 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
             .ToHashSet();
 
         var pool = catalog.Catalog.Tanks
+            .Where(tank => SourcePvpBotTankRegistry.Supports(tank.Id))
             .Where(tank => !used.Contains(tank.Id))
             .Where(tank => fixedTankId == 0 || tank.Id == fixedTankId)
             .ToArray();
@@ -397,7 +414,13 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
                     if (_rooms.Count >= 128) throw new InvalidOperationException("Máy chủ đã đủ phòng.");
                     int id; do { id = RandomNumberGenerator.GetInt32(100000, 1000000); } while (_rooms.ContainsKey(id));
                     var setup = p.Profile.State.BotSetup; setup.Validate();
-                    var room = new MatchRoom(id, string.IsNullOrWhiteSpace(name) ? "Phòng chơi cùng" : name, setup.MapId, setup.Mode == "test" ? 1 : 3, 2, p.Id);
+                    var room = new MatchRoom(id, string.IsNullOrWhiteSpace(name) ? "Phòng chơi cùng" : name, setup.MapId, setup.Mode == "test" ? 1 : 3, 2, p.Id)
+                    {
+                        AutoFillTeamSize = setup.Enemies.Length is >= 2 and <= 5 && setup.Allies.Length == setup.Enemies.Length - 1
+                            ? setup.Enemies.Length
+                            : 0,
+                        BotDifficulty = setup.Bot_difficulty
+                    };
                     room.Policies["1"] = setup.Bot_ai_allies; room.Policies["2"] = setup.Bot_ai_enemies; room.Add(Human(p), 1);
                     for (int i = 0; i < setup.Enemies.Length; i++)
                     {
@@ -433,6 +456,7 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
             case 610:
                 {
                     int type = r.U8(); r.End(); var room = NeedRoom(p); if (type != room.RoomType) throw new ArgumentException("Loại phòng đã thay đổi.");
+                    if (room.AutoFillAllyBots) RefillCoopBots(room);
                     room.Begin(p.Id, now); Broadcast(room, NativeRoomWire.Selection(room, now)); Notify(); break;
                 }
             case 215:
@@ -501,6 +525,7 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
             "kick" or "remove_bot" => ["slot", "expected_account_id", "revision"],
             "add_bot" => ["camp", "level", "revision"],
             "bot_policy" => ["camp", "bot_ai", "revision"],
+            "bot_difficulty" => ["difficulty", "revision"],
             "invite" => ["account_id", "camp", "revision"],
             "accept" or "decline" => ["invite_id"],
             _ => throw new ArgumentException("Thao tác phòng không hợp lệ.")
@@ -550,6 +575,11 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
                     {
                         var room = Waiting(true, true); int camp = Camp(); string policy = data.GetProperty("bot_ai").GetString() ?? "";
                         if (policy is not ("legacy" or "elite_v1")) throw new ArgumentException("AI bot không hợp lệ."); room.Policies[camp.ToString(System.Globalization.CultureInfo.InvariantCulture)] = policy; room.Changed(true); break;
+                    }
+                case "bot_difficulty":
+                    {
+                        var room = Waiting(true, true); string difficulty = data.GetProperty("difficulty").GetString() ?? "";
+                        if (!SourcePvpBotDifficulty.IsValid(difficulty)) throw new ArgumentException("Độ khó bot không hợp lệ."); room.BotDifficulty = difficulty; room.Changed(true); break;
                     }
                 case "invite":
                     {

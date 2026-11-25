@@ -14,6 +14,7 @@ public sealed class NativeBattleSession
     private readonly SourceCombatData _data;
     private readonly SourceMapDefinition _map;
     private readonly List<SourcePvpBotRuntime> _bots = [];
+    private readonly SourcePvpBotDifficulty _botDifficulty;
     private SourceBattleMap? _botMap;
     private bool _closed;
 
@@ -51,6 +52,7 @@ public sealed class NativeBattleSession
         Created = now;
         _data = data;
         _map = maps.Get(room.MapId);
+        _botDifficulty = SourcePvpBotDifficulty.Parse(room.BotDifficulty);
 
         _participants = new(room, profiles, _map, builds);
     }
@@ -74,26 +76,26 @@ public sealed class NativeBattleSession
                 SourcePvpBotMapScope.Supports(room.MapId) &&
                 room.Mode == 3 &&
                 room.RoomType == 2 &&
-                seats.Length == 2 &&
-                humans.Length == 1 &&
-                bots.Length == 1 &&
-                humans[0].Player.AccountId == room.Owner &&
+                seats.Length is >= 2 and <= 10 &&
+                humans.Length >= 1 &&
                 seats.Select(seat => seat.Camp).Distinct().Count() == 2 &&
+                seats.Count(seat => seat.Camp == 1) <= 5 &&
+                seats.Count(seat => seat.Camp == 2) <= 5 &&
+                SourcePvpBotDifficulty.IsValid(room.BotDifficulty) &&
                 humans.All(seat =>
                     KitReady(seat.Player.Tank.TankId)) &&
                 bots.All(seat =>
-                    SourcePvpBotTankRegistry.Supports(seat.Player.Tank.TankId)) &&
-                bots[0].Player.Tank.Level == 6 &&
-                bots[0].Player.Tank.StrengthenLevel == 0 &&
-                room.Policies.GetValueOrDefault(
-                    bots[0].Camp == 1 ? "1" : "2", "legacy") == "legacy";
+                    SourcePvpBotTankRegistry.Supports(seat.Player.Tank.TankId) &&
+                    seat.Player.Tank.Level == 6 &&
+                    seat.Player.Tank.StrengthenLevel == 0 &&
+                    room.Policies.GetValueOrDefault(
+                        seat.Camp == 1 ? "1" : "2", "legacy") == "legacy");
 
             if (!supported)
             {
                 throw new InvalidOperationException(
-                    "Bot thử nghiệm chỉ hỗ trợ một người đấu một bot cấp 6 " +
-                    "trên 22 map PvP đã mở, " +
-                    "dùng AI legacy và tank bot đã mở chính sách.");
+                    "Phòng đấu bot hỗ trợ tối đa 5v5 (ít nhất 1 người thật) với bot cấp 6 " +
+                    "trên 22 map PvP đã mở, dùng AI legacy và tank bot đã mở chính sách.");
             }
 
             return;
@@ -131,7 +133,7 @@ public sealed class NativeBattleSession
         if (_bots.Count > 0 && !ReferenceEquals(_botMap, world.Map))
         {
             StopBots();
-            _bots.AddRange(CreateBots(world));
+            _bots.AddRange(CreateBots(world, _botDifficulty));
             _botMap = world.Map;
         }
 
@@ -166,7 +168,8 @@ public sealed class NativeBattleSession
     }
 
     private static List<SourcePvpBotRuntime> CreateBots(
-        SourceBattleArena world)
+        SourceBattleArena world,
+        SourcePvpBotDifficulty difficulty)
     {
         var actors = world.Actors
             .Where(actor => !actor.Info.Human && actor.Info.Summon is null)
@@ -190,7 +193,7 @@ public sealed class NativeBattleSession
                 actor.Id,
                 navigation,
                 (low, high) => low + (high - low) * random.Next(),
-                (mean, sigma) => mean + random.Gauss(sigma),
+                (mean, sigma) => mean + random.Gauss(sigma * difficulty.AimErrorScale),
                 () => strategies,
                 captureOrders);
 
@@ -198,7 +201,8 @@ public sealed class NativeBattleSession
 
             bots.Add(new(
                 world, actor.Id, navigation, strategy,
-                (low, high) => random.Int(low, high)));
+                (low, high) => random.Int(low, high),
+                difficulty));
         }
 
         return bots;
@@ -258,7 +262,7 @@ public sealed class NativeBattleSession
                     _map.Script.Portals,
                     installObjects: true));
 
-        var bots = CreateBots(world);
+        var bots = CreateBots(world, _botDifficulty);
         world.Drain();
         _bots.AddRange(bots);
         _botMap = world.Map;

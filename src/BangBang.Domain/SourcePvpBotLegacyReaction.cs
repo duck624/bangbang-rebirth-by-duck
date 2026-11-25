@@ -13,6 +13,7 @@ public sealed class SourcePvpBotLegacyReaction<TSnapshot>
     where TSnapshot : notnull
 {
     private readonly Func<TSnapshot> _emptySnapshot;
+    private readonly double _reactionScale;
 
     private TSnapshot _pending = default!;
     private int? _generation;
@@ -23,10 +24,16 @@ public sealed class SourcePvpBotLegacyReaction<TSnapshot>
     public long? NextNoticeAt =>
         _generation.HasValue ? _noticeAt : null;
 
-    public SourcePvpBotLegacyReaction(Func<TSnapshot> emptySnapshot)
+    public SourcePvpBotLegacyReaction(
+        Func<TSnapshot> emptySnapshot,
+        double reactionScale = 1d)
     {
         ArgumentNullException.ThrowIfNull(emptySnapshot);
+        if (!double.IsFinite(reactionScale) || reactionScale <= 0d)
+            throw new ArgumentOutOfRangeException(nameof(reactionScale));
+
         _emptySnapshot = emptySnapshot;
+        _reactionScale = reactionScale;
     }
 
     public void Reset()
@@ -149,7 +156,7 @@ public sealed class SourcePvpBotLegacyReaction<TSnapshot>
         _noticeAt = noticeAt;
     }
 
-    private static int DrawDelay(Func<int, int, int> randomIntInclusive)
+    private int DrawDelay(Func<int, int, int> randomIntInclusive)
     {
         int delay = randomIntInclusive(180, 350);
 
@@ -159,6 +166,8 @@ public sealed class SourcePvpBotLegacyReaction<TSnapshot>
                 "RNG nhịp bot phải trả giá trị trong khoảng 180–350.");
         }
 
-        return delay;
+        return _reactionScale == 1d
+            ? delay
+            : Math.Max(60, (int)Math.Round(delay * _reactionScale, MidpointRounding.ToEven));
     }
 }
