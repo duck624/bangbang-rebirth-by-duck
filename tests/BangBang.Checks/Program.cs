@@ -39,6 +39,8 @@ if (args.Length > 1 && args[1] == "--support-batch")
 { SupportBatchKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--skin-effects")
 { SkinEffectsChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--balance-overrides")
+{ BalanceOverrideChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--melee-batch")
 { MeleeBatchKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--blade-batch")
@@ -409,6 +411,7 @@ if (args.Length > 0)
 if (args.Length > 0) { using var batch91 = JsonDocument.Parse(File.ReadAllText(Path.Combine(args[0], "tests", "fixtures", "batch91-cases.json"))); foreach (var c in batch91.RootElement.EnumerateArray()) ZoroDuelChecks.Run(Path.GetFullPath(args[0]), Check, c.GetProperty("kit").GetString()!, c.GetProperty("builds").GetBoolean(), c.TryGetProperty("edge", out var e) && e.GetBoolean()); FinalTwelveKitChecks.Run(Path.GetFullPath(args[0]), Check); }
 if (args.Length > 0) SourceKitInteractionChecks.Run(Path.GetFullPath(args[0]), Check);
 if (args.Length > 0) SkinEffectsChecks.Run(Path.GetFullPath(args[0]), Check);
+if (args.Length > 0) BalanceOverrideChecks.Run(Path.GetFullPath(args[0]), Check);
 if (args.Length > 1)
 {
     await HttpChecks.Run(args[1], Check, args[0], args.Length > 2 ? args[2] : null);

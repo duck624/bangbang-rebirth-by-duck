@@ -165,6 +165,54 @@ if (args.Length == 3 && args[0] == "grant-all-skins")
     return 0;
 }
 
+if (args.Length >= 2 && args[0] is "balance-list" or "balance-set" or "balance-reset")
+{
+    string project = Path.GetFullPath(args[1]);
+    if (!File.Exists(Path.Combine(project, "BangBang.sln"))) throw new ArgumentException("Not the existing C# project.");
+    string dataDirectory = Path.GetFullPath(Environment.GetEnvironmentVariable("BangBang__DataRoot") ?? Path.Combine(project, "data"));
+    string settingsFile = Path.Combine(dataDirectory, "postgres-local", "database.local.json");
+    JsonNode? settings = File.Exists(settingsFile) ? JsonNode.Parse(File.ReadAllText(settingsFile)) : null;
+    string provider = Environment.GetEnvironmentVariable("BangBang__Storage__Provider") ?? settings?["BangBang"]?["Storage"]?["Provider"]?.GetValue<string>() ?? "Sqlite";
+    string? pgConnection = Environment.GetEnvironmentVariable("ConnectionStrings__BangBangDatabase") ?? settings?["ConnectionStrings"]?["BangBangDatabase"]?.GetValue<string>();
+    using var pgSource = provider.Equals("Postgres", StringComparison.OrdinalIgnoreCase)
+        ? Npgsql.NpgsqlDataSource.Create(pgConnection ?? throw new InvalidOperationException("Missing PostgreSQL connection."))
+        : null;
+    IBalanceOverrideStore store;
+    if (pgSource is not null)
+    {
+        BangBang.Infrastructure.PostgresDatabase.Initialize(pgSource);
+        store = new BangBang.Infrastructure.PostgresBalanceOverrideStore(pgSource);
+    }
+    else
+    {
+        string database = Path.Combine(dataDirectory, "bangbang-csharp.sqlite3");
+        var sqlite = new BangBang.Infrastructure.SqliteBalanceOverrideStore(database);
+        sqlite.Initialize();
+        store = sqlite;
+    }
+
+    if (args[0] == "balance-list")
+    {
+        Console.WriteLine(JsonSerializer.Serialize(new { provider, overrides = store.ListAll() }, new JsonSerializerOptions { WriteIndented = true }));
+        return 0;
+    }
+    if (args[0] == "balance-set" && args.Length == 5)
+    {
+        var patch = JsonSerializer.Deserialize<Dictionary<string, string>>(args[4])
+            ?? throw new ArgumentException("Patch phải là JSON object dạng {\"iHp\":\"5000\"}.");
+        var saved = store.Upsert(args[2], args[3], patch, "cli-admin");
+        Console.WriteLine(JsonSerializer.Serialize(new { provider, saved }));
+        return 0;
+    }
+    if (args[0] == "balance-reset" && args.Length == 4)
+    {
+        bool deleted = store.Delete(args[2], args[3]);
+        Console.WriteLine(JsonSerializer.Serialize(new { provider, deleted }));
+        return 0;
+    }
+    throw new ArgumentException("Usage: balance-list <project> | balance-set <project> <table> <rowKey> <patchJson> | balance-reset <project> <table> <rowKey>");
+}
+
 if (args.Length == 3 && args[0] == "client")
 {
     ClientImport.Run(args[1], args[2]);

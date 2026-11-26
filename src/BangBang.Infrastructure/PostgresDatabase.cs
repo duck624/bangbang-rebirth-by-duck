@@ -25,6 +25,9 @@ public static class PostgresDatabase
             CREATE TABLE IF NOT EXISTS game_grants(username text COLLATE "C" NOT NULL REFERENCES users(username), grant_id text COLLATE "C" NOT NULL,
                 cash integer NOT NULL, golden integer NOT NULL, gift integer NOT NULL, created_utc text NOT NULL DEFAULT CURRENT_TIMESTAMP::text, PRIMARY KEY(username,grant_id));
             CREATE TABLE IF NOT EXISTS bb_migrations(source_sha256 text PRIMARY KEY, manifest_json text NOT NULL, created_utc timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP);
+            CREATE TABLE IF NOT EXISTS balance_overrides(table_name text COLLATE "C" NOT NULL, row_key text COLLATE "C" NOT NULL,
+                patch_json text NOT NULL, updated_by text NOT NULL DEFAULT 'admin', updated_utc text NOT NULL DEFAULT CURRENT_TIMESTAMP::text,
+                PRIMARY KEY(table_name, row_key));
             INSERT INTO bb_schema(id,version) VALUES(1,1) ON CONFLICT(id) DO NOTHING;
             """;
         command.ExecuteNonQuery(); tx.Commit();

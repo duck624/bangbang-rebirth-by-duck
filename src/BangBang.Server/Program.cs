@@ -60,7 +60,14 @@ else
     builder.Services.AddSingleton<IAccountRepository>(sp => sp.GetRequiredService<SqliteAccounts>());
 }
 builder.Services.AddSingleton<AccountService>(); builder.Services.AddSingleton<RoomRegistry>();
-builder.Services.AddSingleton<ISourceTables>(_ => new SourceTables(Path.Combine(content, "templates")));
+if (postgres) builder.Services.AddSingleton<IBalanceOverrideStore, PostgresBalanceOverrideStore>();
+else
+{
+    builder.Services.AddSingleton<SqliteBalanceOverrideStore>(_ => new(Path.Combine(data, "bangbang-csharp.sqlite3")));
+    builder.Services.AddSingleton<IBalanceOverrideStore>(sp => sp.GetRequiredService<SqliteBalanceOverrideStore>());
+}
+builder.Services.AddSingleton<SourceTables>(sp => new SourceTables(Path.Combine(content, "templates"), sp.GetRequiredService<IBalanceOverrideStore>()));
+builder.Services.AddSingleton<ISourceTables>(sp => sp.GetRequiredService<SourceTables>());
 builder.Services.AddSingleton<IPresentationCatalog>(_ => new PresentationCatalog(Path.Combine(root, "client", "www", "html5"), Path.Combine(content, "skin-effects.json")));
 builder.Services.AddSingleton<CrystalRules>();
 builder.Services.AddSingleton<HelperRules>();
@@ -90,7 +97,10 @@ else
 {
     app.Services.GetRequiredService<SqliteAccounts>().Initialize();
     app.Services.GetRequiredService<SqlitePlayerProfiles>().Initialize();
+    app.Services.GetRequiredService<SqliteBalanceOverrideStore>().Initialize();
 }
+app.Services.GetRequiredService<SourceTables>().Reload();
+app.Services.GetRequiredService<SourceCombatData>().Preload();
 _ = app.Services.GetRequiredService<IContentRepository>().Catalog; // Fail startup if content was not imported.
 app.Use(async (context, next) =>
 {
@@ -197,6 +207,7 @@ api.MapGet("/rooms/{id}", (HttpContext ctx, string id, RoomRegistry rooms) => ro
 api.MapPost("/rooms/{id}/start", (HttpContext ctx, string id, RoomRegistry rooms) => rooms.Start(id, ctx.User.Identity!.Name!));
 api.MapPost("/rooms/{id}/rematch", (HttpContext ctx, string id, RoomRegistry rooms) => rooms.Rematch(id, ctx.User.Identity!.Name!));
 api.MapPost("/rooms/{id}/leave", (HttpContext ctx, string id, RoomRegistry rooms) => { rooms.Leave(id, ctx.User.Identity!.Name!); return Results.NoContent(); });
+AdminBalanceEndpoints.Map(app);
 app.MapGet("/ws/rooms/{id}", MatchSocket.Handle).RequireAuthorization();
 app.MapGet("/html5/ws", NativeGameSocket.Handle).RequireAuthorization();
 app.Run();

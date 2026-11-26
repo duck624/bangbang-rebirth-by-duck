@@ -18,6 +18,16 @@ public sealed class SourceCombatData(ISourceTables source)
         foreach (string name in new[] { "TankBase", "TankUp", "TankStrengthen", "Skill", "Effect", "Buff", "AINpc", "AINpcArms", "AINpcLevel" })
             _ = source.Rows(name + "Template_table");
     }
+    /// <summary>Clears cached lookups after database balance overrides are updated; never call during an active match tick.</summary>
+    public void Reload()
+    {
+        _indexes.Clear();
+        _matches.Clear();
+        _singleMatches.Clear();
+        _pairMatches.Clear();
+        _buffEffectTypes.Clear();
+        Preload();
+    }
     public SourceRow Row(string table, (string Field, int Value) key)
     {
         if (table.EndsWith(".xml", StringComparison.Ordinal)) table = table[..^4];
