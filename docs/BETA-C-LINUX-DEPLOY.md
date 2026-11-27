@@ -5,6 +5,8 @@ Chọn duy nhất một phương án triển khai chuẩn hóa: **Docker Compose
 
 ---
 
+> **Quota beta cập nhật 28/11/2026:** 2 suất trận (gồm chọn tank/chờ tải), 1 phòng chờ, tối đa 10 người thật toàn server và 5 người thật/phòng. Giữ một replica và khóa đăng ký public. Xem [BETA-CAPACITY-TWO-MATCHES.md](BETA-CAPACITY-TWO-MATCHES.md) để cập nhật đúng `deploy/.env`, kiểm chứng và biết phạm vi không thay đổi. Các báo cáo A/B/D/E cũ giữ nguyên bằng chứng lịch sử.
+
 ## 1. Kiến trúc & phân tách mạng
 
 ```text

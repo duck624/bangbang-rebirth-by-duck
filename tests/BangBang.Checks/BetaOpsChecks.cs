@@ -18,6 +18,8 @@ static class BetaOpsChecks
 
     public static void Run(string root, Action<bool, string> check)
     {
+        BetaTwoMatchCapacityChecks.Run(root, check);
+
         static bool Throws<T>(Action action) where T : Exception
         {
             try { action(); return false; }
