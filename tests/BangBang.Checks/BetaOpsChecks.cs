@@ -268,6 +268,7 @@ static class BetaOpsChecks
                 "deploy/verify-assets.sh",
                 "deploy/backup.sh",
                 "deploy/restore-test.sh",
+                "deploy/create-account.sh",
                 "deploy/postgres/init-roles.sh",
                 "tools/Export-BetaAssets.ps1",
                 "client/reference/battle-maps-source.json",
@@ -287,6 +288,7 @@ static class BetaOpsChecks
                 "deploy/verify-assets.sh",
                 "deploy/backup.sh",
                 "deploy/restore-test.sh",
+                "deploy/create-account.sh",
                 "deploy/postgres/init-roles.sh"
             ];
             bool allLf = linuxScripts.All(rel => !File.ReadAllBytes(Path.Combine(repoRoot, rel)).Contains((byte)'\r'));
@@ -363,6 +365,30 @@ static class BetaOpsChecks
                 verifySh.Contains("client/import-manifest.json", StringComparison.Ordinal) &&
                 verifySh.Contains("EXPECTED_SHA", StringComparison.Ordinal),
                 "beta ops [Gói C]: atomic exported snapshot backup, heredoc cleanup, SCRAM TCP auth, fail-fast age encryption, sorted manifest diff, and full asset verification");
+
+            string createAccountSh = File.ReadAllText(Path.Combine(repoRoot, "deploy", "create-account.sh"));
+            string adminOpsCs = File.ReadAllText(Path.Combine(repoRoot, "src", "BangBang.Server", "AdminOpsEndpoints.cs"));
+            string csharpUiJs = File.ReadAllText(Path.Combine(repoRoot, "src", "BangBang.Server", "wwwroot", "html5", "csharp_ui.js"));
+            check(
+                envExample.Contains("BangBang__Beta__AllowRegistration=false", StringComparison.Ordinal) &&
+                appServiceBlock.Contains("BangBang__Beta__AllowRegistration: ${BangBang__Beta__AllowRegistration:-false}", StringComparison.Ordinal) &&
+                serverProgram.Contains("app.MapGet(\"/api/auth/config\"", StringComparison.Ordinal) &&
+                adminOpsCs.Contains("app.MapPost(\"/api/admin/accounts\"", StringComparison.Ordinal) &&
+                adminOpsCs.Contains("DirectLoopback", StringComparison.Ordinal) &&
+                !adminOpsCs.Contains("SignInAsync", StringComparison.Ordinal) &&
+                csharpUiJs.Contains("/api/auth/config", StringComparison.Ordinal) &&
+                csharpUiJs.Contains("button.hidden = true;", StringComparison.Ordinal) &&
+                csharpUiJs.Contains("button.disabled = true;", StringComparison.Ordinal) &&
+                csharpUiJs.Contains("allowRegistration === true", StringComparison.Ordinal) &&
+                createAccountSh.StartsWith("#!/usr/bin/env bash\n", StringComparison.Ordinal) &&
+                createAccountSh.Contains("stty -echo", StringComparison.Ordinal) &&
+                createAccountSh.Contains("Confirm password", StringComparison.Ordinal) &&
+                createAccountSh.Contains("od -An -tx1 -v", StringComparison.Ordinal) &&
+                createAccountSh.Contains("NUL (0x00)", StringComparison.Ordinal) &&
+                createAccountSh.Contains("[[:cntrl:]]", StringComparison.Ordinal) &&
+                createAccountSh.Contains("json_escape()", StringComparison.Ordinal) &&
+                createAccountSh.Contains("POST /api/admin/accounts", StringComparison.Ordinal),
+                "beta ops [Admin Accounts]: closed registration default in Compose/.env.example, loopback+key admin endpoint without SignInAsync, fail-closed UI button, and NUL+control-char-safe create-account.sh");
         }
     }
 

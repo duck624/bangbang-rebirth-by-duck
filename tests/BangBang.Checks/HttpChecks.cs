@@ -28,6 +28,12 @@ static class HttpChecks
         string? icon = tanks!.First(t => t.Icon is not null).Icon;
         check((await http.GetAsync(icon)).IsSuccessStatusCode, "copied source image served independently");
         check((await http.GetAsync("/api/profile")).StatusCode == HttpStatusCode.Unauthorized, "HTTP profile requires auth");
+        using (var authCfg = await http.GetFromJsonAsync<JsonDocument>("/api/auth/config"))
+        {
+            var props = authCfg!.RootElement.EnumerateObject().ToList();
+            check(props.Count == 1 && props[0].Name == "allowRegistration" && props[0].Value.GetBoolean(),
+                "HTTP /api/auth/config exposes only whitelisted allowRegistration field");
+        }
         check((await http.PostAsJsonAsync("/api/auth/register", credentials)).IsSuccessStatusCode, "HTTP register");
         check((await http.PostAsJsonAsync("/api/auth/login", credentials)).IsSuccessStatusCode, "HTTP login sets session cookie");
         check((await guest.PostAsJsonAsync("/api/auth/register", credentials with { Username = guestname })).IsSuccessStatusCode, "HTTP register guest");

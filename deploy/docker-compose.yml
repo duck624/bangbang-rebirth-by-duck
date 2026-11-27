@@ -75,7 +75,7 @@ services:
       BangBang__Beta__PostMatchRetentionSeconds: ${BangBang__Beta__PostMatchRetentionSeconds:-60}
       BangBang__Beta__MaintenanceDrainTimeoutSeconds: ${BangBang__Beta__MaintenanceDrainTimeoutSeconds:-300}
       BangBang__Beta__DisableLabEndpoints: ${BangBang__Beta__DisableLabEndpoints:-true}
-      BangBang__Beta__AllowRegistration: ${BangBang__Beta__AllowRegistration:-true}
+      BangBang__Beta__AllowRegistration: ${BangBang__Beta__AllowRegistration:-false}
       BangBang__Beta__RegistrationInviteCode: ${BangBang__Beta__RegistrationInviteCode:-}
       BangBang__RateLimit__AuthPermitsPerMinute: ${BangBang__RateLimit__AuthPermitsPerMinute:-15}
       BangBang__RateLimit__ReadPermitsPerMinute: ${BangBang__RateLimit__ReadPermitsPerMinute:-120}

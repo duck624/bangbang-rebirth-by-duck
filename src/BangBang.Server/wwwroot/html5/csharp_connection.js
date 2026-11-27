@@ -79,7 +79,7 @@ export class M81337Connection extends M81337ConnectionBase {
       const gate=this.gate;this.gate=null;if(gate)await gate.close();
       this.state = this.emptyState(); this.safeViews.clear();
       this.state.play.error = error.message;
-      this.update({phase:'idle',message:error.status === 401 ? 'Đăng nhập tài khoản C# hoặc tạo tài khoản mới.' : error.message});
+      this.update({phase:'idle',message:error.status === 401 ? 'Vui lòng đăng nhập để vào game.' : error.message});
       if (error.status !== 401) throw error;
       return false;
     } finally {

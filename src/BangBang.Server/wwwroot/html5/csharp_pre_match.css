@@ -14,3 +14,5 @@
 .m8-stage:has(.bb-flow)>:is(.m8-status,.m8-error,.m8-footer,.m8-header,.m8-back,.m81-bottom-bar){display:none!important}
 .bb-maps{grid-auto-rows:124px}.bb-flow .bb-button.map{height:124px;min-height:124px}
 .bb-flow .bb-button:hover:not(:disabled){filter:none}
+.bb-login-bg{position:absolute;inset:0;width:1000px;height:600px;object-fit:cover;pointer-events:none;z-index:0}
+.bb-login-card{z-index:2;background:linear-gradient(145deg,rgba(15,107,153,.82),rgba(6,61,101,.88))!important;backdrop-filter:blur(4px)}

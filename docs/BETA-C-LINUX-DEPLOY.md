@@ -131,6 +131,10 @@ docker compose exec -T app bash -c 'exec 3<>/dev/tcp/127.0.0.1/5091 && printf "G
 
 # Bật chế độ bảo trì (từ chối trận mới, giữ trận đang chạy & reconnect)
 docker compose exec -T app bash -c 'BODY="{\"enabled\":true,\"message\":\"Server dang bao tri cap nhat.\"}"; exec 3<>/dev/tcp/127.0.0.1/5091 && printf "POST /api/admin/ops/maintenance HTTP/1.1\r\nHost: localhost\r\nX-Admin-Key: %s\r\nContent-Type: application/json\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s" "$BangBang__AdminKey" "${#BODY}" "$BODY" >&3 && cat <&3'
+
+# Cấp tài khoản beta mới (đăng ký public tắt mặc định với BangBang__Beta__AllowRegistration=false)
+# Script dùng Bash (#!/usr/bin/env bash), hỏi mật khẩu ẩn (stty -echo) có xác nhận lại, chặn mọi ký tự điều khiển (kể cả NUL), không nhận mật khẩu qua tham số dòng lệnh và chỉ gọi qua loopback nội bộ.
+bash ./create-account.sh
 ```
 
 ### Quy trình cập nhật bản mới an toàn

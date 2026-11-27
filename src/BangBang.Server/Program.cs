@@ -277,6 +277,7 @@ app.MapGet("/api/maps", (SourceMapInventory inventory, ISourceMaps maps) => inve
     status = e.LayoutId == 101 ? "backend-test-only" : e.Difficulty == 0 && NativeBattleSession.MapIds.Contains(e.LayoutId) ? "native-regression-in-progress" : "pending-controller-acceptance"
 }));
 app.MapGet("/api/catalog", (IContentRepository repo) => repo.Catalog.Tanks);
+app.MapGet("/api/auth/config", () => Results.Ok(new { allowRegistration = betaOptions.AllowRegistration }));
 app.MapPost("/api/auth/register", async (HttpContext ctx, LoginRequest request, AccountService accounts, CancellationToken ct) =>
 {
     if (!betaOptions.AllowRegistration)

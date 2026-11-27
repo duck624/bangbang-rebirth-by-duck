@@ -48,13 +48,35 @@ export class M8UI extends OriginalUI {
 
   buildLogin() {
     super.buildLogin();
-    this.loginUser.closest('form').querySelector('h1').textContent = 'BANG BANG REBIRTH';
     const form = this.loginUser.closest('form');
-    const button = actionButton('Tạo tài khoản C#', () => {
+    const bg = document.createElement('img');
+    bg.src = './login-bg.webp';
+    bg.alt = '';
+    bg.className = 'bb-login-bg';
+    this.content.replaceChildren(bg, form);
+    form.classList.add('bb-login-card');
+    form.querySelector('h1').textContent = 'BANG BANG REBIRTH';
+    const button = actionButton('Đăng ký tài khoản', () => {
       const username = this.loginUser.value.trim(), password = this.loginPassword.value;
       this.loginPassword.value = ''; this.run(() => this.client.register(username, password));
     }, { testId: 'csharp-register' });
-    form.append(button, element('p', 'Tài khoản riêng cho bản C# · mật khẩu từ 8 ký tự.', 'm8-subtitle'));
+    // Fail-closed by default: stay hidden/disabled while loading or on error; only reveal when server explicitly returns allowRegistration === true.
+    button.hidden = true;
+    button.disabled = true;
+    const note = element('p', 'Beta kín · Tài khoản do quản trị viên cấp.', 'm8-subtitle');
+    form.append(button, note);
+    if (typeof fetch === 'function') {
+      fetch('/api/auth/config', { credentials: 'same-origin', cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(cfg => {
+          if (cfg && cfg.allowRegistration === true) {
+            button.hidden = false;
+            button.disabled = false;
+            note.textContent = 'Mật khẩu tối thiểu 8 ký tự.';
+          }
+        })
+        .catch(() => { });
+    }
   }
   showCreateRoom() {
     if (this.createShade || this.state?.play.busy || this.state?.phase !== 'ready' || this.state?.play.phase !== 'lobby' || this.state?.multiplayer?.queue.active) return;
