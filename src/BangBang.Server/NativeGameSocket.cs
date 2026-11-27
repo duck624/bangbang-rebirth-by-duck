@@ -8,18 +8,19 @@ namespace BangBang.Server;
 
 public static class NativeGameSocket
 {
-    public static async Task Handle(HttpContext context, NativeRooms rooms, ILoggerFactory logging)
+    public static async Task Handle(HttpContext context, NativeRooms rooms, RuntimeMetrics metrics, RateLimitOptions rateLimits, ILoggerFactory logging)
     {
         if (!context.WebSockets.IsWebSocketRequest || context.Request.Query["role"] != "GATE") { context.Response.StatusCode = 400; return; }
         // Cookie auth replaces captured AUTH tokens. Binary GATE framing/payloads remain native.
         var peer = rooms.Connect(context.User.Identity!.Name!, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        metrics.OnSocketConnect();
         try
         {
             using var socket = await context.WebSockets.AcceptWebSocketAsync();
             using var stop = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
             await socket.SendAsync(new byte[] { 0, 0 }, WebSocketMessageType.Binary, true, stop.Token);
-            var send = Send(socket, peer.Output.Reader, stop.Token);
-            var receive = Receive(socket, rooms, peer, stop.Token);
+            var send = Send(socket, peer.Output.Reader, metrics, stop.Token);
+            var receive = Receive(socket, rooms, peer, metrics, rateLimits.GateFramesPerSecond, stop.Token);
             Exception? failure = null;
             try
             {
@@ -63,11 +64,15 @@ public static class NativeGameSocket
                 catch (Exception e) when (ExpectedEnd(e)) { }
             }
         }
-        finally { rooms.Disconnect(peer, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()); }
+        finally
+        {
+            rooms.Disconnect(peer, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            metrics.OnSocketDisconnect();
+        }
     }
     private static bool ExpectedEnd(Exception e) => e is OperationCanceledException or WebSocketException
         or InvalidDataException or IOException or ChannelClosedException or TimeoutException or UnauthorizedAccessException;
-    private static async Task Send(WebSocket socket, ChannelReader<SixcubeFrame> output, CancellationToken ct)
+    private static async Task Send(WebSocket socket, ChannelReader<SixcubeFrame> output, RuntimeMetrics metrics, CancellationToken ct)
     {
         // Flush available native frames together, with no batching timer or packet loss.
         // The source client consumes a byte stream; WebSocket message boundaries are not native frame boundaries.
@@ -89,10 +94,13 @@ public static class NativeGameSocket
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct); deadline.CancelAfter(TimeSpan.FromSeconds(3));
             try { await socket.SendAsync(buffer.WrittenMemory, WebSocketMessageType.Binary, true, deadline.Token); }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-            { throw new TimeoutException("Native GATE send exceeded its deadline."); }
+            {
+                metrics.OnSocketSendTimeout();
+                throw new TimeoutException("Native GATE send exceeded its deadline.");
+            }
         }
     }
-    private static async Task Receive(WebSocket socket, NativeRooms rooms, NativePeer peer, CancellationToken ct)
+    private static async Task Receive(WebSocket socket, NativeRooms rooms, NativePeer peer, RuntimeMetrics metrics, int maxFramesPerSecond, CancellationToken ct)
     {
         var decoder = new SixcubeDecoder(); decoder.Push([0, 0]); // Browser consumes server handshake and sends framed commands directly.
         byte[] buffer = new byte[8192]; long window = System.Diagnostics.Stopwatch.GetTimestamp(); int frames = 0;
@@ -105,7 +113,11 @@ public static class NativeGameSocket
             {
                 if (frame.Payload.Length > 8192) throw new InvalidDataException("Native room input too large.");
                 if (System.Diagnostics.Stopwatch.GetElapsedTime(window) >= TimeSpan.FromSeconds(1)) { window = System.Diagnostics.Stopwatch.GetTimestamp(); frames = 0; }
-                if (++frames > 100) throw new InvalidDataException("Native input rate exceeded.");
+                if (++frames > maxFramesPerSecond)
+                {
+                    metrics.OnSocketRateExceeded();
+                    throw new InvalidDataException("Native input rate exceeded.");
+                }
                 rooms.Handle(peer, frame, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             }
         }

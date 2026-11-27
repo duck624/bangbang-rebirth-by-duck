@@ -32,10 +32,15 @@ internal sealed class OriginalClientFiles : IDisposable
         _provider = new PhysicalFileProvider(clientRoot);
     }
 
-    public void Use(WebApplication app)
+    public void Use(WebApplication app, bool disableDevLab = false)
     {
         app.Use(async (ctx, next) =>
         {
+            if (disableDevLab && ctx.Request.Path.StartsWithSegments("/dev-lab"))
+            {
+                ctx.Response.StatusCode = 404;
+                return;
+            }
             if (ctx.Request.Path == "/html5/" || ctx.Request.Path == "/html5/index.html")
             {
                 ctx.Response.ContentType = "text/html; charset=utf-8";
@@ -43,15 +48,27 @@ internal sealed class OriginalClientFiles : IDisposable
                 await ctx.Response.WriteAsync(_indexHtml, ctx.RequestAborted); return;
             }
             if (ctx.Request.Path == "/") { ctx.Response.Redirect("/html5/"); return; }
-            if (ctx.Request.Path.StartsWithSegments("/rez") && Path.GetExtension(ctx.Request.Path.Value) is not
+            if (ctx.Request.Path.StartsWithSegments("/rez") && Path.GetExtension(ctx.Request.Path.Value)?.ToLowerInvariant() is not
                 (".png" or ".jpg" or ".webp" or ".swf" or ".mp3" or ".map"))
             { ctx.Response.StatusCode = 404; return; }
             await next(ctx);
         });
         app.UseDefaultFiles();
-        app.UseStaticFiles(); // C# adapter overrides and explicit /dev-lab/.
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
+        }); // C# adapter overrides and explicit /dev-lab/.
         app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = _provider });
-        app.UseStaticFiles(new StaticFileOptions { FileProvider = _provider, ContentTypeProvider = _types });
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = _provider,
+            ContentTypeProvider = _types,
+            OnPrepareResponse = ctx =>
+            {
+                bool isImmutableArt = ctx.Context.Request.Path.StartsWithSegments("/rez");
+                ctx.Context.Response.Headers.CacheControl = isImmutableArt ? "public, max-age=86400" : "no-cache";
+            }
+        });
     }
 
     public void Dispose() => _provider.Dispose();

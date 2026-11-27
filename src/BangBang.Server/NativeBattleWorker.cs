@@ -1,17 +1,34 @@
+using System.Diagnostics;
 using BangBang.Application;
 
 namespace BangBang.Server;
 
-public sealed class NativeBattleWorker(NativeRooms rooms, ILogger<NativeBattleWorker> log) : BackgroundService
+public sealed class NativeBattleWorker(NativeRooms rooms, RuntimeMetrics metrics, ILogger<NativeBattleWorker> log) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var tick = new PeriodicTimer(TimeSpan.FromMilliseconds(20));
+        long lastTickStamp = Stopwatch.GetTimestamp();
         while (await tick.WaitForNextTickAsync(stoppingToken))
         {
-            try { rooms.Tick(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), error => log.LogError(error, "A native test match was stopped safely.")); }
+            long startStamp = Stopwatch.GetTimestamp();
+            double intervalMs = Stopwatch.GetElapsedTime(lastTickStamp, startStamp).TotalMilliseconds;
+            lastTickStamp = startStamp;
+            double lateMs = Math.Max(0, intervalMs - 20.0);
+            try
+            {
+                var (simMs, presentMs) = rooms.TickWithMetrics(
+                    DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                    error => log.LogError(error, "A native match was stopped safely."));
+                double totalMs = Stopwatch.GetElapsedTime(startStamp).TotalMilliseconds;
+                metrics.RecordTick(totalMs, simMs, presentMs, lateMs);
+            }
             catch (Exception error) when (error is not OutOfMemoryException)
-            { log.LogError(error, "Native battle worker failed; process remains available."); }
+            {
+                double totalMs = Stopwatch.GetElapsedTime(startStamp).TotalMilliseconds;
+                metrics.RecordTick(totalMs, 0, 0, lateMs);
+                log.LogError(error, "Native battle worker failed; process remains available.");
+            }
         }
     }
 }

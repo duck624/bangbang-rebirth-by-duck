@@ -41,6 +41,8 @@ if (args.Length > 1 && args[1] == "--skin-effects")
 { SkinEffectsChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--balance-overrides")
 { BalanceOverrideChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--beta-ops")
+{ BetaOpsChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--melee-batch")
 { MeleeBatchKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--blade-batch")
@@ -412,6 +414,7 @@ if (args.Length > 0) { using var batch91 = JsonDocument.Parse(File.ReadAllText(P
 if (args.Length > 0) SourceKitInteractionChecks.Run(Path.GetFullPath(args[0]), Check);
 if (args.Length > 0) SkinEffectsChecks.Run(Path.GetFullPath(args[0]), Check);
 if (args.Length > 0) BalanceOverrideChecks.Run(Path.GetFullPath(args[0]), Check);
+if (args.Length > 0) BetaOpsChecks.Run(Path.GetFullPath(args[0]), Check);
 if (args.Length > 1)
 {
     await HttpChecks.Run(args[1], Check, args[0], args.Length > 2 ? args[2] : null);

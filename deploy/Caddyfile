@@ -1,0 +1,30 @@
+# Bang Bang Rebirth — Caddy Reverse Proxy (HTTPS + WSS, same-origin, single TLS termination layer)
+# Caddy automatically redirects HTTP (port 80) -> HTTPS (port 443) and strips untrusted client X-Forwarded-* headers.
+
+{$BANGBANG_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	# Defense in depth: block admin ops and dev-lab endpoints from the public Internet.
+	# Use SSH + `docker compose exec app ...` or a private loopback tunnel for /api/admin/*.
+	@blockedPublic {
+		path /api/admin* /dev-lab*
+	}
+	respond @blockedPublic 404
+
+	# Same-origin proxy for HTML5 UI, REST API, and WebSocket GATE (/html5/ws?role=GATE).
+	# Caddy preserves Host, query string, Cookie, Origin, and WebSocket Upgrade headers automatically.
+	reverse_proxy app:5091 {
+		flush_interval -1
+		transport http {
+			dial_timeout 5s
+			read_timeout 0
+			write_timeout 30s
+		}
+	}
+}

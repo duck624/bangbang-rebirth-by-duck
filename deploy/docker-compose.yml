@@ -1,0 +1,147 @@
+# Bang Bang Rebirth — Closed Beta Linux Stack (1 Replica App + PostgreSQL 16 + Caddy HTTPS/WSS)
+# Usage:
+#   cp ../.env.example .env  # fill real secrets on VPS (chmod 600 .env)
+#   ./verify-assets.sh "${BANGBANG_ASSETS_ROOT}"
+#   docker compose up -d --build
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bangbang_rebirth}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-bb_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in .env}
+      POSTGRES_APP_USER: ${POSTGRES_APP_USER:-bb_game}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}
+      # Require SCRAM-SHA-256 password authentication for ALL TCP connections (including 127.0.0.1/::1 and backend network).
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=trust"
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init-roles.sh:/docker-entrypoint-initdb.d/01-init-roles.sh:ro
+    networks:
+      - backend
+    # PostgreSQL is strictly private; NEVER publish port 5432 to the host/Internet.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_APP_USER:-bb_game} -d ${POSTGRES_DB:-bangbang_rebirth}"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    cpus: ${POSTGRES_CPUS:-0.50}
+    mem_limit: ${POSTGRES_MEM_LIMIT:-384m}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}
+        BUILD_DATE: ${BUILD_DATE:-unknown}
+    image: bangbang-rebirth-server:${GIT_SHA:-beta}
+    restart: unless-stopped
+    deploy:
+      replicas: 1
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Explicitly pass ONLY runtime variables (NEVER use env_file: .env so POSTGRES_ADMIN_* never enters the app container).
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      urls: http://0.0.0.0:5091
+      BangBang__ProjectRoot: /srv/bangbang/release
+      BangBang__ContentRoot: /srv/bangbang/release/content
+      BangBang__DataRoot: /srv/bangbang/persistent
+      BangBang__Storage__Provider: Postgres
+      BangBang__Storage__RequirePostgres: "true"
+      ConnectionStrings__BangBangDatabase: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-bangbang_rebirth};Username=${POSTGRES_APP_USER:-bb_game};Password=${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env};Timeout=5;Command Timeout=15;Include Error Detail=false"
+      BangBang__Proxy__Enabled: ${BangBang__Proxy__Enabled:-true}
+      BangBang__Proxy__ForwardLimit: ${BangBang__Proxy__ForwardLimit:-1}
+      BangBang__Proxy__KnownProxies__0: ${BangBang__Proxy__KnownProxies__0:-127.0.0.1}
+      BangBang__Proxy__KnownNetworks__0: ${BangBang__Proxy__KnownNetworks__0:-172.16.0.0/12}
+      BangBang__Proxy__AllowedHosts__0: ${BangBang__Proxy__AllowedHosts__0:-${BANGBANG_DOMAIN:?Set BANGBANG_DOMAIN in .env}}
+      BangBang__Proxy__RequireHttpsInProduction: ${BangBang__Proxy__RequireHttpsInProduction:-true}
+      BangBang__Health__DbProbeTimeoutMs: ${BangBang__Health__DbProbeTimeoutMs:-2000}
+      BangBang__Beta__MaxActiveMatches: ${BangBang__Beta__MaxActiveMatches:-1}
+      BangBang__Beta__MaxWaitingRooms: ${BangBang__Beta__MaxWaitingRooms:-1}
+      BangBang__Beta__MaxConnectedPlayers: ${BangBang__Beta__MaxConnectedPlayers:-5}
+      BangBang__Beta__MaxHumansPerRoom: ${BangBang__Beta__MaxHumansPerRoom:-5}
+      BangBang__Beta__PostMatchRetentionSeconds: ${BangBang__Beta__PostMatchRetentionSeconds:-60}
+      BangBang__Beta__MaintenanceDrainTimeoutSeconds: ${BangBang__Beta__MaintenanceDrainTimeoutSeconds:-300}
+      BangBang__Beta__DisableLabEndpoints: ${BangBang__Beta__DisableLabEndpoints:-true}
+      BangBang__Beta__AllowRegistration: ${BangBang__Beta__AllowRegistration:-true}
+      BangBang__Beta__RegistrationInviteCode: ${BangBang__Beta__RegistrationInviteCode:-}
+      BangBang__RateLimit__AuthPermitsPerMinute: ${BangBang__RateLimit__AuthPermitsPerMinute:-15}
+      BangBang__RateLimit__ReadPermitsPerMinute: ${BangBang__RateLimit__ReadPermitsPerMinute:-120}
+      BangBang__RateLimit__WritePermitsPerMinute: ${BangBang__RateLimit__WritePermitsPerMinute:-60}
+      BangBang__RateLimit__RoomPermitsPerMinute: ${BangBang__RateLimit__RoomPermitsPerMinute:-30}
+      BangBang__RateLimit__GateFramesPerSecond: ${BangBang__RateLimit__GateFramesPerSecond:-100}
+      BangBang__AdminKey: ${BangBang__AdminKey:-}
+    volumes:
+      # Immutable release assets mounted read-only (separate from writable persistent data).
+      - ${BANGBANG_ASSETS_ROOT:?Set BANGBANG_ASSETS_ROOT in .env}/client/www:/srv/bangbang/release/client/www:ro
+      - ${BANGBANG_ASSETS_ROOT:?Set BANGBANG_ASSETS_ROOT in .env}/content:/srv/bangbang/release/content:ro
+      # Persistent writable volume for DataProtection key ring (/srv/bangbang/persistent/keys).
+      - bangbang_data:/srv/bangbang/persistent
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 35s
+    networks:
+      - backend
+      - proxy
+    cpus: ${APP_CPUS:-1.50}
+    mem_limit: ${APP_MEM_LIMIT:-768m}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      BANGBANG_DOMAIN: ${BANGBANG_DOMAIN:?Set BANGBANG_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - proxy
+    cpus: ${CADDY_CPUS:-0.25}
+    mem_limit: ${CADDY_MEM_LIMIT:-128m}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  backend:
+    driver: bridge
+    internal: true
+  proxy:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  bangbang_data:
+  caddy_data:
+  caddy_config:

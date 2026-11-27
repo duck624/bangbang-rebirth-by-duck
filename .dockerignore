@@ -1,0 +1,45 @@
+# Version control & local tooling
+.git/
+.vs/
+.dotnet/
+.packages/
+.run/
+artifacts/
+
+# Build outputs
+**/bin/
+**/obj/
+*.user
+*.log
+*.dmp
+
+# Local data, secrets, databases, archives
+data/
+.env
+.env.*
+**/secrets.json
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.pfx
+*.p12
+*.pem
+*.key
+*.zip
+*.7z
+
+# Large immutable runtime assets are mounted read-only from the release bundle, not baked into the image.
+client/www/
+client/import-manifest.json
+content/
+
+# Docs & Windows helper scripts are not needed inside the container image.
+docs/
+deploy/
+*.cmd
+*.md

@@ -120,6 +120,7 @@ Trong lần chạy thử 5v5 đầu tiên trên trình duyệt (`http://127.0.0.
 dotnet run -c Release --project tests\BangBang.Checks\BangBang.Checks.csproj -- . --bench
 ```
 Harness: `tests/BangBang.Checks/BotPerfBenchmark.cs` (máy đo 12 nhân CPU).
+*(Lưu ý phạm vi đo: các kịch bản 5/10 phòng trong harness chạy tuần tự trong cùng một vòng lặp để đo CPU/GC thành phần và chỉ serialize `Present` cho 1 viewer/phòng — không thay thế phép đo toàn hệ thống với nhiều socket thật trên VPS đích.)*
 
 #### Điểm nghẽn đã tìm thấy & tối ưu (giữ nguyên 100% toán học, RNG, thứ tự hòa và kết quả trận)
 1. **Hình học & chỉ mục va chạm (`SourceGeometry.cs`, `SourceBattleMap.cs`):**

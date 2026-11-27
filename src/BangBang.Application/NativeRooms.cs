@@ -18,17 +18,37 @@ public sealed class NativePeer(PlayerProfileSnapshot profile)
 }
 
 /// <summary>Single authority for native rooms; no socket, database or timer in the room model.</summary>
-public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository catalog, ISourceTables tables, ISourceMaps maps, SourceCombatData battleData, FrozenBuildRules builds, IPresentationCatalog? visuals = null)
+public sealed class NativeRooms(
+    IPlayerProfiles profiles,
+    IContentRepository catalog,
+    ISourceTables tables,
+    ISourceMaps maps,
+    SourceCombatData battleData,
+    FrozenBuildRules builds,
+    IPresentationCatalog? visuals = null,
+    BetaRuntimeOptions? beta = null,
+    MaintenanceState? maintenance = null,
+    RuntimeMetrics? metrics = null)
 {
+    private readonly BetaRuntimeOptions _beta = beta ?? new();
+    private readonly MaintenanceState _maintenance = maintenance ?? new();
+    private readonly RuntimeMetrics? _metrics = metrics;
     private readonly object _guard = new();
     private readonly Dictionary<long, NativePeer> _peers = [];
     private readonly Dictionary<int, MatchRoom> _rooms = [];
     private readonly Dictionary<long, int> _membership = [];
     private readonly Dictionary<string, Invitation> _invites = [];
     private readonly Dictionary<int, NativeBattleSession> _matches = [];
+    private readonly Dictionary<int, long> _matchFinishedAt = [];
     private long _joinOrder;
     private long _botId = 88_900_000;
     private sealed record Invitation(string Id, int RoomId, long From, long To, string Generation, string Name, int Camp, long Expires);
+    private bool IsMatchFinished(MatchRoom room) =>
+        _matches.TryGetValue(room.Id, out var match) && match.World?.Match?.Finished == true;
+    private bool IsActivePlayingRoom(MatchRoom room) =>
+        room.Phase == "selecting" || (room.Phase == "battle" && !IsMatchFinished(room));
+    private int ReservedHumanSlots() =>
+        _peers.Values.Count(p => p.Connected || (RoomFor(p.Id) is { } r && IsActivePlayingRoom(r)));
     public NativePeer Connect(string username, long now)
     {
         var profile = profiles.Get(username);
@@ -36,9 +56,13 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
         {
             Sweep(now);
             if (_peers.TryGetValue(profile.AccountId, out var old) && old.Connected) throw new InvalidOperationException("Nhân vật đang mở trong phiên khác.");
-            if (_peers.Values.Count(p => p.Connected) >= 100) throw new InvalidOperationException("Máy chủ đã đủ người chơi.");
+            var room = RoomFor(profile.AccountId);
+            // Players disconnected mid-match keep their reserved slot during reconnect grace;
+            // new players cannot steal that slot, so connected humans never exceed MaxConnectedPlayers.
+            bool holdsReservedSlot = room is not null && IsActivePlayingRoom(room);
+            if (!holdsReservedSlot && ReservedHumanSlots() >= _beta.MaxConnectedPlayers)
+                throw new InvalidOperationException("Máy chủ đã đủ người chơi.");
             var peer = new NativePeer(profile); _peers[peer.Id] = peer;
-            var room = RoomFor(peer.Id);
             if (room is not null)
             {
                 var seat = room.Seat(peer.Id); seat.Connected = true;
@@ -72,21 +96,86 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
             var room = peer is null ? null : RoomFor(peer.Id); return (room is not null, room?.Phase is "selecting" or "battle");
         }
     }
-    public T Outside<T>(string username, bool shopMutation, Func<T> execute, bool harmless = false)
+    public NativeRoomsMetricsSnapshot MetricsSnapshot()
     {
         lock (_guard)
         {
-            var peer = _peers.Values.SingleOrDefault(p => p.Profile.Username == username);
-            var room = peer is null ? null : RoomFor(peer.Id);
-            if (!harmless && room is not null && (room.Phase != "waiting" || shopMutation)) throw new InvalidOperationException("Hãy rời phòng và về sảnh để đổi trang bị hoặc mua sắm.");
-            var result = execute();
-            if (peer is not null)
+            int connectedHumans = _peers.Values.Count(p => p.Connected);
+            int reservedHumanSlots = ReservedHumanSlots();
+            int waitingRooms = _rooms.Values.Count(r => r.Phase == "waiting");
+            int selectingRooms = _rooms.Values.Count(r => r.Phase == "selecting");
+            int activeMatches = _rooms.Values.Count(r => r.Phase == "battle" && !IsMatchFinished(r));
+            int postMatchRooms = _rooms.Values.Count(r => r.Phase == "battle" && IsMatchFinished(r));
+            int activeBots = _rooms.Values.Where(IsActivePlayingRoom).Sum(r => r.Occupied.Count(s => s.Player.Bot));
+            long pendingBytes = _peers.Values.Where(p => p.Connected).Sum(p => p.Output.PendingBytes);
+            return new(connectedHumans, reservedHumanSlots, waitingRooms, selectingRooms, activeMatches, postMatchRooms, activeBots, pendingBytes);
+        }
+    }
+    public T Outside<T>(string username, bool shopMutation, Func<T> execute, bool harmless = false)
+    {
+        if (harmless)
+        {
+            // Commands allowed during an active match (shop status, settings C79/C88) do not mutate
+            // combat build/room state; run outside _guard and only apply strictly newer profile revisions.
+            long dbStart = System.Diagnostics.Stopwatch.GetTimestamp();
+            T result;
+            PlayerProfileSnapshot refreshed;
+            try
             {
-                peer.Profile = profiles.Get(username);
-                if (room is not null && room.Phase == "waiting" && !harmless)
-                { var seat = room.Seat(peer.Id); seat.Player = Human(peer) with { Joined = seat.Player.Joined }; room.Changed(true); Broadcast(room, NativeRoomWire.Enter(room)); Notify(); }
+                result = execute();
+                refreshed = profiles.Get(username);
+            }
+            finally
+            {
+                _metrics?.RecordOutsideUnlockedDb(System.Diagnostics.Stopwatch.GetElapsedTime(dbStart).TotalMilliseconds);
+            }
+            lock (_guard)
+            {
+                var peer = _peers.Values.SingleOrDefault(p => p.Profile.Username == username);
+                if (peer is not null && refreshed.State.Revision > peer.Profile.State.Revision)
+                    peer.Profile = refreshed;
             }
             return result;
+        }
+
+        long waitStart = System.Diagnostics.Stopwatch.GetTimestamp();
+        double waitMs = 0, holdMs = 0, dbMs = 0;
+        lock (_guard)
+        {
+            long holdStart = System.Diagnostics.Stopwatch.GetTimestamp();
+            waitMs = System.Diagnostics.Stopwatch.GetElapsedTime(waitStart, holdStart).TotalMilliseconds;
+            try
+            {
+                var peer = _peers.Values.SingleOrDefault(p => p.Profile.Username == username);
+                var room = peer is null ? null : RoomFor(peer.Id);
+                if (room is not null && (room.Phase != "waiting" || shopMutation)) throw new InvalidOperationException("Hãy rời phòng và về sảnh để đổi trang bị hoặc mua sắm.");
+                long dbStart = System.Diagnostics.Stopwatch.GetTimestamp();
+                T result;
+                PlayerProfileSnapshot? refreshed = null;
+                try
+                {
+                    result = execute();
+                    if (peer is not null)
+                        refreshed = profiles.Get(username);
+                }
+                finally
+                {
+                    dbMs = System.Diagnostics.Stopwatch.GetElapsedTime(dbStart).TotalMilliseconds;
+                }
+                if (peer is not null && refreshed is not null)
+                {
+                    if (refreshed.State.Revision >= peer.Profile.State.Revision)
+                        peer.Profile = refreshed;
+                    if (room is not null && room.Phase == "waiting")
+                    { var seat = room.Seat(peer.Id); seat.Player = Human(peer) with { Joined = seat.Player.Joined }; room.Changed(true); Broadcast(room, NativeRoomWire.Enter(room)); Notify(); }
+                }
+                return result;
+            }
+            finally
+            {
+                holdMs = System.Diagnostics.Stopwatch.GetElapsedTime(holdStart).TotalMilliseconds;
+                _metrics?.RecordOutsideLocked(waitMs, holdMs, dbMs);
+            }
         }
     }
     public void Logout(string username)
@@ -224,11 +313,37 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
         foreach (var key in _invites.Where(i => i.Value.Expires <= now || !_rooms.ContainsKey(i.Value.RoomId)).Select(i => i.Key).ToArray()) _invites.Remove(key);
         foreach (var peer in _peers.Values.Where(p => !p.Connected && now - p.DisconnectedAt >= 120_000).ToArray())
         { if (RoomFor(peer.Id) is not null) Detach(peer.Id); _peers.Remove(peer.Id); }
+        long postMatchTtlMs = _beta.PostMatchRetentionSeconds * 1000L;
+        foreach (var (roomId, finishedAt) in _matchFinishedAt.ToArray())
+        {
+            if (now - finishedAt < postMatchTtlMs) continue;
+            if (_rooms.TryGetValue(roomId, out var finishedRoom))
+                DissolveRoom(finishedRoom, null);
+            else
+                _matchFinishedAt.Remove(roomId);
+        }
     }
     private void RemoveMatch(int roomId)
     {
+        _matchFinishedAt.Remove(roomId);
         if (_matches.Remove(roomId, out var match))
             match.Stop();
+    }
+    private void DissolveRoom(MatchRoom room, string? errorMessage)
+    {
+        var humanIds = room.Humans.Select(s => s.Player.AccountId).ToArray();
+        foreach (long accountId in humanIds)
+        {
+            _membership.Remove(accountId);
+            if (_peers.TryGetValue(accountId, out var peer) && peer.Connected)
+            {
+                if (!string.IsNullOrEmpty(errorMessage))
+                    Publish(peer, NativeRoomWire.Error(610, errorMessage));
+                Publish(peer, new(1017, []));
+            }
+        }
+        _rooms.Remove(room.Id);
+        RemoveMatch(room.Id);
     }
 
     private void Detach(long id, bool kicked = false)
@@ -239,6 +354,12 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
 
         if (room.Phase == "selecting")
         {
+            int otherWaiting = _rooms.Values.Count(r => r.Id != room.Id && r.Phase == "waiting");
+            if (otherWaiting >= _beta.MaxWaitingRooms)
+            {
+                DissolveRoom(room, "Một người chơi đã rời trong lúc chọn tank.");
+                return;
+            }
             room.End();
 
             foreach (var seat in room.Humans.Where(
@@ -278,6 +399,7 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
     private void Join(NativePeer peer, MatchRoom room, int? camp)
     {
         if (RoomFor(peer.Id) is not null) throw new InvalidOperationException("Hãy rời phòng hiện tại trước.");
+        if (room.Humans.Count() >= _beta.MaxHumansPerRoom) throw new InvalidOperationException("Phòng đã đủ số người chơi tối đa.");
         room.Add(Human(peer), camp); _membership[peer.Id] = room.Id; Broadcast(room, NativeRoomWire.Enter(room));
     }
     private void StartBattle(MatchRoom room, long now)
@@ -297,14 +419,24 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
     private void CancelSelectionOrMatch(MatchRoom room, string message)
     {
         RemoveMatch(room.Id);
+        int otherWaiting = _rooms.Values.Count(r => r.Id != room.Id && r.Phase == "waiting");
+        if (otherWaiting >= _beta.MaxWaitingRooms)
+        {
+            // Keep MaxWaitingRooms invariant strict when another room already took the waiting slot.
+            DissolveRoom(room, message);
+            return;
+        }
         room.End();
         Broadcast(room, NativeRoomWire.Error(610, message));
         Broadcast(room, new(1017, []));
         Broadcast(room, NativeRoomWire.Enter(room));
     }
 
-    public void Tick(long now, Action<Exception>? fault = null)
+    public void Tick(long now, Action<Exception>? fault = null) => _ = TickWithMetrics(now, fault);
+
+    public (double SimMs, double PresentMs) TickWithMetrics(long now, Action<Exception>? fault = null)
     {
+        double simMs = 0, presentMs = 0;
         lock (_guard)
         {
             Sweep(now); bool changed = false;
@@ -322,14 +454,27 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
                 { if (now - match.Created > 60000) { CancelSelectionOrMatch(room, "Hết thời gian chờ tải map. Phòng đã trở lại bước chờ."); changed = true; } continue; }
                 try
                 {
+                    long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
                     match.Advance(now);
+                    long t1 = System.Diagnostics.Stopwatch.GetTimestamp();
                     PublishBattle(room, match);
+                    long t2 = System.Diagnostics.Stopwatch.GetTimestamp();
+                    double mSim = System.Diagnostics.Stopwatch.GetElapsedTime(t0, t1).TotalMilliseconds;
+                    double mPres = System.Diagnostics.Stopwatch.GetElapsedTime(t1, t2).TotalMilliseconds;
+                    simMs += mSim;
+                    presentMs += mPres;
+                    _metrics?.RecordMatchTick(mSim + mPres);
+                    if (match.World?.Match?.Finished == true)
+                    {
+                        if (_matchFinishedAt.TryAdd(room.Id, now)) changed = true;
+                    }
                 }
                 catch (Exception e) when (e is not OutOfMemoryException)
                 { fault?.Invoke(e); CancelSelectionOrMatch(room, "Trận thử đã dừng do lỗi xử lý. Phòng được đưa về bước chờ; dữ liệu tài khoản được giữ nguyên."); changed = true; }
             }
             if (changed) Notify();
         }
+        return (simMs, presentMs);
     }
     private void RefillCoopBots(MatchRoom room)
     {
@@ -410,8 +555,10 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
                 {
                     int type = r.U8(), mode = r.U8(); r.Id(); int password = r.Id(); string name = r.String(240); r.Id(); r.End();
                     if (type == 4 || password != 0 || mode is < 1 or > 255) throw new ArgumentException("Phòng PvE hoặc mật khẩu chưa chuyển xong.");
+                    if (_maintenance.Enabled) throw new InvalidOperationException(_maintenance.Snapshot().Reason);
                     if (RoomFor(p.Id) is not null) throw new InvalidOperationException("Hãy rời phòng hiện tại trước.");
-                    if (_rooms.Count >= 128) throw new InvalidOperationException("Máy chủ đã đủ phòng.");
+                    if (_rooms.Values.Count(rm => rm.Phase == "waiting") >= _beta.MaxWaitingRooms || _rooms.Count >= _beta.MaxWaitingRooms + _beta.MaxActiveMatches)
+                        throw new InvalidOperationException("Máy chủ đang đủ phòng chờ.");
                     int id; do { id = RandomNumberGenerator.GetInt32(100000, 1000000); } while (_rooms.ContainsKey(id));
                     var setup = p.Profile.State.BotSetup; setup.Validate();
                     var room = new MatchRoom(id, string.IsNullOrWhiteSpace(name) ? "Phòng chơi cùng" : name, setup.MapId, setup.Mode == "test" ? 1 : 3, 2, p.Id)
@@ -456,6 +603,9 @@ public sealed class NativeRooms(IPlayerProfiles profiles, IContentRepository cat
             case 610:
                 {
                     int type = r.U8(); r.End(); var room = NeedRoom(p); if (type != room.RoomType) throw new ArgumentException("Loại phòng đã thay đổi.");
+                    if (_maintenance.Enabled) throw new InvalidOperationException(_maintenance.Snapshot().Reason);
+                    if (_rooms.Values.Count(IsActivePlayingRoom) >= _beta.MaxActiveMatches)
+                        throw new InvalidOperationException("Máy chủ đang đủ trận hoạt động. Vui lòng thử lại sau.");
                     if (room.AutoFillAllyBots) RefillCoopBots(room);
                     room.Begin(p.Id, now); Broadcast(room, NativeRoomWire.Selection(room, now)); Notify(); break;
                 }

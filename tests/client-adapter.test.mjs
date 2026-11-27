@@ -58,7 +58,7 @@ assert.equal(latest.accountId,accountId);assert.equal(latest.meta.tanks.find(t=>
 await client.createRoom();assert.equal(latest.play.phase,'room');assert.equal(latest.multiplayer.room.seats.length,10);
 await client.startMatch();assert.equal(latest.play.phase,'selecting');
 await client.selectTank(10000077);assert.equal(latest.play.selection.selectedTankId,10000077);
-await assert.rejects(client.confirmTank(),/đang chuyển tiếp/,'unported battle cannot emit a fake start');
+await assert.rejects(client.confirmTank(),/đang chuyển tiếp|Phòng đấu bot hỗ trợ tối đa 5v5/,'unported battle cannot emit a fake start');
 await client.leaveRoom();assert.equal(latest.play.phase,'lobby');
 await client.createRoom();assert.equal(latest.play.phase,'room');
 await client.leaveRoom();assert.equal(latest.play.phase,'lobby','second native room needs no game restart');

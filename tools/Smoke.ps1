@@ -35,7 +35,8 @@ $dotnet=(Get-Command dotnet).Source
 $serverDll=Join-Path $serverOutput 'BangBang.Server.dll'
 $testDll=Join-Path $checksOutput 'BangBang.Checks.dll'
 $contentRoot=Join-Path $projectRoot 'src\BangBang.Server'
-$arguments=@('"'+$serverDll+'"','--urls',$url,'--contentRoot','"'+$contentRoot+'"','--BangBang:DataRoot','"'+(Join-Path $runRoot 'data')+'"')
+$arguments=@('"'+$serverDll+'"','--urls',$url,'--contentRoot','"'+$contentRoot+'"','--BangBang:DataRoot','"'+(Join-Path $runRoot 'data')+'"','--BangBang:Proxy:RequireHttpsInProduction','false')
+if(!$Postgres){$arguments+=@('--environment','Development')}
 $serverProcess=Start-Process -FilePath $dotnet -ArgumentList $arguments -WorkingDirectory $projectRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runRoot 'server.out') -RedirectStandardError (Join-Path $runRoot 'server.err')
 try {
     $ready=$false
