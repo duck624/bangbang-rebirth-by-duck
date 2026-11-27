@@ -36,3 +36,7 @@ client/import-manifest.json
 *.dmp
 *.zip
 *.7z
+
+# Python operator-tool caches (never release artifacts).
+**/__pycache__/
+*.py[cod]

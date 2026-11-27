@@ -49,13 +49,15 @@ Internet (HTTPS 443 / HTTP 80 -> tự động chuyển HTTPS)
 
 ## 3. Đóng gói asset trên máy build & xác minh trên Linux VPS
 
+Cập nhật 28/11/2026: dùng [BETA-RELEASE-PERFORMANCE.md](BETA-RELEASE-PERFORMANCE.md) cho gói manifest + full-skin tool cùng full SHA và collector metric nội bộ. Exporter nay luôn rehash trực tiếp, cần Python3.10+; `-RehashClient` chỉ giữ để tương thích lệnh cũ. Có chế độ metadata-only, không thay việc xác minh đủ payload trên VPS.
+
 ### Bước 1 — Xuất gói asset sạch (trên máy Windows dev)
 ```powershell
 Set-Location -LiteralPath 'D:\source game\BangBang-CSharp'
-$sha = (git rev-parse --short HEAD).Trim()
+$sha = (git rev-parse HEAD).Trim()
 .\tools\Export-BetaAssets.ps1 -OutputDir "D:\releases\bangbang-assets-$sha"
 # Script luôn kiểm tồn tại + kích thước và xuất đầy đủ SHA-256 cho toàn bộ file trong content/ và client/import-manifest.json (cả html5/ lẫn rez/).
-# Thêm -RehashClient nếu muốn tính lại SHA-256 trực tiếp trên Windows trước khi gửi lên VPS.
+# SHA-256 luôn được tính lại trực tiếp cho mọi file; không tin checksum cũ mà bỏ qua rehash.
 ```
 
 Chuyển thư mục `bangbang-assets-<sha>` lên VPS (ví dụ `/srv/bangbang/assets/<sha>`) và trỏ symlink `/srv/bangbang/assets/current -> /srv/bangbang/assets/<sha>` với quyền chỉ đọc cho user container (`chmod -R a+rX`).
@@ -91,7 +93,7 @@ chmod 600 .env
 
 Build và chạy stack:
 ```sh
-export GIT_SHA="$(git rev-parse --short HEAD)"
+export GIT_SHA="$(git rev-parse HEAD)"
 export BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 docker compose build --pull
 docker compose up -d

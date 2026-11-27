@@ -1,3 +1,5 @@
+> **Công cụ bàn giao beta (28/11/2026, local chưa push):** [gói release, full skin, rollback và đo metric](docs/BETA-RELEASE-PERFORMANCE.md); giữ admin nội bộ và không tự deploy. Nhánh `feat/beta-release-performance`.
+
 > **Icon kỹ năng đổi nhánh (28/11/2026):** đã sửa tra icon HUD và giữ icon cùng ô cho 18 nhánh chưa có ảnh riêng. Phạm vi kiểm 91 tank/323 skin và giới hạn kiểm trực tiếp ghi tại [SKILL-ICONS.md](docs/SKILL-ICONS.md).
 
 > **Điểm bắt đầu hiện tại (25/11/2026):** [tổng quan kỹ thuật](docs/TECHNICAL-OVERVIEW.md), [công việc tiếp theo](docs/NEXT-STEPS.md), [quy chuẩn gửi code để chủ dự án tự dán](docs/COPY-PASTE-CODE-RULES.md). Các mốc bên dưới là lịch sử với phạm vi nghiệm thu riêng; AI đã có code mới hơn phần giới thiệu cũ.

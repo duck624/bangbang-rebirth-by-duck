@@ -1,3 +1,15 @@
+# VERIFIED 28/11/2026 — beta release tooling and metric reports
+
+User authorized committing/merging icon fix then local work on SA items1/2. Icon0587f4a7a2e6a9dcb35802602500adc5bd5026bf fast-forward merged to main and PUSHED main+fix/skill-recast-icons after exact user confirmation. Auto-review initially rejected ambiguous push approval; user subsequently explicitly selected approval. Remote refs verified at0587. New branch feat/beta-release-performance must NOT be pushed or merged without further authorization. User will send handoff to SA; do not message their chat or deploy VPS.
+
+Tools/docs only: release_assets.py rehashes every exported runtime file and validates old import SHA, optional manifest-only; Prepare-BetaRelease publishes same-HEAD full-skin CLI and SHA-bound manifests/archive/source-review patch; owner-run grant wrapper ported from SA with exact Git/image/actual-bind-asset guards preserved. Read-only collector uses existing internal admin metrics, numeric allowlist, window percentiles never averaged, counter reset segments, queue/socket/CPU/RAM/room/human/bot snapshots, no new endpoint/DB/runtime/asset bytes. New maintenance recovery tests are mocks; no grants on real users. Bulk grant and un-reproduced beta fixes remain deferred.
+
+Acceptance:11 Python operator tests PASS;13 grant orchestration scenarios PASS; real published CLI on isolated SQLite canonical323 firstAdded322/secondAdded0, preserved other data. Test-Performance PASS actual loopback two rooms/two humans/two bots with6samples/10s, final .run/performance-496d3dce2bcc4ca8b87945d2855a48cd; no visual/VPS10human/load claim. Initial test runner quoting of paths with spaces corrected; no gameplay workaround. Full Smoke PASS2837 C# plus new Python/Node/account/session/restart/native89tank/23map at .run/smoke-7549ec90a45a41e2872e7f2a43a48030,0 build warnings/errors, isolated SQLite only. Actual inventory22050files/imported21726/3308741210bytes hashed. All owned test servers stopped by runners.
+
+Next: prepare fresh artifacts/beta-<HEADSHA> with Prepare-BetaRelease, verify bundle hashes and release completeness, then give user local docs/package links and both SHAs. Do NOT push this feature, deploy, send to SA, or alter personal DB. Read docs/BETA-RELEASE-PERFORMANCE.md and docs/FULL-SKINS-TOOL.md. Previous historical checkpoints below.
+
+---
+
 # VERIFIED 28/11/2026 — skill icon repair
 
 Branch fix/skill-recast-icons from f2410ea, currently local/uncommitted. User authorized auditing all tanks and one isolated browser game window. C# FE override only: register final merged skill icon descriptors (63 broken resource joins), 18 explicit same-slot source icon aliases across 7 tank families, loader cached per HUD. Vendor/Python/art bytes and gameplay/DB unchanged. Tests: 91 kits, 323 ready skin appearances, 1483 visible slot/branch cases, 672 unique icon files SHA; all 672 independently decoded with nonempty alpha and correct size. Full Smoke PASS2837 C# plus Node/account/UI/icon/native89tank/23map/session/restart at .run/smoke-701753e1bd094c02a2e5e0c31fbf8cce, 0 build warnings/errors, isolated SQLite only (no new PG claim).

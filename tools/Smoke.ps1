@@ -57,6 +57,10 @@ try {
     if($LASTEXITCODE -ne 0){throw ('Native match UI failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/skill-icons.test.mjs') $projectRoot 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'skill-icons.log')
     if($LASTEXITCODE -ne 0){throw ('Skill icon audit failed; inspect '+$runRoot)}
+    & python (Join-Path $projectRoot 'tests/release-performance.test.py') 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'release-performance.log')
+    if($LASTEXITCODE -ne 0){throw ('Release/performance tools failed; inspect '+$runRoot)}
+    & python (Join-Path $projectRoot 'tests/full-skins-orchestration.test.py') 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'full-skins-orchestration.log')
+    if($LASTEXITCODE -ne 0){throw ('Skin orchestration failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/native-survival.test.mjs') $projectRoot 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'native-survival.log')
     if($LASTEXITCODE -ne 0){throw ('Survival reducer failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests\client-adapter.test.mjs') $projectRoot $url 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'client-adapter.log')
