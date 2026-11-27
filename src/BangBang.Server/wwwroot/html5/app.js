@@ -1,5 +1,7 @@
 import { M81337Connection as M8Connection } from './csharp_connection.js?v=pre-match-20261123';
-import { M8BattleAssets } from './m8_assets.js';
+import { M8BattleAssets, M8UIAssets } from './m8_assets.js';
+import { M7Assets } from './m7_assets.js';
+import { installSourceSkillIconLoader } from './csharp_skill_icons.js';
 import { M8UI } from './csharp_ui.js?v=native-pre-match-20261124';
 import { BattleView } from './battle_view.js';
 import { NATIVE_TANK_IDS } from './m6_control_contract.js';
@@ -8,6 +10,7 @@ const byId = id => document.getElementById(id);
 let catalog = {}, assets = {}, lastState = null;
 let renderingKey = '', hallKey = '', rosterKey = '', sceneKey = '', settingsKey = '';
 let queuedState = null, renderTimer = null;
+installSourceSkillIconLoader(M7Assets, M8UIAssets);
 const battleAssets = new M8BattleAssets();
 let battleView = null, outsideUI = null;
 // Keep the accepted battle DOM independent of the replaced outside shell.
