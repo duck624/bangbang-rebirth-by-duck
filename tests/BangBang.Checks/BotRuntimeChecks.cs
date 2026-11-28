@@ -143,6 +143,28 @@ static class BotRuntimeChecks
             wallBot.Motion is null,
             "bot runtime: executor rechecks wall collision");
 
+        // Explicit game presets must reach the real runtime, not just the UI.
+        foreach (var (preset, delay) in new[]
+        {
+            (SourcePvpBotDifficulty.Normal, 153),
+            (SourcePvpBotDifficulty.Hard, 90)
+        })
+        {
+            var tunedWorld = World();
+            var tunedStrategy = new ProbeStrategy();
+            var tunedRuntime = new SourcePvpBotRuntime(tunedWorld, 1, new(tunedWorld.Map),
+                tunedStrategy, (min, _) => min, preset);
+            long tunedStart = tunedWorld.Now;
+            tunedRuntime.Tick();
+            tunedWorld.Advance(tunedStart + delay - 1); tunedRuntime.Tick();
+            check(tunedStrategy.SeenCounts.Count == 0,
+                $"bot tuning {preset.Name}: no decision before tuned deadline");
+            tunedWorld.Advance(tunedStart + delay); tunedRuntime.Tick();
+            check(tunedStrategy.SeenCounts.Count == 1,
+                $"bot tuning {preset.Name}: real runtime reacts at shorter deadline");
+            tunedRuntime.Stop();
+        }
+
         var world = World();
         var bot = world.Actor(1)!;
         var strategy = new ProbeStrategy();

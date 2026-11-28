@@ -15,6 +15,7 @@ public sealed class SourceBattleArena
     public IReadOnlyDictionary<uint, ObjectAddedFact> Objects => _objects;
     public SourceBattleMap Map { get; private set; }
     public SourceCombatData Data { get; }
+    public double MapTurretProjectileSpeedMultiplier { get; }
     public SourceControlRules Controls { get; }
     private readonly List<SourceActorState> _actors;
     private readonly Dictionary<int, SourceActorState> _byId;
@@ -33,11 +34,14 @@ public sealed class SourceBattleArena
     private long _damageEventSerial;
     internal IReadOnlySet<string> LiveAttackKeys => _flights.Values.Select(f => f.AttackKey).ToHashSet();
     public SourceBattleArena(SourceBattleMap map, SourceCombatData data, IReadOnlyList<SourceActorInfo> infos, long now,
-        Func<SourceActorState, SourceBattleKit> script, Func<double> random, Func<SourceBattleArena, SourceMatchController>? match = null)
+        Func<SourceActorState, SourceBattleKit> script, Func<double> random, Func<SourceBattleArena, SourceMatchController>? match = null, double mapTurretProjectileSpeedMultiplier = 1)
     {
         if (map.Id != 101 && match is null) throw new UnresolvedFormulaException("Bộ điều khiển PK/PvE của map này chưa được chuyển; không dùng luật map thử thay thế.");
         if (infos.Count < 2 || infos.Select(a => a.ObjectId).Distinct().Count() != infos.Count || infos.Select(a => a.AccountId).Distinct().Count() != infos.Count)
             throw new ArgumentException("Danh sách tank trong trận không hợp lệ.");
+        if (!double.IsFinite(mapTurretProjectileSpeedMultiplier) || mapTurretProjectileSpeedMultiplier <= 0)
+            throw new ArgumentOutOfRangeException(nameof(mapTurretProjectileSpeedMultiplier));
+        MapTurretProjectileSpeedMultiplier = mapTurretProjectileSpeedMultiplier;
         _definition = map.Definition; _initialActors = infos.ToArray(); _kitFactory = script;
         Map = map; Data = data; Controls = new(data); Now = now; Random = random;
         _actors = infos.Select(info => new SourceActorState(this, info)).ToList(); Actors = _actors.AsReadOnly(); _byId = _actors.ToDictionary(a => a.Id);

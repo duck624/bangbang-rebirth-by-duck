@@ -260,7 +260,8 @@ public sealed class NativeBattleSession
                     arena,
                     _map.Script!.Flags,
                     _map.Script.Portals,
-                    installObjects: true));
+                    installObjects: true),
+            mapTurretProjectileSpeedMultiplier: SourceBattleBalance.MapTurretProjectileSpeedMultiplier);
 
         var bots = CreateBots(world, _botDifficulty);
         world.Drain();

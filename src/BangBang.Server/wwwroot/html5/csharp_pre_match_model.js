@@ -27,7 +27,7 @@ export const LEGACY_BOT_TANKS = [
 export const FLOW_GROUPS = ['Tất cả', 'PK', 'Phá trụ', 'Chiếm cứ điểm', 'Sinh Tử', 'Hộ tống'];
 export const BOT_DIFFICULTIES = [
   { id: 'easy', label: 'Dễ (phản ứng chậm hơn)' },
-  { id: 'normal', label: 'Vừa (chuẩn nguồn)' },
+  { id: 'normal', label: 'Vừa' },
   { id: 'hard', label: 'Khó (phản ứng nhanh & ngắm chuẩn)' }
 ];
 export const TANK_GROUPS = [{ id: 4, label: 'Tất cả' }, { id: 1, label: 'Tấn công' }, { id: 2, label: 'Phòng thủ' }, { id: 3, label: 'Hỗ trợ' }];

@@ -1,3 +1,17 @@
+# VERIFIED 28/11/2026 — bot difficulty and map turret flight tuning
+
+Current branch feat/bot-difficulty-tuning, created from local 0a8692bf00b71010a4aee6e222ce1756f1950e78. User authorized direct local edits: strengthen Normal/Hard and reduce map turret projectile flight speed by 35%. Changes saved but UNCOMMITTED. Do not push/merge/package/deploy or message SA without a new request. Earlier release tooling package remains unchanged and does not include these edits.
+
+Runtime: Easy unchanged 1.45/1.80; Normal reaction/aim 0.85/0.80, Hard 0.50/0.30, propagated by native session to ally/enemy bots. No stat/CD/tick/vision buffs. Optional runtime calls without preset keep raw Python reaction cadence for source regression; live sessions pass explicit chosen preset. UI Normal label is now Vừa (removed misleading source-standard label).
+
+Map turrets: SourceBattleBalance constant 0.65 injected into every native arena; only map NPC Type 4 FireTurret uses it. Actual physical speed and wire/reconnect snapshots reduced; same firing interval, damage, range, aim and homing policy. Free-shot miss result waits for its longer flight; existing homing refresh preserved. Tank/summoned turret shots retain source speed. Source-only arenas default 1 and golden fixtures are untouched. No DB/schema/env/art/vendor-asset changes; one FE preset label only.
+
+Acceptance: full tools/Smoke.ps1 exit 0, result PASS at .run/smoke-19fdff552b81483cbcac736b1e5718c1/result.json; ALL 3087 CHECKS PASSED, both builds 0 warning/error. Includes 25 real turret templates / 241 new assertions, explicit bot runtime deadlines/aim and native arena binding, Node/Python/UI/icon/account/persistence restart/native 91 kits across 89 matches/session lifecycle/23 native map cycles. Real collision tested: later hit at 0.65 speed, same first-hit damage and firing interval, reconnect speed and same-template tank shots unchanged. Headless isolated SQLite only; no browser pixel, live feel, PostgreSQL, VPS or load acceptance. Owned smoke server cleaned by runner.
+
+Read docs/BOT-AND-TURRET-TUNING.md. User can restart local backend, reload page and create a NEW match to playtest Normal/Hard and turret dodging. Old SA artifact artifacts/beta-0a8692bf00b71010a4aee6e222ce1756f1950e78 is an earlier immutable package, not a package for this balance change. Future authorized release needs a fresh SHA-bound build/manifest.
+
+---
+
 # VERIFIED 28/11/2026 — beta release tooling and metric reports
 
 User authorized committing/merging icon fix then local work on SA items1/2. Icon0587f4a7a2e6a9dcb35802602500adc5bd5026bf fast-forward merged to main and PUSHED main+fix/skill-recast-icons after exact user confirmation. Auto-review initially rejected ambiguous push approval; user subsequently explicitly selected approval. Remote refs verified at0587. New branch feat/beta-release-performance must NOT be pushed or merged without further authorization. User will send handoff to SA; do not message their chat or deploy VPS.

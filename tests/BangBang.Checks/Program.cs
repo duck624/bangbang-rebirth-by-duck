@@ -55,6 +55,7 @@ if (args.Length > 1 && args[1] == "--map-rules") { MapRuleChecks.Run(Path.GetFul
 if (args.Length > 1 && args[1] == "--final-twelve") { FinalTwelveKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--twenty-batch")
 { TwentyBatchKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--turret-balance") { TurretBalanceChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 BotSetupChecks.Run(Check);
 BotBattleParticipantsChecks.Run(
     Path.GetFullPath(args.Length > 0 ? args[0] : "."),
@@ -263,6 +264,7 @@ if (args.Length > 0) CombatMathChecks.Run(Path.GetFullPath(args[0]), Check);
 if (args.Length > 0)
 {
     MapRuleChecks.Run(Path.GetFullPath(args[0]), Check);
+    TurretBalanceChecks.Run(Path.GetFullPath(args[0]), Check);
     MapCombatChecks.Run(Path.GetFullPath(args[0]), Check);
     MapNextChecks.Run(Path.GetFullPath(args[0]), Check);
     MapLastChecks.Run(Path.GetFullPath(args[0]), Check);

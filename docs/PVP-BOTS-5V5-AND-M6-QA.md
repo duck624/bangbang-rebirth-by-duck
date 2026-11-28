@@ -1,3 +1,5 @@
+> Cập nhật28/11/2026: theo yêu cầu chủ dự án, Vừa đổi thành0,85/0,80 và Khó0,50/0,30 (reaction/aim error). Bảng hệ số và nghiệm thu25/11 bên dưới là lịch sử. Xem [cân chỉnh bot/đạn trụ mới](BOT-AND-TURRET-TUNING.md).
+
 # Bang Bang Rebirth — Báo cáo hoàn thiện PvP Bot 91 Tank, Phòng 2v2–5v5, Độ Khó & Sửa Lỗi Ngoại Hình M6
 
 Ngày cập nhật: **25/11/2026**  

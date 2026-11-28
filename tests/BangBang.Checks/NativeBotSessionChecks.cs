@@ -154,6 +154,8 @@ static class NativeBotSessionChecks
             session.Loaded(hostId, 0, 100);
             var entered = session.Enter(hostId, 1200);
             var world = session.World!;
+            check(world.MapTurretProjectileSpeedMultiplier == .65,
+                "native battle uses the live map-turret speed balance");
             int humanActor = session.ActorId(hostId);
 
             int botActor = world.Actors.Single(actor =>

@@ -1,3 +1,5 @@
+> **Cân chỉnh local28/11/2026:** [bot Vừa/Khó mạnh hơn và đạn trụ map bay chậm35%](docs/BOT-AND-TURRET-TUNING.md). Chưa push hoặc đóng gói cân chỉnh này.
+
 > **Công cụ bàn giao beta (28/11/2026, local chưa push):** [gói release, full skin, rollback và đo metric](docs/BETA-RELEASE-PERFORMANCE.md); giữ admin nội bộ và không tự deploy. Nhánh `feat/beta-release-performance`.
 
 > **Icon kỹ năng đổi nhánh (28/11/2026):** đã sửa tra icon HUD và giữ icon cùng ô cho 18 nhánh chưa có ảnh riêng. Phạm vi kiểm 91 tank/323 skin và giới hạn kiểm trực tiếp ghi tại [SKILL-ICONS.md](docs/SKILL-ICONS.md).

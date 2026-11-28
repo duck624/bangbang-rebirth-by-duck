@@ -239,9 +239,21 @@ static class BotCoopRoomChecks
 
         check(
             hardReaction.NextNoticeAt < normalReaction.NextNoticeAt &&
-            normalReaction.NextNoticeAt == 1200 &&
+            normalReaction.NextNoticeAt == 1170 && hardReaction.NextNoticeAt == 1100 &&
             normalReaction.NextNoticeAt < easyReaction.NextNoticeAt,
-            "bot difficulty: reaction cadence scales strictly Hard < Normal (exact) < Easy");
+            "bot difficulty: reaction cadence scales strictly Hard < tuned Normal < Easy");
+
+        var stationary = new SourcePvpBotTargetObservation(2, 0, new(300, 300),
+            new(0, 0), 1, 100, 1000, false, false, true, false, false, false);
+        MapPoint Aim(double errorScale) => SourcePvpBotLegacyAim.Sample(new(0, 0, 1000, 1000),
+            new(100, 300), stationary, (low, _) => low, (mean, sigma) => mean + sigma * errorScale);
+        check(Math.Abs(Aim(SourcePvpBotDifficulty.Normal.AimErrorScale).Y - 300) < Math.Abs(Aim(1).Y - 300),
+            "bot tuning: normal source aim has less perpendicular error than legacy");
+        check(Math.Abs(Aim(SourcePvpBotDifficulty.Hard.AimErrorScale).Y - 300) < Math.Abs(Aim(.45).Y - 300),
+            "bot tuning: hard source aim is more accurate than the former hard preset");
+        check(SourcePvpBotDifficulty.Parse(null) == SourcePvpBotDifficulty.Normal &&
+              SourcePvpBotDifficulty.Parse("normal") == SourcePvpBotDifficulty.Normal,
+            "bot tuning: saved/default normal selects tuned preset without changing stored keys");
 
         var coop2v2 = new MatchRoom(655703, "2v2 Hard", 19, 3, 2, peers[0].Id)
         {

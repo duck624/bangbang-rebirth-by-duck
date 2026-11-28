@@ -10,8 +10,8 @@ public sealed record SourcePvpBotDifficulty(
     double AimErrorScale)
 {
     public static SourcePvpBotDifficulty Easy { get; } = new("easy", 1.45, 1.8);
-    public static SourcePvpBotDifficulty Normal { get; } = new("normal", 1.0, 1.0);
-    public static SourcePvpBotDifficulty Hard { get; } = new("hard", 0.65, 0.45);
+    public static SourcePvpBotDifficulty Normal { get; } = new("normal", 0.85, 0.80);
+    public static SourcePvpBotDifficulty Hard { get; } = new("hard", 0.50, 0.30);
 
     public static bool IsValid(string? value) =>
         value is "easy" or "normal" or "hard";

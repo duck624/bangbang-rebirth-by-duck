@@ -41,9 +41,11 @@ public sealed class SourcePvpBotRuntime
         ArgumentNullException.ThrowIfNull(strategy);
         ArgumentNullException.ThrowIfNull(randomIntInclusive);
 
+        // A caller without a preset retains the raw Python cadence for source
+        // comparisons; native matches always supply the selected difficulty.
         _reaction = new(
             () => SourcePvpBotPerceptionFrame.Empty,
-            (difficulty ?? SourcePvpBotDifficulty.Normal).ReactionScale);
+            difficulty?.ReactionScale ?? 1d);
 
         _arena = arena;
         _actor = arena.Actor(botId)

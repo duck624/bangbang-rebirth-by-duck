@@ -171,9 +171,18 @@ public sealed class SourceMapObjectKit : SourceBattleKit
         if (_turretTarget != target.Actor.Life) { _turretTarget = target.Actor.Life; _turretHits = 0; }
         _nextShot = now + _shotInterval; var shot = new SourceTurretShot(++_shotSerial);
         var raw = Self.BaseStat("iAttack") * (_turretHits >= 5 ? SourceDecimal.Parse("1.2") : 1);
-        var flight = Arena.Shoot(Self, _shotSkill, Self.Position, target.Position, raw, "physical", basic: true, throughWalls: true, target: _shotSkill == 301 ? target.Actor : null);
-        if (flight is not null) flight.TurretShot = shot;
-        Arena.Schedule(now + _shotLifetime, new KitTickEvent(Self.Id, new TurretResult(shot)));
+        var flight = Arena.Shoot(Self, _shotSkill, Self.Position, target.Position, raw, "physical", basic: true, throughWalls: true, target: _shotSkill == 301 ? target.Actor : null, speedMultiplier: Arena.MapTurretProjectileSpeedMultiplier);
+        long resultAt = now + _shotLifetime;
+        if (flight is not null)
+        {
+            flight.TurretShot = shot;
+            // Free shots preserve range by deriving lifetime from speed. Resolve
+            // a miss only after that longer flight; homing keeps its existing
+            // chase/lifetime refresh in FlightStep without a new timeout rule.
+            if (Arena.MapTurretProjectileSpeedMultiplier != 1 && !flight.Path.Target.HasValue)
+                resultAt = Math.Max(resultAt, flight.Path.Finish);
+        }
+        Arena.Schedule(resultAt, new KitTickEvent(Self.Id, new TurretResult(shot)));
     }
     internal static bool MissileTargetPresent(SourceActorState target, long now)
     {
