@@ -1,3 +1,5 @@
+> **Quản trị beta:** [tạo5tài khoản một lượt qua SSH](docs/BETA-ACCOUNT-BATCH.md), giữ đăng kýpublictắt và khôngrestartapp. Công cụ chưa chạy trênproduction.
+
 > **PvE đang phát triển (29/11/2026):** [tiến độ, nguồn đối chiếu và các bước còn lại](docs/PVE-MAP-PORT.md). Combat từ nhánh `feat/pve-world-boss` đã merge main; chưa mở phụ bản trong game.
 
 > **Merge main29/11/2026:** combat backend201 được đưa vào main nhưng phụ bản vẫn đóng; xem [delta so VPS, guard và giới hạn nghiệm thu](docs/PVE-MAIN-MERGE-2026-11-29.md). Không deploy hoặc xuất gói trong lượt merge.

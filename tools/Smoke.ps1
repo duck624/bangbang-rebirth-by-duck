@@ -59,6 +59,8 @@ try {
     if($LASTEXITCODE -ne 0){throw ('Skill icon audit failed; inspect '+$runRoot)}
     & python (Join-Path $projectRoot 'tests/release-performance.test.py') 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'release-performance.log')
     if($LASTEXITCODE -ne 0){throw ('Release/performance tools failed; inspect '+$runRoot)}
+    & python -B (Join-Path $projectRoot 'tests/beta-account-batch.test.py') 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'beta-account-batch.log')
+    if($LASTEXITCODE -ne 0){throw ('Beta account batch tests failed; inspect '+$runRoot)}
     & python (Join-Path $projectRoot 'tests/full-skins-orchestration.test.py') 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'full-skins-orchestration.log')
     if($LASTEXITCODE -ne 0){throw ('Skin orchestration failed; inspect '+$runRoot)}
     & node --no-warnings --experimental-vm-modules (Join-Path $projectRoot 'tests/native-survival.test.mjs') $projectRoot 2>&1 | Tee-Object -LiteralPath (Join-Path $runRoot 'native-survival.log')

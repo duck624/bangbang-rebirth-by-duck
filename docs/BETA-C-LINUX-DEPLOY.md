@@ -1,3 +1,5 @@
+> **Tạo5tài khoản beta một lượt:** [BETA-ACCOUNT-BATCH.md](BETA-ACCOUNT-BATCH.md), qua endpointloopback/key hiện có, không restart app/không cấp skin; file mật khẩu riêng700/600. Chỉ chủ máy/SA chạy khi được yêu cầu.
+
 # Bang Bang Rebirth — Gói C: Bộ Chạy Linux, Asset Release & Runbook Vận Hành Beta
 
 Tài liệu triển khai và vận hành cho **Gói C** theo yêu cầu trong `BANGBANG-BETA-CODE-HANDOFF-2026-11-26.md`.
