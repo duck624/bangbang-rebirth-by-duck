@@ -82,9 +82,11 @@
 4. **Bậc 3 (4 trận mục tiêu):** lặp lại quy trình bảo trì → `safeToStop=true` → nâng `MaxTotalRooms=10`, `MaxActiveMatches=4`, `MaxConnectedPlayers=20`, `MaxActiveBots=20`, đo 15–30 phút với đa dạng map/kit.
 
 ### Quy trình Rollback (chốt theo SHA cố định, không dùng tên nhánh `main`)
-1. **Hạ bậc cấu hình (giữ nguyên image mới):** bật maintenance → chờ `safeToStop=true` → sao lưu `.env` → chỉnh lại quota trong `deploy/.env` (giữ nguyên `APP_MEM_LIMIT=1536m`, `CADDY_MEM_LIMIT=512m`, `POSTGRES_MEM_LIMIT=384m`) → recreate `app` giữ nguyên DB/volume → kiểm `/health/ready` và `/api/admin/ops/status` → tắt maintenance.
-2. **Rollback riêng phần quota (về nền BA-001 `3d6b25a`):** bật maintenance → chờ `safeToStop=true` → chuyển về image/tag xây từ SHA `3d6b25a` với cấu hình `.env` tương ứng (giữ nguyên cột `users.session_version`, giữ nguyên DB/volume và bảo toàn thu hồi phiên).
-3. **Downgrade về mốc production trước nâng cấp (`f803470195d88cc35b07cbc462bf3ea2899b6ef5`):**
+1. **Phương án ưu tiên — Hạ bậc quota ngay trên bản đã fix (khuyến nghị):**
+   - Bật maintenance (`POST /api/admin/ops/maintenance`) → chờ `safeToStop=true` trên `/api/admin/ops/status` → sao lưu `deploy/.env` → hạ quota trong `deploy/.env` về mức an toàn (vd. `MaxActiveMatches=2`, `MaxTotalRooms=6`, `MaxConnectedPlayers=10`, `MaxActiveBots=10`; giữ nguyên RAM `APP_MEM_LIMIT=1536m`, `CADDY_MEM_LIMIT=512m`, `POSTGRES_MEM_LIMIT=384m`) → recreate `app` giữ nguyên DB/volume → kiểm `/health/ready` và `/api/admin/ops/status` → tắt maintenance.
+   - Cách này giữ nguyên hoàn toàn 2 bản vá P1 chống race đăng nhập & WebSocket GATE (từ SHA `ce63754`).
+   - **Không dùng SHA `3d6b25a` làm mốc rollback an toàn**, vì `3d6b25a` chưa có 2 bản vá P1 race `session_version` ở login và WebSocket GATE.
+2. **Downgrade toàn phần về mốc production trước nâng cấp (`f803470195d88cc35b07cbc462bf3ea2899b6ef5`, chỉ khi có sự cố nghiêm trọng không thể xử lý bằng hạ quota):**
    - Bật maintenance → chờ `safeToStop=true` → dùng lại image/asset/config của đúng SHA `f803470195d88cc35b07cbc462bf3ea2899b6ef5` (giữ nguyên DB/volume).
    - **Cảnh báo bảo mật:** `f803470` không kiểm `users.session_version`, nên cookie cũ từng bị thu hồi sau khi đổi mật khẩu vẫn có thể hợp lệ nếu cùng DataProtection key ring và chưa hết hạn `8h`. Cần áp dụng phương án làm hết hiệu lực cookie đã kiểm thử trước khi mở lại lưu lượng; **không tự xoá key hoặc restore dump DB cũ như bước mặc định**.
 
