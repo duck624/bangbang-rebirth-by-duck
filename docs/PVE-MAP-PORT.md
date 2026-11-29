@@ -44,7 +44,21 @@ Trạng thái từng màn và SHA nguồn nằm ở [pve-port-progress.json](pve
 
 **Chấm điểm:** `SourcePveGrading` và `SourcePveHpLedger` khớp 2.690 ca điểm + 26 bước ngân sách HP + 4 ca input sai (2.720 checks). Giữ công thức M29, các ngưỡng/SSS, trường hợp thua, sát thương môi trường, hồi máu, quái vô hạn, con tin, đồng minh và actor đã bị gỡ. Chưa nối vào settlement/DB thật.
 
-Build các component trên đều 0 warning/error. Full Check bản gộp PASS **13.199 checks**, kèm pre-match UI contracts PASS (`.run/pve-foundation-current-checks.log`, `.run/pve-foundation-current-ui.log`). Sau lượt đó, phép nhân chỉ số PvE được ghi rõ 28 chữ số/half-even theo Decimal ambient của Python; bản thay đổi cuối đã build lại và qua 2.619 foundation checks tại `.run/pve-final-foundation.log`. Không gọi đây là một lượt full Smoke 13.199. Shared combat/PvP không đổi. Audit xác nhận 237 file Python nguyên vẹn, 154 module partial/83 pending/0 complete; số module không phải tỷ lệ game đã làm xong.
+Build các component trên đều 0 warning/error. Full Check bản gộp PASS **13.199 checks**, kèm pre-match UI contracts PASS (`.run/pve-foundation-current-checks.log`, `.run/pve-foundation-current-ui.log`). Sau lượt đó, phép nhân chỉ số PvE được ghi rõ 28 chữ số/half-even theo Decimal ambient của Python; bản thay đổi cuối đã build lại và qua 2.619 foundation checks tại `.run/pve-final-foundation.log`. Không gọi đây là một lượt full Smoke 13.199. Ở mốc component nền chưa có thay đổi shared combat/PvP. Audit mốc đó xác nhận237file Python nguyên vẹn,154module partial/83pending/0complete; số module không phải tỷ lệ game đã làm xong.
+
+## Tiếp tục 29/11/2026 — NPC và arena map201
+
+Đã lưu nền trước tại `2b91d6a` trên `feat/pve-world-boss`. Bổ sung bốn NPC1102/1109/1115/1120: chỉ số/iK đóng băng M28, laser chặn tường/nước/khiên và loạt ba phát boss có kiểm đời actor/khống chế. Bộ đối chiếu thực thi `PveNpc`/collision Python thật đạt3.757 checkpoints trên14ca vũ khí.
+
+AI map201 dùng đúng M43: cảm nhận200ms, lập kế hoạch tối đa16ứng viên mỗi800ms ở cuối bước đi, nhớ điểm thấy cuối1.800ms, tuần tra tuyến nguồn và tránh thân đồng đội.9ca/1.809trạng thái trên hình học map201 gốc khớp; cùng một kiểm guard tạo1.810checks. Bộ đi24px legacy được tách thành `SourceNpcWalkerCore`; wrapper PvP giữ guard cũ, wrapper PvE chỉ chấp nhận201.
+
+`SourceBattleArena.CreatePve201` dựng một người thật, không thêm đối thủ giả và không nới constructor PvP. `SourcePve201Controller` nối intro3s, vật thể phục kích, tháo cổng22–24 không roll đồ/ghi kill, bốn lính/boss, AI, chết/hồi sinh5s, giới hạn3mạng,900s và kết quả M29 bất biến.4kịch bản Python thực chạy arena/NPC/AI/map_objects/scoring cho52checkpoints, cùng guard/snapshot/finalization thành79checks PASS. Phần thưởng/DB/helper bị loại rõ khỏi fixture này; không gọi nó là kiểm WebSocket hoặc trận trên trình duyệt.
+
+Đã nối iK từ kit vào damage state; Daredevil dùng chung hook né đạn thường và laser tức thời, không đổi RNG/xác suất PvP. Những thay đổi shared phải qua full regression trước khi merge. Log kiểm riêng: `.run/pve-npc201-checks.log`, `.run/pve-ai201-checks.log`, `.run/pve-controller201-final.log`; build đều0warning/error.
+
+Build trợ thủ được đóng băng bằng `FrozenBuildRules.PveHelper`: giữ UUID/cấp/rank/cường hóa và năm chỉ số nguồn; cộng đủ HP, sát thương vật lý/năng lượng, hai giáp và hai xuyên giáp vào actor solo, dùng đúng điểm trợ thủ trong grading.3.830hồ sơ từ `boosters.attributes/apply_flat` đã đối chiếu, kèm kiểm không mang bonus qua PvP hoặc đổi build giữa trận. Không thêm trợ thủ thành một actor chiến đấu. Source helper fixture chỉ đọc template JSON, không mở DB.
+
+**Chưa mở map201 trong game.** Native preflight vẫn giữ nguyên. Chưa có chuyển DB/schema/FE/asset, chưa dùng tài khoản thật, chưa mở cửa sổ game, chưa đóng gói/deploy. Cần hoàn thiện build trợ thủ + room/native entry/result + transaction unlock/thưởng trước khi cho người dùng vào map. Các map khác và boss toàn server vẫn đang làm.
 
 ## Các lớp tiếp theo
 
@@ -64,4 +78,29 @@ Python offline đã ghi nhiều luật là local/provisional. Dùng đúng ngu�
 
 Ưu tiên hoàn tất một luồng phụ bản thật trước khi mở hàng loạt: NPC201/AI/vũ khí → controller201 trong arena → solo room/native entry/result → transaction progression/thưởng → kiểm WebSocket và hình. Sau đó ghép planner đã kiểm với objective/hazard/NPC từng chương2–9 và cuối cùng boss thế giới. Các planner là building block, không dùng chúng làm lý do bật 49 màn trống.
 
-Cần chú ý các guard hiện có: `SourceBattleArena` yêu cầu ít nhất2actor; chỉ thay bằng nhánh solo có controller PvE rõ ràng, không tạo đối thủ giả. `SourceMapObjects` phụ thuộc `SourcePkController` và chặn callback PvE; cần adapter nhiệm vụ riêng. Walker bot hiện giới hạn PvP; không âm thầm bỏ kiểm phạm vi rồi gọi đó là AI PvE. `SourceDamageState.PveArmorConstant` đã có ở damage rules nhưng actor PvE vẫn cần gắn đúng iK. Chưa có room/progression/reward PvE C# nào đang hoạt động.
+Guard hiện tại: constructor PvP vẫn yêu cầu ít nhất2actor; factory solo/adapter vật thể/walker201 chỉ mở đúng201. iK đã gắn vào kit NPC. Chưa có room/progression/reward PvE C# nào đang hoạt động; không thêm201 vào native allowlist trước khi hoàn thiện các lớp này.
+
+Sau khi ghép helper, đã giữ hook cuối frame cho timeout201: `BattleArena.tick` nguồn chạy `actor.update` ở mốc deadline trước khi kết thúc. Kiểm riêng cuối đạt79controllerchecks và build0warning/error. Đây là thay đổi sau lượt full Check18.844; không gọi lượt18.844 là kiểm bản helper/hook cuối.
+
+## Giao diện tích hợp bước tiếp theo
+
+Entry phải freeze từ một `PlayerProfileSnapshot`: quân hàm/tinh thể hiện có + `FrozenBuildRules.PveHelper(state, layout)`; dùng chính `build.Attributes.Score` cho `SourcePveGradingProfile.Freeze`. Factory `CreatePve201` kiểm combat/grade không lệch trợ thủ. Actor không dùng helper ở PvP và build không giữ tham chiếu item mutable.
+
+Các điểm chặn cụ thể còn lại:
+
+- `NativeRooms` lệnh600 vẫn từ chối room_type4; không bỏ guard riêng lẻ. Room solo phải giới hạn một người phe1, không bot/fake socket và không thêm địch để vượt kiểm ít nhất2người của PvP.
+- `NativeBattleSession.Preflight/MapIds` và `NativeBattleParticipants` hiện theo luồng PvP. Cần nhánh PvE rõ ràng, giữ barrier theo người thật, request khó riêng, asset/preload và snapshot intro/NPC/lives/result. Chưa xử lý `SourcePveLivesFact`/`SourcePveResultFact` trong presentation codec; không chỉ bật map201 rồi bỏ các fact đó.
+- Kết quả nguồn gửi EXIT_END1707, reward packet, settlement1708 với5bytegrade và runID. Cần chốt thưởng trước publish reply; mất kết nối/retry không được tạo run hoặc thưởng mới.
+- `PlayerState` chưa có progression PvE. Dùng transaction/owner-scoped receipt sẵn có trong `IPlayerProfiles.Execute`, không tự mở SQLite hoặc đổi provider. Theo `pve_progress.py`: mở thường theo thứ tự49màn, khó cần qua đúng màn thường; rewardV3 haichip3700002 cùng3800001/3800002/4400001/4400002/3900002/4000001, pet4300000 một lần ở201. Đầy túi phải giữ pending nguyên vẹn, không cấp nửa gói. Receipt A,B,A vẫn không lặp thưởng.
+- `pve_stamina.py` cho mua100thể lực bằng1Xu, nhưng nguồn chưa tiêu/tái tạo thể lực khi vào màn. Không tự thêm luật tiêu stamina.
+- Dùng menu/chọn/tải/kết quả PvE nguồn; override ở Server/wwwroot/html5 nếu cần. Các codec PvE JS nguồn hiện có trong client, chưa chứng minh adapter C# đầy đủ. Kiểm owner/result/return/new-match và checkpoint/reconnect trước khi mở public; kiểm hình báo trước chủ dự án.
+
+Sau201, giữ lớp data/balance/wave planner đã kiểm và port objective/NPC/hazard từng chương. World boss còn cần state/ranking/store toàn server, không dùng controller201 cho40002.
+
+## Nghiệm thu cuối đợt 29/11/2026
+
+Full `tools/Smoke.ps1` **PASS30.391checks C#/HTTP**, build0warning/error; thêm Node/Python/account/skin-icons/persistence restart/session lifecycle,91kit qua89trận native và23lượt map PvP. Kết quả: `.run/smoke-8d6534c45ffc45a2bc3927a019afdd6b/result.json`, log tổng `.run/pve-final201-smoke.log`. SQLite thử riêng; không mở UI, không test PostgreSQL/VPS/load hoặc trận PvE bằng WebSocket.
+
+Lượt Smoke đầu dừng đúng tại pin hash Daredevil cũ sau khi đã qua30.390checks. Đã chứng minh byte của cả file chỉ đổi đúng phép tách hàm dodge, Status/Slots/cast giữ nguyên, cập nhật các pin tương ứng trong `docs/skill-icon-audit.json` rồi chạy lại toàn bộ Smoke. Không bỏ/giảm assertion icon, không sửa art hay manifest runtime icon.
+
+Audit hiện tại:237module nguồn nguyên vẹn,157partial/80pending/0complete. Không có phần PvE nào được công bố hoàn thiện toàn game. Không đổi schema/DB/FE/asset/VPSenv; native allowlist và main ổn định vẫn giữ nguyên. Source original/vendor/user saves và gói SA cũ không bị sửa.

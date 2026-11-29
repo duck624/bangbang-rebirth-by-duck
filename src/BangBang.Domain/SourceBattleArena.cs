@@ -16,6 +16,7 @@ public sealed class SourceBattleArena
     public SourceBattleMap Map { get; private set; }
     public SourceCombatData Data { get; }
     public double MapTurretProjectileSpeedMultiplier { get; }
+    internal bool Pve201 { get; }
     public SourceControlRules Controls { get; }
     private readonly List<SourceActorState> _actors;
     private readonly Dictionary<int, SourceActorState> _byId;
@@ -35,18 +36,31 @@ public sealed class SourceBattleArena
     internal IReadOnlySet<string> LiveAttackKeys => _flights.Values.Select(f => f.AttackKey).ToHashSet();
     public SourceBattleArena(SourceBattleMap map, SourceCombatData data, IReadOnlyList<SourceActorInfo> infos, long now,
         Func<SourceActorState, SourceBattleKit> script, Func<double> random, Func<SourceBattleArena, SourceMatchController>? match = null, double mapTurretProjectileSpeedMultiplier = 1)
+        : this(map, data, infos, now, script, random, match, mapTurretProjectileSpeedMultiplier, null) { }
+    /// <summary>Explicit single-human factory; no fake opponent or relaxed public PvP constructor.</summary>
+    public static SourceBattleArena CreatePve201(SourceBattleMap map, SourceCombatData data, SourceActorInfo human, long now,
+        Func<SourceActorState, SourceBattleKit> script, Func<double> random, SourcePveBalance balance, SourcePveGradingProfile grading)
     {
-        if (map.Id != 101 && match is null) throw new UnresolvedFormulaException("Bộ điều khiển PK/PvE của map này chưa được chuyển; không dùng luật map thử thay thế.");
-        if (infos.Count < 2 || infos.Select(a => a.ObjectId).Distinct().Count() != infos.Count || infos.Select(a => a.AccountId).Distinct().Count() != infos.Count)
+        if (now < 0 || map.Id != 201 || human.ObjectId != 1 || !human.Human || human.Camp != 1 || human.AccountId <= 0 ||
+            human.Summon is not null || human.PveNpc is not null || human.MapNpc is not null)
+            throw new ArgumentException("Trận phụ bản phải có đúng người chơi solo hợp lệ.");
+        return new(map, data, [human], now, script, random, null, 1, new(balance, grading));
+    }
+    private SourceBattleArena(SourceBattleMap map, SourceCombatData data, IReadOnlyList<SourceActorInfo> infos, long now,
+        Func<SourceActorState, SourceBattleKit> script, Func<double> random, Func<SourceBattleArena, SourceMatchController>? match,
+        double mapTurretProjectileSpeedMultiplier, SourcePve201Setup? pve)
+    {
+        if (map.Id != 101 && match is null && pve is null) throw new UnresolvedFormulaException("Bộ điều khiển PK/PvE của map này chưa được chuyển; không dùng luật map thử thay thế.");
+        if (infos.Count < (pve is null ? 2 : 1) || infos.Select(a => a.ObjectId).Distinct().Count() != infos.Count || infos.Select(a => a.AccountId).Distinct().Count() != infos.Count)
             throw new ArgumentException("Danh sách tank trong trận không hợp lệ.");
         if (!double.IsFinite(mapTurretProjectileSpeedMultiplier) || mapTurretProjectileSpeedMultiplier <= 0)
             throw new ArgumentOutOfRangeException(nameof(mapTurretProjectileSpeedMultiplier));
         MapTurretProjectileSpeedMultiplier = mapTurretProjectileSpeedMultiplier;
         _definition = map.Definition; _initialActors = infos.ToArray(); _kitFactory = script;
-        Map = map; Data = data; Controls = new(data); Now = now; Random = random;
+        Map = map; Data = data; Controls = new(data); Now = now; Random = random; Pve201 = pve is not null;
         _actors = infos.Select(info => new SourceActorState(this, info)).ToList(); Actors = _actors.AsReadOnly(); _byId = _actors.ToDictionary(a => a.Id);
         foreach (var actor in Actors) actor.Kit = script(actor) ?? throw new UnresolvedFormulaException("Tank chưa có bộ xử lý skill.");
-        Match = match?.Invoke(this);
+        Match = pve is null ? match?.Invoke(this) : new SourcePve201Controller(this, pve);
         if (Match is null) foreach (var actor in Actors) actor.Kit.Spawn(now);
         else Match.Start(now);
     }
@@ -169,6 +183,19 @@ public sealed class SourceBattleArena
         DamageContext = actor.Life; DamageContextKey = $"{actor.Id}:{actor.Generation}:0:{NewId(2)}";
         try { cast(); } finally { DamageContext = previous; DamageContextKey = key; }
     }
+    internal void PerformPveNpcCast(SourceActorState actor, Action cast)
+    {
+        var previous = DamageContext; var key = DamageContextKey;
+        DamageContext = actor.Life; DamageContextKey = $"pve:{actor.Id}:{actor.Generation}:{++_damageEventSerial}";
+        try { cast(); } finally { DamageContext = previous; DamageContextKey = key; }
+    }
+    internal SourceActorState AddPveNpc201(SourcePveBalance balance, int template, int point, MapPoint position)
+    {
+        if (Map.Id != 201) throw new UnresolvedFormulaException("NPC201 không được spawn ở map khác.");
+        var info = SourcePveNpc201Kit.CreateInfo(Data, balance, (int)NewId(5), template, point, position);
+        var actor = new SourceActorState(this, info); actor.Kit = new SourcePveNpc201Kit(actor, balance);
+        AddActor(actor); Emit(actor.Kit.NpcSnapshot(Now)!); return actor;
+    }
     public uint NewId(int kind) => _timeline.NewId(kind);
     public void Schedule(long due, SourceBattleEvent value)
     { if (value is KitTickEvent e && e.Payload is not BorrowedSourceEvent && Actor(e.Owner)?.BorrowExecution is { } borrow) value = e with { Payload = new BorrowedSourceEvent(borrow, e.Payload, borrow.Pen, borrow.Multiplier) }; _timeline.Schedule(due, value); }
@@ -214,7 +241,7 @@ public sealed class SourceBattleArena
             {
                 case MatchTickEvent: Match?.Tick(due); break;
                 case MapNpcTickEvent: if (Match is SourcePkController npcMode) npcMode.TickNpcs(due); break;
-                case MatchStartKitsEvent: if (Match is SourcePkController pk) pk.StartKits(due); break;
+                case MatchStartKitsEvent: Match?.StartKits(due); break;
                 case UnbuffEvent e:
                     { var a = Actor(e.Target); if (a?.Buffs.GetRaw(e.Template) is { } b && b.Instance == e.Instance && b.End <= due) a.RemoveBuff(e.Template, due, true, e.Instance); break; }
                 case RespawnEvent e: Actor(e.Life.ObjectId)?.Respawn(e.Life, due); break;
@@ -237,6 +264,7 @@ public sealed class SourceBattleArena
             actor.NoelBox?.Hold(now); actor.ExpireStatLoans(now); actor.Kit.Update(now); actor.SyncSpeed(now); actor.Regenerate(now);
         }
         Match?.AfterEvents(now);
+        Match?.AfterFrame(now);
     }
     public IReadOnlyList<MapRectangle> WaterRectangles(long now)
     {

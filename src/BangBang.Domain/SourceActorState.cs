@@ -66,6 +66,7 @@ public sealed class SourceActorState
         if (info.Summon is not null) _stats = new(info.Summon.Stats);
         if (info.Crystals is not null) FrozenBuildRules.ApplyCrystals(_stats, info.Crystals);
         if (info.Military is not null) FrozenBuildRules.ApplyMilitary(_stats, info.Military);
+        if (arena.Pve201 && info.Human && info.Summon is null) info.PveHelper?.Apply(_stats, arena.Map.Id);
         Hp = MaxHp = _stats["iHp"]; Mp = checked((int)_stats.GetValueOrDefault("iMp").TruncateInt64()); Position = info.Spawn;
         _lastSpeed = checked((int)_stats["iSpeed"].TruncateInt64()); _lastInterval = checked((int)_stats["iFireInterv"].TruncateInt64()); _regenAt = arena.Now + 5000;
     }
@@ -293,6 +294,7 @@ public sealed class SourceActorState
         EnergyPenetration = Stat("iEgCtsis", now),
         PercentPenetration = Kit.PercentPenetration(Arena.Controls.AttributeBonus(ControlState(), PercentPenAttrs, now, CrystalBonus(34)), now),
         DamageImmune = Immune || Kit.DamageImmune(school, now, periodic),
+        PveArmorConstant = Kit.PveArmorConstant,
         SkillDamageMultiplier = Info.MapNpc?.SkillDamageMultiplier ?? 1,
         EscortedBombCart = Kit is SourceBombCartKit cart && cart.Escorted(now),
         PortalSafeUntil = PortalSafeUntil,

@@ -6,7 +6,8 @@ internal sealed class SourceTurretShot(int serial) { public int Serial { get; } 
 public sealed class SourceMapObjects
 {
     private readonly SourceBattleArena _arena;
-    private readonly SourcePkController _mode;
+    private readonly SourcePkController? _mode;
+    private readonly Action? _pveAmbush;
     private readonly SourceMapScript _script;
     private readonly List<SourceActorState> _nodes = [];
     private readonly IReadOnlyDictionary<int, int[]> _prerequisites;
@@ -16,11 +17,19 @@ public sealed class SourceMapObjects
     private long _airDropAt;
     private static readonly int[] Pickups = [105, 106, 412, 413, 414, 417, 418];
     public SourceMapObjects(SourceBattleArena arena, SourcePkController mode, SourceMapScript script)
+        : this(arena, mode, script, null) { }
+    internal static SourceMapObjects ForPve201(SourceBattleArena arena, SourceMapScript script, Action ambush)
     {
-        _arena = arena; _mode = mode; _script = script; _airDropAt = arena.Now + 60000;
+        if (arena.Map.Id != 201 || script.Pve is null || script.Npcs.Any(n => n.Base || n.SpiderNest != 0))
+            throw new UnresolvedFormulaException("Callback vật thể này chỉ dành cho solo map201.");
+        return new(arena, null, script, ambush);
+    }
+    private SourceMapObjects(SourceBattleArena arena, SourcePkController? mode, SourceMapScript script, Action? pveAmbush)
+    {
+        _arena = arena; _mode = mode; _pveAmbush = pveAmbush; _script = script; _airDropAt = arena.Now + 60000;
         _prerequisites = script.Npcs.SelectMany(n => (n.Unlocks ?? []).Select(id => (Child: id, Parent: (3 << 26) | n.Instance))).GroupBy(p => p.Child).ToDictionary(g => g.Key, g => g.Select(p => p.Parent).ToArray());
         // Các callback mở ổ nhện/cổng PvE phải được cung cấp bởi controller riêng, không giả làm vật cản thường.
-        if (script.Npcs.Any(n => n.SpiderNest != 0 && arena.Map.Id != 1 || n.PveGate || n.PveAmbush)) throw new UnresolvedFormulaException("Map cần callback nhiệm vụ/ổ nhện trước khi mở trận.");
+        if (script.Npcs.Any(n => n.SpiderNest != 0 && arena.Map.Id != 1 || (n.PveGate || n.PveAmbush) && pveAmbush is null)) throw new UnresolvedFormulaException("Map cần callback nhiệm vụ/ổ nhện trước khi mở trận.");
         foreach (var npc in script.Npcs.Where(n => !n.ScriptOnly))
         {
             if (npc.Hp > 0) _nodes.Add(arena.AddMapNpc(npc, a => new SourceMapObjectKit(a, this, npc)));
@@ -44,7 +53,17 @@ public sealed class SourceMapObjects
         _arena.Map.RemoveObjects(_nodes.Where(a => !a.Alive).Select(a => a.Info.MapNpc!.Rectangle));
         double draw = _arena.Random(); if (draw < .3) Drop(Pickups[Math.Min(Pickups.Length - 1, (int)(draw / .3 * Pickups.Length))], actor.Position, now);
         Explode(actor, actor.CurrentDamageCredit, now);
-        if (actor.Info.MapNpc?.SpiderNest is > 0 && _arena.Map.Id == 1) _mode.Maya!.OpenNest(actor.Info.MapNpc.SpiderNest, now);
+        if (actor.Info.MapNpc?.SpiderNest is > 0 && _arena.Map.Id == 1) _mode!.Maya!.OpenNest(actor.Info.MapNpc.SpiderNest, now);
+        if (actor.Info.MapNpc?.PveAmbush == true && !_arena.Match!.Finished) _pveAmbush?.Invoke();
+    }
+    internal void DismantlePveGate(int instance, long now)
+    {
+        if (_pveAmbush is null) throw new InvalidOperationException("Thiếu controller phụ bản.");
+        var gate = _nodes.Single(n => n.Info.MapNpc!.Instance == instance);
+        // Dismantling is not a kill: no reward/drop, damage or linked callback.
+        _arena.Emit(new HpFact(gate.Id, 0, 0, gate.Id, false));
+        gate.DespawnMapObject(now);
+        _arena.Map.RemoveObjects(_nodes.Where(a => !a.Alive).Select(a => a.Info.MapNpc!.Rectangle));
     }
     private void Explode(SourceActorState source, ActorLife? credit, long now)
     {
@@ -63,7 +82,7 @@ public sealed class SourceMapObjects
     {
         var bases = _nodes.Where(n => n.Info.MapNpc?.Base == true).ToDictionary(n => n.Camp);
         if (!bases.ContainsKey(1) || !bases.ContainsKey(2)) throw new InvalidOperationException("Thiếu căn cứ của một phe.");
-        _mode.Finish(now, bases[1].Hp / bases[1].MaxHp, bases[2].Hp / bases[2].MaxHp);
+        _mode!.Finish(now, bases[1].Hp / bases[1].MaxHp, bases[2].Hp / bases[2].MaxHp);
     }
     private void Drop(int template, MapPoint pos, long now)
     {

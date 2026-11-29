@@ -61,6 +61,14 @@ if (args.Length > 1 && args[1] == "--pve-waves") { PveChapterOneWaveChecks.Run(P
 if (args.Length > 1 && args[1] == "--pve-grading") { PveGradingChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--pve-mission") { PveAmbushMissionChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--pve-chapter-waves") { PveChapterWaveChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--pve-npc201") { PveNpc201Checks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--pve-ai201") { PveNpc201AiChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--pve-controller201") { Pve201ControllerChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--pve-helper") { PveHelperChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+PveHelperChecks.Run(Path.GetFullPath(args.Length > 0 ? args[0] : "."), Check);
+Pve201ControllerChecks.Run(Path.GetFullPath(args.Length > 0 ? args[0] : "."), Check);
+PveNpc201AiChecks.Run(Path.GetFullPath(args.Length > 0 ? args[0] : "."), Check);
+PveNpc201Checks.Run(Path.GetFullPath(args.Length > 0 ? args[0] : "."), Check);
 PveChapterWaveChecks.Run(Path.GetFullPath(args.Length > 0 ? args[0] : "."), Check);
 PveAmbushMissionChecks.Run(Path.GetFullPath(args.Length > 0 ? args[0] : "."), Check);
 PveGradingChecks.Run(Path.GetFullPath(args.Length > 0 ? args[0] : "."), Check);

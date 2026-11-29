@@ -40,7 +40,7 @@ public sealed record SourceStockState(int Slot, int Count, long NextCharge);
 internal interface ISourceActorHold { void Hold(long now); }
 public sealed record SourceSummonInfo(int Template, int Owner, IReadOnlyDictionary<string, SourceDecimal> Stats, int BorrowSerial = 0);
 public sealed record SourceActorInfo(int ObjectId, long AccountId, string Name, int TankId, int TankLevel, int Camp, MapPoint Spawn,
-    int Strengthen = 0, bool Human = true, IReadOnlyList<FrozenAttribute>? Crystals = null, MilitaryBuild? Military = null, SourceSummonInfo? Summon = null, int SpawnIndex = 0, SourceMapNpc? MapNpc = null, SourceObjectiveDefinition? Objective = null, SourceRobotDefinition? Robot = null, SourceWindDefinition? Wind = null, int ExternalId = 0);
+    int Strengthen = 0, bool Human = true, IReadOnlyList<FrozenAttribute>? Crystals = null, MilitaryBuild? Military = null, SourceSummonInfo? Summon = null, int SpawnIndex = 0, SourceMapNpc? MapNpc = null, SourceObjectiveDefinition? Objective = null, SourceRobotDefinition? Robot = null, SourceWindDefinition? Wind = null, int ExternalId = 0, SourcePveNpcInfo? PveNpc = null, SourcePveHelperBuild? PveHelper = null);
 public sealed class SourceFlight(uint id, SourceActorState owner, SourceProjectilePath path, SourceDecimal raw, string school, bool basic, SourceDecimal power)
 {
     public uint Id { get; } = id;
@@ -112,6 +112,8 @@ public abstract class SourceBattleKit(SourceActorState actor)
     public virtual SourceDecimal LimitHit(string key, SourceDecimal amount, long now) => amount;
     public virtual SourceDecimal AdjustCombatStat(string key, SourceDecimal value, long now) => value;
     public virtual bool EffectsBlocked => Self.Stasis || Self.DraculaRitual is not null || Self.CaoCaoHostage is not null;
+    public virtual SourceDecimal PveArmorConstant => 300;
+    public virtual bool AvoidInstantProjectile(long now) => false;
     public virtual bool DamageImmune(string school, long now, bool periodic) => false;
     internal virtual void BorrowUpdate(long now) => Update(now);
     public virtual bool HealingSuppressed => false;

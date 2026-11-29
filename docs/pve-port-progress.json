@@ -2,7 +2,7 @@
   "schema": 1,
   "branch": "feat/pve-world-boss",
   "baseline": "8f23c72bc49687741b181f798a66098a6019f7bf",
-  "scope": "Nền dữ liệu/cân bằng, lịch phase49map và component chấm điểm đã kiểm; 0 màn PvE mở chơi. AI/NPC, nhiệm vụ2–9, native và thưởng vẫn pending.",
+  "scope": "49layouts/44hardaliases data+balance; chapter1-9phase planners; map201 actual arena/NPC/AI/scoring source-tested. Native/helper/reward pending; no PvE map enabled.",
   "sourceSha256": {
     "pve_balance.py": "1d294e8340bf0d4bd3051b33769ff04fd962fe29ef23b906b34ee7b781aa4b25",
     "pve_balance_config.json": "0fe4178978e44d9deb0c4acd8411181a09f71f1815f7beecfd2e7e2b065ffd1c",
@@ -49,15 +49,16 @@
       "chapter": 1,
       "name": "Lính đánh thuê gian ác",
       "data": "source-validated",
-      "controller": "pending",
-      "npc": "pending",
+      "controller": "source-integrated-arena-validated; native-pending",
+      "npc": "1102/1109/1115/1120 weapons+M43AI source-validated",
       "native": "pending",
       "rewards": "pending",
       "visual": "not-tested",
       "balance": "source-validated",
       "waves": "special-ambush-state-validated",
       "missionState": "source-state-validated",
-      "grading": "source-M29-component-validated; runtime-binding-pending"
+      "grading": "source-M29-runtime-freeze-validated; persistence-pending",
+      "helper": "source-frozen-build+combat-validated; native-binding-pending"
     },
     {
       "mapId": 204,
@@ -839,7 +840,7 @@
     "npcCampRows": 2312,
     "buildWarnings": 0,
     "buildErrors": 0,
-    "fullRegression": "PASS13199logic checks + pre-matchUI; final28digitstat tweak separately rebuilt and foundation2619PASS",
+    "fullRegression": "PASS final full Smoke30391C#/HTTP plus Node/Python/account/persistence-restart/session/91kits89matches/23PvPmapcycles; no PvE-native/browser/PG/VPS acceptance",
     "browser": "not-run",
     "chapterOneWaveChecks": 244,
     "chapterTwoToNineWaveChecks": 4480,
@@ -851,7 +852,19 @@
     "earlierSmoke": ".run/smoke-0b6b01161c174cbca9729963dc3d03dd/result.json",
     "currentLogicChecks": 13199,
     "currentFoundationChecks": 2619,
-    "sourceAudit": "237unchanged154partial83pending0complete; full port unfinished"
+    "sourceAudit": "237source files reviewed unchanged157partial80pending0complete; full port unfinished",
+    "npc201WeaponChecks": 3757,
+    "npc201AiChecks": 1810,
+    "npc201AiStates": 1809,
+    "controller201Checks": 79,
+    "controller201States": 52,
+    "helperProfiles": 3830,
+    "helperChecks": 11495,
+    "earlierController201FullLogicChecks": 18844,
+    "latestSmokeCSharpHttpChecks": 30391,
+    "latestSmoke": ".run/smoke-8d6534c45ffc45a2bc3927a019afdd6b/result.json",
+    "earlierStandaloneFullLogicChecks": 18844
   },
-  "mode": "solo, confirmed by project owner"
+  "mode": "solo, confirmed by project owner",
+  "date": "2026-11-29"
 }

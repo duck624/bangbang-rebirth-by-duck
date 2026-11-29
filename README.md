@@ -1,4 +1,4 @@
-> **PvE đang phát triển (28/11/2026):** [tiến độ, nguồn đối chiếu và các bước còn lại](docs/PVE-MAP-PORT.md). Nhánh `feat/pve-world-boss`; chưa mở phụ bản trong game.
+> **PvE đang phát triển (29/11/2026):** [tiến độ, nguồn đối chiếu và các bước còn lại](docs/PVE-MAP-PORT.md). Nhánh `feat/pve-world-boss`; chưa mở phụ bản trong game.
 
 > **Cân chỉnh 28/11/2026 (đã merge/push main tại `8f23c72`):** [bot Vừa/Khó mạnh hơn và đạn trụ map bay chậm35%](docs/BOT-AND-TURRET-TUNING.md). Chưa đóng gói cân chỉnh này.
 

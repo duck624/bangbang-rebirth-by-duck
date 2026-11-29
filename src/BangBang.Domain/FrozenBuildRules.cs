@@ -84,6 +84,18 @@ public sealed class FrozenBuildRules
             (SourceDecimal.Parse("1.025") + rank * rank / 120 + rank / 12 + SourceDecimal.Parse(".0125") * up)).TruncateInt64());
         return new(Attribute(4, "iHp"), Attribute(1, "iAttack"), Attribute(3, "iArmor"), Attribute(2, "iCtsis"), score);
     }
+    /// <summary>Freeze đúng trợ thủ đang trang bị; dùng cùng snapshot cho combat và điểm M29.</summary>
+    public SourcePveHelperBuild? PveHelper(PlayerState state, int mapId)
+    {
+        if (SourcePveCatalog.Resolve(mapId).LayoutId != mapId) throw new ArgumentException("Build trợ thủ dùng ID layout phụ bản.");
+        if (string.IsNullOrEmpty(state.ActiveCompanionUuid)) return null;
+        var item = state.Bag(5).SingleOrDefault(i => i.Uuid == state.ActiveCompanionUuid)
+            ?? throw new ArgumentException("Trợ thủ đang trang bị không thuộc túi của bạn.");
+        var attrs = Helper(state, item);
+        var build = new SourcePveHelperBuild(1, mapId, item.Uuid, item.TemplateId, item.Level, item.Rank,
+            item.UpgradeLevel, item.UpgradeCost, item.RankCost, attrs);
+        build.Validate(mapId); return build;
+    }
     private static void ApplyFlat(IDictionary<string, SourceDecimal> stats, IEnumerable<FrozenAttribute> attributes, IReadOnlyDictionary<int, string[]> fields)
     {
         foreach (var a in attributes.Where(a => a.ValueType == 1))

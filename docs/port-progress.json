@@ -142,12 +142,13 @@
     },
     "boosters.py": {
       "status": "partial",
-      "scope": "Starter helper/chips, equip, feed, strengthen/rank/transfer transaction; helper attribute/score and frozen-build arithmetic staged;3830 attribute/score vectors PASS",
-      "remaining": "Attribute/score arithmetic has3830source vectors; PvE-only battle binding/transport entry still pending. Overlap-dose safety guard is explicit local hardening.",
+      "scope": "Starter helper/chips, equip, feed, strengthen/rank/transfer transaction; helper attribute/score and frozen-build arithmetic staged;3830 attribute/score vectors PASS; PvE frozen helper snapshot and seven combat flat stats validated on3830source profiles",
+      "remaining": "Native PvE build/preload binding and persistent reward helpers pending; no full PvE acceptance",
       "implementation": [
         "src/BangBang.Domain/HelperRules.cs",
         "src/BangBang.Application/PlayerProfiles.cs",
-        "src/BangBang.Domain/FrozenBuildRules.cs"
+        "src/BangBang.Domain/FrozenBuildRules.cs",
+        "src/BangBang.Domain/SourcePveHelperBuild.cs"
       ]
     },
     "skin_catalog_m35.py": {
@@ -1123,7 +1124,9 @@
       "remaining": "Player tank AI and full mode strategy policies remain disabled; this is not a full AI port.",
       "implementation": [
         "src/BangBang.Domain/SourceMapRobots.cs",
-        "src/BangBang.Domain/SourceNpcNavigation.cs"
+        "src/BangBang.Domain/SourceNpcNavigation.cs",
+        "src/BangBang.Domain/SourceNpcWalkerCore.cs",
+        "src/BangBang.Domain/SourcePveNpc201Brain.cs"
       ]
     },
     "map_portals.py": {
@@ -1205,10 +1208,11 @@
     },
     "pve_rules.py": {
       "status": "partial",
-      "scope": "Map201 mission state/effect reducer only, reference actor/AI/wire/reward adapters stubbed",
-      "remaining": "Arena install, real NPC/AI, native settlement, grading binding and durable reward pending",
+      "scope": "Map201 real single-human arena, intro/ambush/gate/wave/AI/death/respawn/timeout/frozen result;52integratedsource states",
+      "remaining": "Solo room/native codec/menu/helper/persisted rewards and chapters2-9 objectives pending",
       "implementation": [
-        "src/BangBang.Domain/SourcePveAmbushMission.cs"
+        "src/BangBang.Domain/SourcePveAmbushMission.cs",
+        "src/BangBang.Domain/SourcePve201Controller.cs"
       ]
     },
     "pve_chapter1.py": {
@@ -1221,10 +1225,11 @@
     },
     "pve_scoring.py": {
       "status": "partial",
-      "scope": "Pure M29grading and fresh-HP budget ledger, source boundary/ledger fixtures",
-      "remaining": "Actor eligibility, settlement freeze, native result and persisted run integration pending",
+      "scope": "M29pure thresholds/freshHP ledger plus map201 real actor eligibility, credit and result freeze",
+      "remaining": "Native result and persisted run integration, other chapter eligibility pending",
       "implementation": [
-        "src/BangBang.Domain/SourcePveGrading.cs"
+        "src/BangBang.Domain/SourcePveGrading.cs",
+        "src/BangBang.Domain/SourcePve201Controller.cs"
       ]
     },
     "pve_chapter2.py": {
@@ -1281,6 +1286,33 @@
       "remaining": "NPC death/repeats, real actor/object callbacks, AI, hazards, rescue/escort/objectives, win conditions and native integration pending",
       "implementation": [
         "src/BangBang.Domain/SourcePveChapterWaves.cs"
+      ]
+    },
+    "pve_npc.py": {
+      "status": "partial",
+      "scope": "Map201 four actual weapons, damage iK, laser clip/shields and interruptible boss burst;3757physics checks",
+      "remaining": "Other chapter weapons, special roles and boss executors pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveNpc201Kit.cs",
+        "src/BangBang.Domain/SourceActorState.cs"
+      ]
+    },
+    "pve_tactics.py": {
+      "status": "partial",
+      "scope": "Map201 M43 ground perception,800ms bounded plans and1800ms last-observation memory;1809actual-source checkpoints",
+      "remaining": "M44air/fixed/other chapter tactics, modern eligibility and boss policies pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveNpc201Brain.cs"
+      ]
+    },
+    "pve_movement.py": {
+      "status": "partial",
+      "scope": "Map201 authored patrol continuity using shared native24px walker and terrain/ally spacing",
+      "remaining": "Other chapter patrol extensions, flying, authored spawn egress and traps pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveNpc201Brain.cs",
+        "src/BangBang.Domain/SourceNpcWalkerCore.cs",
+        "src/BangBang.Domain/SourcePvpBotWalker.cs"
       ]
     }
   },

@@ -4,6 +4,8 @@ namespace BangBang.Domain;
 public abstract class SourceMatchController(SourceBattleArena arena)
 {
     protected SourceBattleArena Arena { get; } = arena;
+    internal virtual void StartKits(long now) { }
+    internal virtual void AfterFrame(long now) { }
     public virtual void AfterEvents(long now) { }
     public virtual bool SimulationPaused => false;
     public abstract bool Finished { get; }
@@ -147,7 +149,7 @@ public sealed class SourcePkController : SourceMatchController
         Arena.Schedule(IntroUntil + (_rules.IntroMs == 0 ? 50 : 0), new MatchTickEvent());
         Arena.Schedule(IntroUntil, new MatchStartKitsEvent());
     }
-    internal void StartKits(long now)
+    internal override void StartKits(long now)
     {
         foreach (var actor in Arena.Actors.ToArray()) if (actor.InRoom) actor.Kit.Spawn(now);
     }
