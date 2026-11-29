@@ -6,7 +6,7 @@ using BangBang.Domain;
 namespace BangBang.Infrastructure;
 
 /// <summary>Static geometry only; exported once, never opens the Python database during play.</summary>
-public sealed class SourceMaps : ISourceMaps
+public sealed partial class SourceMaps : ISourceMaps
 {
     private readonly IReadOnlyDictionary<int, SourceMapDefinition> _maps;
     public IReadOnlyList<int> Ids { get; }
@@ -47,7 +47,7 @@ public sealed class SourceMaps : ISourceMaps
                 SourceMapExplosion? explosion = npc.TryGetProperty("explosion", out var ex) ? new(SourceDecimal.Parse(ex.GetProperty("damage").GetRawText()), ex.GetProperty("radius").GetDouble()) : null;
                 npcs.Add(new(npc.GetProperty("instance").GetInt32(), npc.GetProperty("template").GetInt32(), new(x, y), npc.GetProperty("camp").GetInt32(), npc.GetProperty("hp").GetInt32(), type, rect,
                     Flag("base"), scriptOnly, Flag("pve_gate"), Flag("pve_ambush"), npc.TryGetProperty("spider_nest", out var nest) ? nest.GetInt32() : 0, explosion,
-                    npc.TryGetProperty("skill_damage_multiplier", out var multiplier) ? SourceDecimal.Parse(multiplier.GetRawText()) : 1, List("removes"), List("unlocks")));
+                    npc.TryGetProperty("skill_damage_multiplier", out var multiplier) ? SourceDecimal.Parse(multiplier.GetRawText()) : 1, List("removes"), List("unlocks"), ReadPveCommands(npc, "pve_scripts")));
                 if (id == 70 && scriptOnly || type is 51 or 52 or 53 || width == 0 || height == 0) continue;
                 objects.Add(rect);
             }
@@ -64,6 +64,7 @@ public sealed class SourceMaps : ISourceMaps
             {
                 Script = definition.Script! with
                 {
+                    Pve = ReadPve(m),
                     Robots = Array.AsReadOnly(Robots(m, "robos", false).Select(r => id == 1 ? r with { Role = SourceRobotRole.Chief } : r).ToArray()),
                     Mascots = Array.AsReadOnly(Robots(m, "mascots", false).Select(r => r with { Role = SourceRobotRole.Mascot }).ToArray()),
                     SpiderNests = Array.AsReadOnly(Robots(m, "spider_nests", false).Select(r => r with { Role = SourceRobotRole.Spider }).ToArray()),

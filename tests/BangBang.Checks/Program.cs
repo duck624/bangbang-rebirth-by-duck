@@ -56,6 +56,16 @@ if (args.Length > 1 && args[1] == "--final-twelve") { FinalTwelveKitChecks.Run(P
 if (args.Length > 1 && args[1] == "--twenty-batch")
 { TwentyBatchKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--turret-balance") { TurretBalanceChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--pve-foundation") { PveFoundationChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--pve-waves") { PveChapterOneWaveChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--pve-grading") { PveGradingChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--pve-mission") { PveAmbushMissionChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--pve-chapter-waves") { PveChapterWaveChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+PveChapterWaveChecks.Run(Path.GetFullPath(args.Length > 0 ? args[0] : "."), Check);
+PveAmbushMissionChecks.Run(Path.GetFullPath(args.Length > 0 ? args[0] : "."), Check);
+PveGradingChecks.Run(Path.GetFullPath(args.Length > 0 ? args[0] : "."), Check);
+PveFoundationChecks.Run(Path.GetFullPath(args.Length > 0 ? args[0] : "."), Check);
+PveChapterOneWaveChecks.Run(Path.GetFullPath(args.Length > 0 ? args[0] : "."), Check);
 BotSetupChecks.Run(Check);
 BotBattleParticipantsChecks.Run(
     Path.GetFullPath(args.Length > 0 ? args[0] : "."),

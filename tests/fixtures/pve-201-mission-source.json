@@ -1,0 +1,1464 @@
+{
+  "schema": 1,
+  "scope": "Original pve_rules mission functions only; NPC, AI, scoring and wire adapters intentionally stubbed and separately reviewed",
+  "sourceSha256": "324f521c59b49830a1fc617feec107861e3754e72431c973727a3e74ecbec3d3",
+  "cases": [
+    {
+      "name": "victory-zone",
+      "ops": [
+        {
+          "kind": "tick",
+          "now": 4000,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 4001,
+          "point": 0,
+          "template": 0,
+          "position": [
+            840,
+            1464
+          ],
+          "alive": true,
+          "stasis": true
+        },
+        {
+          "kind": "tick",
+          "now": 4002,
+          "point": 0,
+          "template": 0,
+          "position": [
+            840,
+            1464
+          ],
+          "alive": false,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 4010,
+          "point": 0,
+          "template": 0,
+          "position": [
+            840,
+            1464
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "ambush",
+          "now": 4011,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "npc-death",
+          "now": 4500,
+          "point": 27,
+          "template": 1109,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 5499,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 5500,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 6499,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 6500,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 9499,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 9500,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "npc-death",
+          "now": 9600,
+          "point": 6,
+          "template": 1120,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "ambush",
+          "now": 9700,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 9800,
+          "point": 0,
+          "template": 0,
+          "position": [
+            840,
+            1464
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "timeout",
+          "now": 904000,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        }
+      ],
+      "states": [
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": [
+            {
+              "kind": "spawn",
+              "point": 27,
+              "template": 1109
+            }
+          ]
+        },
+        {
+          "stage": "ambush",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 1,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [
+            {
+              "point": 10,
+              "template": 1102,
+              "spawn_due_at": 5500
+            },
+            {
+              "point": 10,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 12,
+              "template": 1102,
+              "spawn_due_at": 5500
+            },
+            {
+              "point": 12,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 6,
+              "template": 1120,
+              "spawn_due_at": 9500
+            }
+          ],
+          "changes": [
+            {
+              "kind": "remove",
+              "instance": 22
+            },
+            {
+              "kind": "remove",
+              "instance": 23
+            },
+            {
+              "kind": "remove",
+              "instance": 24
+            }
+          ]
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 1,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [
+            {
+              "point": 10,
+              "template": 1102,
+              "spawn_due_at": 5500
+            },
+            {
+              "point": 10,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 12,
+              "template": 1102,
+              "spawn_due_at": 5500
+            },
+            {
+              "point": 12,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 6,
+              "template": 1120,
+              "spawn_due_at": 9500
+            }
+          ],
+          "changes": []
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 1,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [
+            {
+              "point": 10,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 12,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 6,
+              "template": 1120,
+              "spawn_due_at": 9500
+            }
+          ],
+          "changes": [
+            {
+              "kind": "spawn",
+              "point": 10,
+              "template": 1102
+            },
+            {
+              "kind": "spawn",
+              "point": 12,
+              "template": 1102
+            }
+          ]
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 1,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [
+            {
+              "point": 10,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 12,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 6,
+              "template": 1120,
+              "spawn_due_at": 9500
+            }
+          ],
+          "changes": []
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 1,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [
+            {
+              "point": 6,
+              "template": 1120,
+              "spawn_due_at": 9500
+            }
+          ],
+          "changes": [
+            {
+              "kind": "spawn",
+              "point": 10,
+              "template": 1115
+            },
+            {
+              "kind": "spawn",
+              "point": 12,
+              "template": 1115
+            }
+          ]
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 1,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [
+            {
+              "point": 6,
+              "template": 1120,
+              "spawn_due_at": 9500
+            }
+          ],
+          "changes": []
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 1,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": [
+            {
+              "kind": "spawn",
+              "point": 6,
+              "template": 1120
+            }
+          ]
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 2,
+          "finished": true,
+          "won": true,
+          "elapsed": 5,
+          "pending": [],
+          "changes": [
+            {
+              "kind": "finish",
+              "won": true,
+              "seconds": 5,
+              "lives": 3
+            }
+          ]
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 2,
+          "finished": true,
+          "won": true,
+          "elapsed": 5,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 2,
+          "finished": true,
+          "won": true,
+          "elapsed": 5,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 2,
+          "finished": true,
+          "won": true,
+          "elapsed": 5,
+          "pending": [],
+          "changes": []
+        }
+      ]
+    },
+    {
+      "name": "victory-object",
+      "ops": [
+        {
+          "kind": "tick",
+          "now": 4000,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 4001,
+          "point": 0,
+          "template": 0,
+          "position": [
+            840,
+            1464
+          ],
+          "alive": true,
+          "stasis": true
+        },
+        {
+          "kind": "tick",
+          "now": 4002,
+          "point": 0,
+          "template": 0,
+          "position": [
+            840,
+            1464
+          ],
+          "alive": false,
+          "stasis": false
+        },
+        {
+          "kind": "ambush",
+          "now": 4010,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "ambush",
+          "now": 4011,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "npc-death",
+          "now": 4500,
+          "point": 27,
+          "template": 1109,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 5499,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 5500,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 6499,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 6500,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 9499,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 9500,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "npc-death",
+          "now": 9600,
+          "point": 6,
+          "template": 1120,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "ambush",
+          "now": 9700,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 9800,
+          "point": 0,
+          "template": 0,
+          "position": [
+            840,
+            1464
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "timeout",
+          "now": 904000,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        }
+      ],
+      "states": [
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": [
+            {
+              "kind": "spawn",
+              "point": 27,
+              "template": 1109
+            }
+          ]
+        },
+        {
+          "stage": "ambush",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 1,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [
+            {
+              "point": 10,
+              "template": 1102,
+              "spawn_due_at": 5500
+            },
+            {
+              "point": 10,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 12,
+              "template": 1102,
+              "spawn_due_at": 5500
+            },
+            {
+              "point": 12,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 6,
+              "template": 1120,
+              "spawn_due_at": 9500
+            }
+          ],
+          "changes": [
+            {
+              "kind": "remove",
+              "instance": 22
+            },
+            {
+              "kind": "remove",
+              "instance": 23
+            },
+            {
+              "kind": "remove",
+              "instance": 24
+            }
+          ]
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 1,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [
+            {
+              "point": 10,
+              "template": 1102,
+              "spawn_due_at": 5500
+            },
+            {
+              "point": 10,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 12,
+              "template": 1102,
+              "spawn_due_at": 5500
+            },
+            {
+              "point": 12,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 6,
+              "template": 1120,
+              "spawn_due_at": 9500
+            }
+          ],
+          "changes": []
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 1,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [
+            {
+              "point": 10,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 12,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 6,
+              "template": 1120,
+              "spawn_due_at": 9500
+            }
+          ],
+          "changes": [
+            {
+              "kind": "spawn",
+              "point": 10,
+              "template": 1102
+            },
+            {
+              "kind": "spawn",
+              "point": 12,
+              "template": 1102
+            }
+          ]
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 1,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [
+            {
+              "point": 10,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 12,
+              "template": 1115,
+              "spawn_due_at": 6500
+            },
+            {
+              "point": 6,
+              "template": 1120,
+              "spawn_due_at": 9500
+            }
+          ],
+          "changes": []
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 1,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [
+            {
+              "point": 6,
+              "template": 1120,
+              "spawn_due_at": 9500
+            }
+          ],
+          "changes": [
+            {
+              "kind": "spawn",
+              "point": 10,
+              "template": 1115
+            },
+            {
+              "kind": "spawn",
+              "point": 12,
+              "template": 1115
+            }
+          ]
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 1,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [
+            {
+              "point": 6,
+              "template": 1120,
+              "spawn_due_at": 9500
+            }
+          ],
+          "changes": []
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 1,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": [
+            {
+              "kind": "spawn",
+              "point": 6,
+              "template": 1120
+            }
+          ]
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 2,
+          "finished": true,
+          "won": true,
+          "elapsed": 5,
+          "pending": [],
+          "changes": [
+            {
+              "kind": "finish",
+              "won": true,
+              "seconds": 5,
+              "lives": 3
+            }
+          ]
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 2,
+          "finished": true,
+          "won": true,
+          "elapsed": 5,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 2,
+          "finished": true,
+          "won": true,
+          "elapsed": 5,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "boss",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 2,
+          "finished": true,
+          "won": true,
+          "elapsed": 5,
+          "pending": [],
+          "changes": []
+        }
+      ]
+    },
+    {
+      "name": "three-deaths",
+      "ops": [
+        {
+          "kind": "tick",
+          "now": 4000,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 4001,
+          "point": 0,
+          "template": 0,
+          "position": [
+            840,
+            1464
+          ],
+          "alive": true,
+          "stasis": true
+        },
+        {
+          "kind": "tick",
+          "now": 4002,
+          "point": 0,
+          "template": 0,
+          "position": [
+            840,
+            1464
+          ],
+          "alive": false,
+          "stasis": false
+        },
+        {
+          "kind": "ambush",
+          "now": 4500,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "player-death",
+          "now": 5000,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "player-death",
+          "now": 11000,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "player-death",
+          "now": 17000,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "player-death",
+          "now": 18000,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 19000,
+          "point": 0,
+          "template": 0,
+          "position": [
+            840,
+            1464
+          ],
+          "alive": true,
+          "stasis": false
+        }
+      ],
+      "states": [
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": true,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": [
+            {
+              "kind": "spawn",
+              "point": 27,
+              "template": 1109
+            }
+          ]
+        },
+        {
+          "stage": "ambush",
+          "triggered": true,
+          "lives": 2,
+          "deaths": 1,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": [
+            {
+              "kind": "life",
+              "lives": 2
+            }
+          ]
+        },
+        {
+          "stage": "ambush",
+          "triggered": true,
+          "lives": 1,
+          "deaths": 2,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": [
+            {
+              "kind": "life",
+              "lives": 1
+            }
+          ]
+        },
+        {
+          "stage": "ambush",
+          "triggered": true,
+          "lives": 0,
+          "deaths": 3,
+          "kills": 0,
+          "finished": true,
+          "won": false,
+          "elapsed": 13,
+          "pending": [],
+          "changes": [
+            {
+              "kind": "life",
+              "lives": 0
+            },
+            {
+              "kind": "finish",
+              "won": false,
+              "seconds": 13,
+              "lives": 0
+            }
+          ]
+        },
+        {
+          "stage": "ambush",
+          "triggered": true,
+          "lives": 0,
+          "deaths": 3,
+          "kills": 0,
+          "finished": true,
+          "won": false,
+          "elapsed": 13,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": true,
+          "lives": 0,
+          "deaths": 3,
+          "kills": 0,
+          "finished": true,
+          "won": false,
+          "elapsed": 13,
+          "pending": [],
+          "changes": []
+        }
+      ]
+    },
+    {
+      "name": "timeout",
+      "ops": [
+        {
+          "kind": "tick",
+          "now": 4000,
+          "point": 0,
+          "template": 0,
+          "position": [
+            36,
+            36
+          ],
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 4001,
+          "point": 0,
+          "template": 0,
+          "position": [
+            840,
+            1464
+          ],
+          "alive": true,
+          "stasis": true
+        },
+        {
+          "kind": "tick",
+          "now": 4002,
+          "point": 0,
+          "template": 0,
+          "position": [
+            840,
+            1464
+          ],
+          "alive": false,
+          "stasis": false
+        },
+        {
+          "kind": "timeout",
+          "now": 903999,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "timeout",
+          "now": 904001,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "timeout",
+          "now": 904002,
+          "point": 0,
+          "template": 0,
+          "position": null,
+          "alive": true,
+          "stasis": false
+        },
+        {
+          "kind": "tick",
+          "now": 904003,
+          "point": 0,
+          "template": 0,
+          "position": [
+            840,
+            1464
+          ],
+          "alive": true,
+          "stasis": false
+        }
+      ],
+      "states": [
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": false,
+          "won": false,
+          "elapsed": 0,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": true,
+          "won": false,
+          "elapsed": 900,
+          "pending": [],
+          "changes": [
+            {
+              "kind": "finish",
+              "won": false,
+              "seconds": 900,
+              "lives": 3
+            }
+          ]
+        },
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": true,
+          "won": false,
+          "elapsed": 900,
+          "pending": [],
+          "changes": []
+        },
+        {
+          "stage": "ambush",
+          "triggered": false,
+          "lives": 3,
+          "deaths": 0,
+          "kills": 0,
+          "finished": true,
+          "won": false,
+          "elapsed": 900,
+          "pending": [],
+          "changes": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 {
-  "dateUtc": "2026-11-27T02:46:36.0410123\u002B00:00",
+  "dateUtc": "2026-11-28T09:14:46.2702183\u002B00:00",
   "sourceModules": 237,
   "sourceLines": 56201,
   "fullGamePortComplete": false,
   "completeModules": 0,
-  "partialModules": 142,
-  "pendingModules": 95,
+  "partialModules": 154,
+  "pendingModules": 83,
   "missingSource": [],
   "changedSource": [],
   "newSource": [],
@@ -1496,10 +1496,12 @@
     {
       "module": "pve_balance.py",
       "sourceUnchanged": true,
-      "status": "pending",
-      "scope": null,
-      "remaining": null,
-      "implementation": null
+      "status": "partial",
+      "scope": "Pure frozen quality/role M28stat rules and static config; actual-source stat fixtures",
+      "remaining": "NPC/arena binding, persisted run profile and legacy checkpoint support pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveData.cs"
+      ]
     },
     {
       "module": "pve_bio.py",
@@ -1544,74 +1546,92 @@
     {
       "module": "pve_catalog.py",
       "sourceUnchanged": true,
-      "status": "pending",
-      "scope": null,
-      "remaining": null,
-      "implementation": null
+      "status": "partial",
+      "scope": "Canonical49stage44hard request IDs/names/cities; no solo-room integration",
+      "remaining": "Native solo room, unlock/progress and public availability pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveCatalog.cs"
+      ]
     },
     {
       "module": "pve_chapter1.py",
       "sourceUnchanged": true,
-      "status": "pending",
-      "scope": null,
-      "remaining": null,
-      "implementation": null
+      "status": "partial",
+      "scope": "Schedule/stage/scripts/death-reschedule component for204205203206; source-phase fixtures",
+      "remaining": "Actual spawn actors, objective completion, rescue, AI and native controller pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveChapterOneWaves.cs"
+      ]
     },
     {
       "module": "pve_chapter2.py",
       "sourceUnchanged": true,
-      "status": "pending",
-      "scope": null,
-      "remaining": null,
-      "implementation": null
+      "status": "partial",
+      "scope": "Only exact schedule/scripts/stage/stop phase functions; emitter/object adapters explicit and tested",
+      "remaining": "NPC death/repeats, real actor/object callbacks, AI, hazards, rescue/escort/objectives, win conditions and native integration pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveChapterWaves.cs"
+      ]
     },
     {
       "module": "pve_chapter3.py",
       "sourceUnchanged": true,
-      "status": "pending",
-      "scope": null,
-      "remaining": null,
-      "implementation": null
+      "status": "partial",
+      "scope": "Only exact schedule/scripts/stage/stop phase functions; emitter/object adapters explicit and tested",
+      "remaining": "NPC death/repeats, real actor/object callbacks, AI, hazards, rescue/escort/objectives, win conditions and native integration pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveChapterWaves.cs"
+      ]
     },
     {
       "module": "pve_chapter4.py",
       "sourceUnchanged": true,
-      "status": "pending",
-      "scope": null,
-      "remaining": null,
-      "implementation": null
+      "status": "partial",
+      "scope": "Only exact schedule/scripts/stage/stop phase functions; emitter/object adapters explicit and tested",
+      "remaining": "NPC death/repeats, real actor/object callbacks, AI, hazards, rescue/escort/objectives, win conditions and native integration pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveChapterWaves.cs"
+      ]
     },
     {
       "module": "pve_chapter5.py",
       "sourceUnchanged": true,
-      "status": "pending",
-      "scope": null,
-      "remaining": null,
-      "implementation": null
+      "status": "partial",
+      "scope": "Only exact schedule/scripts/stage/stop phase functions; emitter/object adapters explicit and tested",
+      "remaining": "NPC death/repeats, real actor/object callbacks, AI, hazards, rescue/escort/objectives, win conditions and native integration pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveChapterWaves.cs"
+      ]
     },
     {
       "module": "pve_chapter6.py",
       "sourceUnchanged": true,
-      "status": "pending",
-      "scope": null,
-      "remaining": null,
-      "implementation": null
+      "status": "partial",
+      "scope": "Only exact schedule/scripts/stage/stop phase functions; emitter/object adapters explicit and tested",
+      "remaining": "NPC death/repeats, real actor/object callbacks, AI, hazards, rescue/escort/objectives, win conditions and native integration pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveChapterWaves.cs"
+      ]
     },
     {
       "module": "pve_chapter7.py",
       "sourceUnchanged": true,
-      "status": "pending",
-      "scope": null,
-      "remaining": null,
-      "implementation": null
+      "status": "partial",
+      "scope": "Only exact schedule/scripts/stage/stop phase functions; emitter/object adapters explicit and tested",
+      "remaining": "NPC death/repeats, real actor/object callbacks, AI, hazards, rescue/escort/objectives, win conditions and native integration pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveChapterWaves.cs"
+      ]
     },
     {
       "module": "pve_chapter8_9.py",
       "sourceUnchanged": true,
-      "status": "pending",
-      "scope": null,
-      "remaining": null,
-      "implementation": null
+      "status": "partial",
+      "scope": "Only exact schedule/scripts/stage/stop phase functions; emitter/object adapters explicit and tested",
+      "remaining": "NPC death/repeats, real actor/object callbacks, AI, hazards, rescue/escort/objectives, win conditions and native integration pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveChapterWaves.cs"
+      ]
     },
     {
       "module": "pve_dooku.py",
@@ -1688,18 +1708,22 @@
     {
       "module": "pve_rules.py",
       "sourceUnchanged": true,
-      "status": "pending",
-      "scope": null,
-      "remaining": null,
-      "implementation": null
+      "status": "partial",
+      "scope": "Map201 mission state/effect reducer only, reference actor/AI/wire/reward adapters stubbed",
+      "remaining": "Arena install, real NPC/AI, native settlement, grading binding and durable reward pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveAmbushMission.cs"
+      ]
     },
     {
       "module": "pve_scoring.py",
       "sourceUnchanged": true,
-      "status": "pending",
-      "scope": null,
-      "remaining": null,
-      "implementation": null
+      "status": "partial",
+      "scope": "Pure M29grading and fresh-HP budget ledger, source boundary/ledger fixtures",
+      "remaining": "Actor eligibility, settlement freeze, native result and persisted run integration pending",
+      "implementation": [
+        "src/BangBang.Domain/SourcePveGrading.cs"
+      ]
     },
     {
       "module": "pve_shots.py",
