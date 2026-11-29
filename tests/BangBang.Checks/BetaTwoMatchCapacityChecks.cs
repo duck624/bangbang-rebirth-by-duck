@@ -25,24 +25,43 @@ static class BetaTwoMatchCapacityChecks
             .Select(line => line.Trim()).Where(line => line.Length > 0 && !line.StartsWith('#'))
             .Select(line => line.Split('=', 2)).ToDictionary(parts => parts[0], parts => parts[1]);
         int Limit(string name) => int.Parse(env["BangBang__Beta__" + name], System.Globalization.CultureInfo.InvariantCulture);
-        var beta = new BetaRuntimeOptions
+        var templateBeta = new BetaRuntimeOptions
         {
+            MaxTotalRooms = Limit(nameof(BetaRuntimeOptions.MaxTotalRooms)),
             MaxActiveMatches = Limit(nameof(BetaRuntimeOptions.MaxActiveMatches)),
             MaxWaitingRooms = Limit(nameof(BetaRuntimeOptions.MaxWaitingRooms)),
             MaxConnectedPlayers = Limit(nameof(BetaRuntimeOptions.MaxConnectedPlayers)),
-            MaxHumansPerRoom = Limit(nameof(BetaRuntimeOptions.MaxHumansPerRoom))
+            MaxHumansPerRoom = Limit(nameof(BetaRuntimeOptions.MaxHumansPerRoom)),
+            MaxHumansPerPvpRoom = Limit(nameof(BetaRuntimeOptions.MaxHumansPerPvpRoom)),
+            MaxHumansPerBotRoom = Limit(nameof(BetaRuntimeOptions.MaxHumansPerBotRoom)),
+            MaxActiveBots = Limit(nameof(BetaRuntimeOptions.MaxActiveBots))
         };
-        beta.Validate();
-        check((beta.MaxActiveMatches, beta.MaxWaitingRooms, beta.MaxConnectedPlayers, beta.MaxHumansPerRoom) == (2, 1, 10, 5),
-            "beta capacity: deployment template selects 2 matches / 1 waiting / 10 humans / 5 per room");
+        templateBeta.Validate();
+        check((templateBeta.MaxTotalRooms, templateBeta.MaxActiveMatches, templateBeta.MaxConnectedPlayers,
+               templateBeta.MaxHumansPerPvpRoom, templateBeta.MaxHumansPerBotRoom, templateBeta.MaxActiveBots) == (10, 4, 20, 10, 5, 20),
+            "beta capacity: deployment template selects 10 rooms / 4 matches / 20 humans / 10 PvP / 5 bot / 20 bots");
         string compose = File.ReadAllText(Path.Combine(root, "deploy/docker-compose.yml"));
-        check(new[] { ("MaxActiveMatches", 2), ("MaxWaitingRooms", 1), ("MaxConnectedPlayers", 10), ("MaxHumansPerRoom", 5) }
+        check(new[] { ("MaxTotalRooms", 10), ("MaxActiveMatches", 4), ("MaxWaitingRooms", 10), ("MaxConnectedPlayers", 20), ("MaxHumansPerRoom", 10), ("MaxHumansPerPvpRoom", 10), ("MaxHumansPerBotRoom", 5), ("MaxActiveBots", 20) }
                 .All(pair => compose.Contains("${BangBang__Beta__" + pair.Item1 + ":-" + pair.Item2 + "}", StringComparison.Ordinal)),
             "beta capacity: Compose fallbacks agree with the deployment template");
         check(env["BangBang__Beta__AllowRegistration"] == "false" &&
               compose.Contains("${BangBang__Beta__AllowRegistration:-false}", StringComparison.Ordinal) &&
               compose.Contains("replicas: 1", StringComparison.Ordinal),
             "beta capacity: public registration stays off and backend stays single replica");
+
+        // Keep exercising the strict 2-match / 1-waiting / 10-human / 5-per-room beta scenario as regression.
+        var beta = new BetaRuntimeOptions
+        {
+            MaxTotalRooms = 3,
+            MaxActiveMatches = 2,
+            MaxWaitingRooms = 1,
+            MaxConnectedPlayers = 10,
+            MaxHumansPerRoom = 5,
+            MaxHumansPerPvpRoom = 5,
+            MaxHumansPerBotRoom = 5,
+            MaxActiveBots = 20
+        };
+        beta.Validate();
 
         var tables = new SourceTables(Path.Combine(root, "content/templates"));
         var data = new SourceCombatData(tables);

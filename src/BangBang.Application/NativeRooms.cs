@@ -49,6 +49,12 @@ public sealed class NativeRooms(
         room.Phase == "selecting" || (room.Phase == "battle" && !IsMatchFinished(room));
     private int ReservedHumanSlots() =>
         _peers.Values.Count(p => p.Connected || (RoomFor(p.Id) is { } r && IsActivePlayingRoom(r)));
+    private int ReservedActiveBots() =>
+        _rooms.Values.Where(IsActivePlayingRoom).Sum(r => r.Bots.Count());
+    private int MaxHumansFor(MatchRoom room) =>
+        room.IsBotMode
+            ? Math.Min(_beta.EffectiveMaxHumansPerBotRoom, room.MaxSlotsPerCamp)
+            : Math.Min(_beta.EffectiveMaxHumansPerPvpRoom, room.MaxSlotsPerCamp * 2);
     public NativePeer Connect(string username, long now)
     {
         var profile = profiles.Get(username);
@@ -61,7 +67,10 @@ public sealed class NativeRooms(
             // new players cannot steal that slot, so connected humans never exceed MaxConnectedPlayers.
             bool holdsReservedSlot = room is not null && IsActivePlayingRoom(room);
             if (!holdsReservedSlot && ReservedHumanSlots() >= _beta.MaxConnectedPlayers)
+            {
+                _metrics?.OnRejectedHumans();
                 throw new InvalidOperationException("Máy chủ đã đủ người chơi.");
+            }
             var peer = new NativePeer(profile); _peers[peer.Id] = peer;
             if (room is not null)
             {
@@ -102,13 +111,19 @@ public sealed class NativeRooms(
         {
             int connectedHumans = _peers.Values.Count(p => p.Connected);
             int reservedHumanSlots = ReservedHumanSlots();
+            int totalRooms = _rooms.Count;
             int waitingRooms = _rooms.Values.Count(r => r.Phase == "waiting");
             int selectingRooms = _rooms.Values.Count(r => r.Phase == "selecting");
             int activeMatches = _rooms.Values.Count(r => r.Phase == "battle" && !IsMatchFinished(r));
             int postMatchRooms = _rooms.Values.Count(r => r.Phase == "battle" && IsMatchFinished(r));
-            int activeBots = _rooms.Values.Where(IsActivePlayingRoom).Sum(r => r.Occupied.Count(s => s.Player.Bot));
+            int reservedActiveMatches = selectingRooms + activeMatches;
+            int activeBots = ReservedActiveBots();
+            int previewBots = _rooms.Values.Where(r => r.Phase == "waiting").Sum(r => r.Bots.Count());
+            int pvpRooms = _rooms.Values.Count(r => r.IsPvpMode);
+            int botRooms = _rooms.Values.Count(r => r.IsBotMode);
             long pendingBytes = _peers.Values.Where(p => p.Connected).Sum(p => p.Output.PendingBytes);
-            return new(connectedHumans, reservedHumanSlots, waitingRooms, selectingRooms, activeMatches, postMatchRooms, activeBots, pendingBytes);
+            return new(connectedHumans, reservedHumanSlots, waitingRooms, selectingRooms, activeMatches, postMatchRooms,
+                activeBots, pendingBytes, totalRooms, reservedActiveMatches, previewBots, pvpRooms, botRooms);
         }
     }
     public T Outside<T>(string username, bool shopMutation, Func<T> execute, bool harmless = false)
@@ -266,6 +281,9 @@ public sealed class NativeRooms(
         mode = r.Mode,
         name = r.Name,
         room_type = r.RoomType,
+        room_mode = r.RoomMode,
+        team_size = r.TeamSize,
+        max_humans = MaxHumansFor(r),
         bot_ai_camps = r.Policies,
         bot_difficulty = r.BotDifficulty,
         auto_fill_team_size = r.AutoFillTeamSize,
@@ -419,7 +437,19 @@ public sealed class NativeRooms(
     private void Join(NativePeer peer, MatchRoom room, int? camp)
     {
         if (RoomFor(peer.Id) is not null) throw new InvalidOperationException("Hãy rời phòng hiện tại trước.");
-        if (room.Humans.Count() >= _beta.MaxHumansPerRoom) throw new InvalidOperationException("Phòng đã đủ số người chơi tối đa.");
+        if (room.IsBotMode && camp == 2)
+        {
+            _metrics?.OnRejectedFormation();
+            throw new InvalidOperationException("Phòng cùng phe đấu bot chỉ cho người chơi ở Phe 1.");
+        }
+        int maxHumans = MaxHumansFor(room);
+        if (room.Humans.Count() >= maxHumans)
+        {
+            _metrics?.OnRejectedRoomCapacity();
+            throw new InvalidOperationException(room.IsBotMode
+                ? $"Phòng đấu bot đã đủ số người chơi tối đa ({maxHumans})."
+                : $"Phòng PvP đã đủ số người chơi tối đa ({maxHumans}).");
+        }
         room.Add(Human(peer), camp); _membership[peer.Id] = room.Id; Broadcast(room, NativeRoomWire.Enter(room));
     }
     private void StartBattle(MatchRoom room, long now)
@@ -577,34 +607,42 @@ public sealed class NativeRooms(
                     if (type == 4 || password != 0 || mode is < 1 or > 255) throw new ArgumentException("Phòng PvE hoặc mật khẩu chưa chuyển xong.");
                     if (_maintenance.Enabled) throw new InvalidOperationException(_maintenance.Snapshot().Reason);
                     if (RoomFor(p.Id) is not null) throw new InvalidOperationException("Hãy rời phòng hiện tại trước.");
-                    if (_rooms.Values.Count(rm => rm.Phase == "waiting") >= _beta.MaxWaitingRooms || _rooms.Count >= _beta.MaxWaitingRooms + _beta.MaxActiveMatches)
+                    if (_rooms.Values.Count(rm => rm.Phase == "waiting") >= _beta.MaxWaitingRooms)
+                    {
+                        _metrics?.OnRejectedTotalRooms();
                         throw new InvalidOperationException("Máy chủ đang đủ phòng chờ.");
+                    }
+                    if (_rooms.Count >= _beta.MaxTotalRooms)
+                    {
+                        _metrics?.OnRejectedTotalRooms();
+                        throw new InvalidOperationException($"Máy chủ đã đạt giới hạn tối đa {_beta.MaxTotalRooms} phòng.");
+                    }
                     int id; do { id = RandomNumberGenerator.GetInt32(100000, 1000000); } while (_rooms.ContainsKey(id));
                     var setup = p.Profile.State.BotSetup; setup.Validate();
+                    string roomMode = setup.EffectiveRoomMode();
+                    int teamSize = setup.EffectiveTeamSize();
                     var room = new MatchRoom(id, string.IsNullOrWhiteSpace(name) ? "Phòng chơi cùng" : name, setup.MapId, setup.Mode == "test" ? 1 : 3, 2, p.Id)
                     {
-                        AutoFillTeamSize = setup.Enemies.Length is >= 2 and <= 5 && setup.Allies.Length == setup.Enemies.Length - 1
-                            ? setup.Enemies.Length
-                            : 0,
+                        RoomMode = roomMode,
+                        TeamSize = teamSize,
+                        AutoFillTeamSize = roomMode == "bot" ? Math.Clamp(teamSize, 1, 5) : 0,
                         BotDifficulty = setup.Bot_difficulty
                     };
-                    room.Policies["1"] = setup.Bot_ai_allies; room.Policies["2"] = setup.Bot_ai_enemies; room.Add(Human(p), 1);
-                    for (int i = 0; i < setup.Enemies.Length; i++)
+                    room.Policies["1"] = setup.Bot_ai_allies; room.Policies["2"] = setup.Bot_ai_enemies;
+                    room.Add(Human(p), 1);
+                    if (roomMode == "bot")
                     {
-                        int tankId = setup.EnemyTankIds.Length == 0
-                            ? 0
-                            : setup.EnemyTankIds[i];
-
-                        room.Add(Bot(room, setup.Enemies[i], 2, tankId), 2);
-                    }
-
-                    for (int i = 0; i < setup.Allies.Length; i++)
-                    {
-                        int tankId = setup.AllyTankIds.Length == 0
-                            ? 0
-                            : setup.AllyTankIds[i];
-
-                        room.Add(Bot(room, setup.Allies[i], 1, tankId), 1);
+                        for (int i = 0; i < setup.Enemies.Length; i++)
+                        {
+                            int tankId = setup.EnemyTankIds.Length == 0 ? 0 : setup.EnemyTankIds[i];
+                            room.Add(Bot(room, setup.Enemies[i], 2, tankId), 2);
+                        }
+                        for (int i = 0; i < setup.Allies.Length; i++)
+                        {
+                            int tankId = setup.AllyTankIds.Length == 0 ? 0 : setup.AllyTankIds[i];
+                            room.Add(Bot(room, setup.Allies[i], 1, tankId), 1);
+                        }
+                        RefillCoopBots(room);
                     }
                     _rooms.Add(id, room); _membership.Add(p.Id, id); Publish(p, NativeRoomWire.Enter(room)); Notify(); break;
                 }
@@ -624,9 +662,26 @@ public sealed class NativeRooms(
                 {
                     int type = r.U8(); r.End(); var room = NeedRoom(p); if (type != room.RoomType) throw new ArgumentException("Loại phòng đã thay đổi.");
                     if (_maintenance.Enabled) throw new InvalidOperationException(_maintenance.Snapshot().Reason);
+                    room.Waiting(); room.RequireOwner(p.Id);
                     if (_rooms.Values.Count(IsActivePlayingRoom) >= _beta.MaxActiveMatches)
+                    {
+                        _metrics?.OnRejectedActiveMatches();
                         throw new InvalidOperationException("Máy chủ đang đủ trận hoạt động. Vui lòng thử lại sau.");
-                    if (room.AutoFillAllyBots) RefillCoopBots(room);
+                    }
+                    if (room.IsBotMode && room.AutoFillAllyBots) RefillCoopBots(room);
+                    try { room.ValidateBeforeBegin(); }
+                    catch (InvalidOperationException)
+                    {
+                        _metrics?.OnRejectedFormation();
+                        throw;
+                    }
+                    int neededBots = room.Bots.Count();
+                    int reservedBots = ReservedActiveBots();
+                    if (neededBots > 0 && reservedBots + neededBots > _beta.MaxActiveBots)
+                    {
+                        _metrics?.OnRejectedBots();
+                        throw new InvalidOperationException($"Máy chủ đã hết suất bot ({reservedBots}/{_beta.MaxActiveBots}, cần thêm {neededBots} bot). Vui lòng chờ trận khác kết thúc hoặc chuyển sang PvP toàn người.");
+                    }
                     room.Begin(p.Id, now); Broadcast(room, NativeRoomWire.Selection(room, now)); Notify(); break;
                 }
             case 215:
@@ -696,6 +751,7 @@ public sealed class NativeRooms(
             "add_bot" => ["camp", "level", "revision"],
             "bot_policy" => ["camp", "bot_ai", "revision"],
             "bot_difficulty" => ["difficulty", "revision"],
+            "room_config" => ["room_mode", "team_size", "revision"],
             "invite" => ["account_id", "camp", "revision"],
             "accept" or "decline" => ["invite_id"],
             _ => throw new ArgumentException("Thao tác phòng không hợp lệ.")
@@ -738,8 +794,74 @@ public sealed class NativeRooms(
                     }
                 case "add_bot":
                     {
-                        var room = Waiting(true, true); int camp = Camp(), level = data.GetProperty("level").GetInt32(); if (level is < 1 or > 6) throw new ArgumentException("Cấp bot không hợp lệ.");
-                        if (room.EmptySlot(camp) < 0) throw new InvalidOperationException("Phe đã đủ 5 vị trí."); room.Add(Bot(room, level, camp), camp); Broadcast(room, NativeRoomWire.Enter(room)); break;
+                        var room = Waiting(true, true);
+                        if (room.IsPvpMode)
+                        {
+                            _metrics?.OnRejectedFormation();
+                            throw new InvalidOperationException("Phòng PvP toàn người không dùng bot.");
+                        }
+                        int camp = Camp(), level = data.GetProperty("level").GetInt32(); if (level is < 1 or > 6) throw new ArgumentException("Cấp bot không hợp lệ.");
+                        if (room.EmptySlot(camp, false, room.MaxSlotsPerCamp) < 0) throw new InvalidOperationException($"Phe đã đủ {room.MaxSlotsPerCamp} vị trí.");
+                        room.Add(Bot(room, level, camp), camp); Broadcast(room, NativeRoomWire.Enter(room)); break;
+                    }
+                case "room_config":
+                    {
+                        var room = Waiting(true, true);
+                        string nextMode = data.GetProperty("room_mode").GetString() ?? "";
+                        int nextSize = data.GetProperty("team_size").GetInt32();
+                        if (nextMode is not ("pvp" or "bot")) throw new ArgumentException("Chế độ phòng phải là pvp hoặc bot.");
+                        if (nextSize is < 1 or > 5) throw new ArgumentException("Đội hình phải từ 1v1 đến 5v5.");
+                        var humans = room.Humans.OrderBy(s => s.Player.Joined).ThenBy(s => s.Slot).ToArray();
+                        if (nextMode == "bot")
+                        {
+                            int maxBotHumans = _beta.EffectiveMaxHumansPerBotRoom;
+                            if (humans.Length > maxBotHumans)
+                            {
+                                _metrics?.OnRejectedRoomCapacity();
+                                throw new InvalidOperationException($"Phòng đấu bot tối đa {maxBotHumans} người chơi.");
+                            }
+                            if (nextSize < humans.Length)
+                            {
+                                _metrics?.OnRejectedFormation();
+                                throw new InvalidOperationException($"Không thể thu nhỏ xuống {nextSize}v{nextSize} khi phòng đang có {humans.Length} người.");
+                            }
+                            room.RoomMode = "bot";
+                            room.TeamSize = nextSize;
+                            room.AutoFillTeamSize = nextSize;
+                            room.ClearBots();
+                            for (int i = 0; i < room.Seats.Length; i++) room.Seats[i] = null;
+                            for (int i = 0; i < humans.Length; i++)
+                            {
+                                humans[i].Slot = i;
+                                room.Seats[i] = humans[i];
+                            }
+                            RefillCoopBots(room);
+                            room.Changed(true);
+                        }
+                        else
+                        {
+                            int maxPvpHumans = Math.Min(_beta.EffectiveMaxHumansPerPvpRoom, nextSize * 2);
+                            if (humans.Length > maxPvpHumans)
+                            {
+                                _metrics?.OnRejectedRoomCapacity();
+                                throw new InvalidOperationException($"Đội hình PvP {nextSize}v{nextSize} tối đa {maxPvpHumans} người chơi.");
+                            }
+                            room.RoomMode = "pvp";
+                            room.TeamSize = nextSize;
+                            room.AutoFillTeamSize = 0;
+                            room.ClearBots();
+                            for (int i = 0; i < room.Seats.Length; i++) room.Seats[i] = null;
+                            int c1 = 0, c2 = 0;
+                            foreach (var h in humans)
+                            {
+                                bool preferCamp2 = h.Camp == 2 && c2 < nextSize;
+                                int slot = preferCamp2 ? 5 + c2++ : (c1 < nextSize ? c1++ : 5 + c2++);
+                                h.Slot = slot;
+                                room.Seats[slot] = h;
+                            }
+                            room.Changed(true);
+                        }
+                        Broadcast(room, NativeRoomWire.Enter(room)); break;
                     }
                 case "bot_policy":
                     {

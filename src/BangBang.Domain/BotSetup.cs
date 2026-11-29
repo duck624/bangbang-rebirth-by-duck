@@ -6,8 +6,14 @@ namespace BangBang.Domain;
 public sealed class BotSetup
 {
     public string Mode { get; set; } = "pk_robo";
-    public int[] Allies { get; set; } = [5, 5, 5, 5];
-    public int[] Enemies { get; set; } = [5, 5, 5, 5, 5];
+    public int[] Allies { get; set; } = [];
+    public int[] Enemies { get; set; } = [6];
+
+    [JsonPropertyName("room_mode")]
+    public string RoomMode { get; set; } = "";
+
+    [JsonPropertyName("team_size")]
+    public int TeamSize { get; set; }
 
     // Empty arrays retain the old random-tank configuration.
     // Nonempty arrays correspond positionally to Allies/Enemies levels.
@@ -25,6 +31,18 @@ public sealed class BotSetup
     public string Bot_ai_allies { get; set; } = "legacy";
     public string Bot_ai_enemies { get; set; } = "legacy";
     public string Bot_difficulty { get; set; } = "normal";
+
+    public string EffectiveRoomMode() =>
+        !string.IsNullOrEmpty(RoomMode)
+            ? RoomMode
+            : (Allies.Length == 0 && Enemies.Length == 0 ? "pvp" : "bot");
+
+    public int EffectiveTeamSize()
+    {
+        if (TeamSize is >= 1 and <= 5) return TeamSize;
+        if (EffectiveRoomMode() == "bot") return Math.Clamp(Math.Max(Enemies.Length, Allies.Length + 1), 1, 5);
+        return 0;
+    }
 
     public static IReadOnlyDictionary<string, int> Maps { get; } =
         new Dictionary<string, int>
@@ -78,6 +96,15 @@ public sealed class BotSetup
             if (policy is not ("legacy" or "elite_v1"))
                 throw new ArgumentException("AI bot không hợp lệ.");
         }
+
+        if (RoomMode is not ("" or "pvp" or "bot"))
+            throw new ArgumentException("Chế độ phòng phải là pvp hoặc bot.");
+        if (TeamSize is < 0 or > 5)
+            throw new ArgumentException("Đội hình phòng phải từ 1v1 đến 5v5.");
+        if (RoomMode == "pvp" && (Allies.Length > 0 || Enemies.Length > 0))
+            throw new ArgumentException("Phòng PvP toàn người không dùng bot.");
+        if (RoomMode == "bot" && Enemies.Length == 0)
+            throw new ArgumentException("Phòng đấu bot cần ít nhất 1 bot phe địch.");
 
         if (!SourcePvpBotDifficulty.IsValid(Bot_difficulty))
             throw new ArgumentException("Độ khó bot không hợp lệ.");

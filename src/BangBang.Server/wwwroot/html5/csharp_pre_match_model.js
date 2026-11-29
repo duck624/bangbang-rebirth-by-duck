@@ -51,17 +51,28 @@ export function readyCount(flow) {
 export function selectedMap(readyIds, mode) {
   const maps = roomMaps(readyIds); return maps.find(m => m.mode === mode) || maps.find(m => m.mapId === 19) || maps[0] || null;
 }
-export function roomSetup(previous, map, botTankId = 0, botDifficulty = 'normal') {
+export const PVP_FORMATIONS = [
+  { size: 1, label: 'PvP 1v1 (2 người, không bot)' },
+  { size: 2, label: 'PvP 2v2 (4 người, không bot)' },
+  { size: 3, label: 'PvP 3v3 (6 người, không bot)' },
+  { size: 4, label: 'PvP 4v4 (8 người, không bot)' },
+  { size: 5, label: 'PvP 5v5 (10 người, không bot)' }
+];
+export function roomSetup(previous, map, botTankId = 0, botDifficulty = 'normal', pvpTeamSize = 0) {
   const id = Number(botTankId);
   const ok = legacyBotMap(map.mapId);
   const teamSize = ok && [-2, -3, -4, -5].includes(id) ? Math.abs(id) : 0;
   const random1v1 = ok && id === -1;
   const fixed = ok && LEGACY_BOT_TANKS.includes(id) ? id : 0;
+  const isBot = !!(teamSize || random1v1 || fixed);
   const difficulty = BOT_DIFFICULTIES.some(d => d.id === botDifficulty) ? botDifficulty : 'normal';
+  const normalizedPvpSize = [1, 2, 3, 4, 5].includes(Number(pvpTeamSize)) ? Number(pvpTeamSize) : 0;
 
   return {
     ...previous,
     mode: map.mode,
+    room_mode: isBot ? 'bot' : 'pvp',
+    team_size: isBot ? (teamSize || 1) : normalizedPvpSize,
     allies: teamSize ? Array(teamSize - 1).fill(6) : [],
     enemies: teamSize ? Array(teamSize).fill(6) : (random1v1 || fixed) ? [6] : [],
     ally_tank_ids: [],

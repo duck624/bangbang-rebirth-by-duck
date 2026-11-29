@@ -64,14 +64,14 @@ static class NativeRoomChecks
         var pveRejected = new NativeReader((await Receive(1501)).Payload);
         check(pveRejected.U32() == 600 && pveRejected.I32() == 3997,
             "public C600 rejects PvE room before allocation; ordinary PvP can still be created next");
-        // A fresh isolated profile has the original 4+5 bot setup. This creates real seats only; battle is not fabricated.
+        // A fresh isolated profile defaults to 1v1 vs 1 bot (community rule: solo = 1v1). This creates real seats only.
         using (var w = new NativeWriter()) { await Send(600, w.U8(1).U8(1).U32(101).U32(0).String("Phòng kiểm thử").U32(0)); }
         var enter = new NativeReader((await Receive(1700)).Payload); int roomId = enter.Id(); uint owner = enter.U32();
         check(roomId is >= 100000 and <= 999999 && owner > 0, "native create emits real six-digit shared room");
         using (var w = new NativeWriter()) await Send(610, w.U8(2));
         var selection = new NativeReader((await Receive(1721)).Payload);
-        check(selection.Id() == roomId && selection.Id() == 19 && selection.U8() == 2 && selection.U16() == 10,
-            "native prebattle preserves configured map and ten-member roster");
+        check(selection.Id() == roomId && selection.Id() == 19 && selection.U8() == 2 && selection.U16() == 2,
+            "native prebattle preserves configured map and solo 1v1 two-member roster");
         using (var w = new NativeWriter()) await Send(215, w.U32(roomId).U32(10000064).U32(0).U8(2));
         var selected = new NativeReader((await Receive(1727)).Payload);
         check(selected.U32() == owner && selected.Id() == 10000064, "native match selection confirms owned Ichigo without changing garage primary");

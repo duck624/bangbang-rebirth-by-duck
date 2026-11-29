@@ -68,10 +68,14 @@ services:
       BangBang__Proxy__AllowedHosts__0: ${BangBang__Proxy__AllowedHosts__0:-${BANGBANG_DOMAIN:?Set BANGBANG_DOMAIN in .env}}
       BangBang__Proxy__RequireHttpsInProduction: ${BangBang__Proxy__RequireHttpsInProduction:-true}
       BangBang__Health__DbProbeTimeoutMs: ${BangBang__Health__DbProbeTimeoutMs:-2000}
-      BangBang__Beta__MaxActiveMatches: ${BangBang__Beta__MaxActiveMatches:-2}
-      BangBang__Beta__MaxWaitingRooms: ${BangBang__Beta__MaxWaitingRooms:-1}
-      BangBang__Beta__MaxConnectedPlayers: ${BangBang__Beta__MaxConnectedPlayers:-10}
-      BangBang__Beta__MaxHumansPerRoom: ${BangBang__Beta__MaxHumansPerRoom:-5}
+      BangBang__Beta__MaxTotalRooms: ${BangBang__Beta__MaxTotalRooms:-10}
+      BangBang__Beta__MaxActiveMatches: ${BangBang__Beta__MaxActiveMatches:-4}
+      BangBang__Beta__MaxWaitingRooms: ${BangBang__Beta__MaxWaitingRooms:-10}
+      BangBang__Beta__MaxConnectedPlayers: ${BangBang__Beta__MaxConnectedPlayers:-20}
+      BangBang__Beta__MaxHumansPerRoom: ${BangBang__Beta__MaxHumansPerRoom:-10}
+      BangBang__Beta__MaxHumansPerPvpRoom: ${BangBang__Beta__MaxHumansPerPvpRoom:-10}
+      BangBang__Beta__MaxHumansPerBotRoom: ${BangBang__Beta__MaxHumansPerBotRoom:-5}
+      BangBang__Beta__MaxActiveBots: ${BangBang__Beta__MaxActiveBots:-20}
       BangBang__Beta__PostMatchRetentionSeconds: ${BangBang__Beta__PostMatchRetentionSeconds:-60}
       BangBang__Beta__MaintenanceDrainTimeoutSeconds: ${BangBang__Beta__MaintenanceDrainTimeoutSeconds:-300}
       BangBang__Beta__DisableLabEndpoints: ${BangBang__Beta__DisableLabEndpoints:-true}

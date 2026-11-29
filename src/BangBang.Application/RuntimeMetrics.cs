@@ -10,7 +10,12 @@ public sealed record NativeRoomsMetricsSnapshot(
     int ActiveMatches,
     int PostMatchRooms,
     int ActiveBots,
-    long TotalPendingQueueBytes);
+    long TotalPendingQueueBytes,
+    int TotalRooms = 0,
+    int ReservedActiveMatches = 0,
+    int PreviewBots = 0,
+    int PvpRooms = 0,
+    int BotRooms = 0);
 
 public sealed record LatencyPercentiles(double AvgMs, double P50Ms, double P95Ms, double P99Ms, double MaxMs, int Samples);
 
@@ -50,6 +55,12 @@ public sealed class RuntimeMetrics
     private long _socketDisconnects;
     private long _socketSendTimeouts;
     private long _socketRateExceeded;
+    private long _rejectedTotalRooms;
+    private long _rejectedActiveMatches;
+    private long _rejectedHumans;
+    private long _rejectedBots;
+    private long _rejectedRoomCapacity;
+    private long _rejectedFormation;
 
     private long _lastAllocBytes = GC.GetTotalAllocatedBytes(false);
     private double _lastCpuMs = Process.GetCurrentProcess().TotalProcessorTime.TotalMilliseconds;
@@ -109,8 +120,14 @@ public sealed class RuntimeMetrics
     public void OnSocketDisconnect() => Interlocked.Increment(ref _socketDisconnects);
     public void OnSocketSendTimeout() => Interlocked.Increment(ref _socketSendTimeouts);
     public void OnSocketRateExceeded() => Interlocked.Increment(ref _socketRateExceeded);
+    public void OnRejectedTotalRooms() => Interlocked.Increment(ref _rejectedTotalRooms);
+    public void OnRejectedActiveMatches() => Interlocked.Increment(ref _rejectedActiveMatches);
+    public void OnRejectedHumans() => Interlocked.Increment(ref _rejectedHumans);
+    public void OnRejectedBots() => Interlocked.Increment(ref _rejectedBots);
+    public void OnRejectedRoomCapacity() => Interlocked.Increment(ref _rejectedRoomCapacity);
+    public void OnRejectedFormation() => Interlocked.Increment(ref _rejectedFormation);
 
-    public object Snapshot(NativeRoomsMetricsSnapshot rooms, MaintenanceSnapshot maintenance)
+    public object Snapshot(NativeRoomsMetricsSnapshot rooms, MaintenanceSnapshot maintenance, BetaRuntimeOptions? limits = null)
     {
         LatencyPercentiles total, sim, present, late, perMatch, wait, hold, lockedDb, unlockedDb;
         double allocKbPerSec, cpuPercent;
@@ -143,6 +160,26 @@ public sealed class RuntimeMetrics
             uptimeSeconds = Math.Round((DateTimeOffset.UtcNow - _startedAtUtc).TotalSeconds, 1),
             maintenance,
             rooms,
+            limits = limits is null ? null : new
+            {
+                limits.MaxTotalRooms,
+                limits.MaxActiveMatches,
+                limits.MaxWaitingRooms,
+                limits.MaxConnectedPlayers,
+                limits.MaxHumansPerPvpRoom,
+                limits.MaxHumansPerBotRoom,
+                limits.MaxActiveBots,
+                limits.PostMatchRetentionSeconds
+            },
+            rejections = new
+            {
+                totalRooms = Interlocked.Read(ref _rejectedTotalRooms),
+                activeMatches = Interlocked.Read(ref _rejectedActiveMatches),
+                humans = Interlocked.Read(ref _rejectedHumans),
+                bots = Interlocked.Read(ref _rejectedBots),
+                roomCapacity = Interlocked.Read(ref _rejectedRoomCapacity),
+                formation = Interlocked.Read(ref _rejectedFormation)
+            },
             ticks = new
             {
                 totalTicks = Interlocked.Read(ref _totalTicks),

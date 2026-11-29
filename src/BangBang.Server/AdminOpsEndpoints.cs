@@ -38,10 +38,14 @@ public static class AdminOpsEndpoints
                 maintenance = maintenance.Snapshot(),
                 quota = new
                 {
+                    beta.MaxTotalRooms,
                     beta.MaxActiveMatches,
                     beta.MaxWaitingRooms,
                     beta.MaxConnectedPlayers,
                     beta.MaxHumansPerRoom,
+                    beta.MaxHumansPerPvpRoom,
+                    beta.MaxHumansPerBotRoom,
+                    beta.MaxActiveBots,
                     beta.PostMatchRetentionSeconds,
                     beta.MaintenanceDrainTimeoutSeconds,
                     beta.DisableLabEndpoints,
@@ -53,8 +57,8 @@ public static class AdminOpsEndpoints
             });
         });
 
-        group.MapGet("/metrics", (NativeRooms rooms, MaintenanceState maintenance, RuntimeMetrics metrics) =>
-            Results.Ok(metrics.Snapshot(rooms.MetricsSnapshot(), maintenance.Snapshot())));
+        group.MapGet("/metrics", (NativeRooms rooms, MaintenanceState maintenance, RuntimeMetrics metrics, BetaRuntimeOptions beta) =>
+            Results.Ok(metrics.Snapshot(rooms.MetricsSnapshot(), maintenance.Snapshot(), beta)));
 
         group.MapPost("/maintenance", (MaintenanceUpdateRequest request, MaintenanceState maintenance, NativeRooms rooms, BetaRuntimeOptions beta) =>
         {
