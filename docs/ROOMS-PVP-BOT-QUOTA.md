@@ -60,9 +60,12 @@
 
 ---
 
-## 4. Thay đổi DB, FE, Asset & Metrics Collector
+## 4. Thay đổi DB, FE, Asset, RAM & Metrics Collector
 
-- **DB / Schema:** **Không thay đổi schema DB** (`BotSetup` đọc tương thích ngược với `state_json` cũ; không reset tài khoản/skin/ví).
+- **DB / Schema (phân biệt rõ 2 phạm vi):**
+  - **Riêng phần quota (`feat/rooms-pvp-bot-quota` so với nền `3d6b25a`):** không thêm bảng/cột DB; `BotSetup` đọc tương thích ngược với `state_json` cũ.
+  - **Gói phát hành đầy đủ so với production hiện chạy (`f803470195d88cc35b07cbc462bf3ea2899b6ef5`):** **CÓ migration thêm cột `users.session_version bigint NOT NULL DEFAULT 1`** (từ phần đổi mật khẩu `3d6b25a`). Cần kiểm trước quyền `ALTER TABLE` của role runtime, thời gian chờ lock và hành vi fail-fast trên DB thử giống production (không mặc định coi là zero-downtime).
+- **RAM production (`.env.example` & `deploy/docker-compose.yml`):** giữ đúng mức VPS thực tế — **App `1536m`**, **Caddy `512m`**, **PostgreSQL `384m`**. Trước khi khởi chạy phải kiểm lại `deploy/.env` để chắc chắn không hạ cap RAM.
 - **Asset (`client/www`, `content/`):** **Không chỉnh sửa.**
 - **Frontend (`wwwroot/html5/`):** `csharp_pre_match_model.js` và `csharp_pre_match.js` bổ sung chọn chế độ **PvP toàn người (1v1–5v5)** tách biệt với **Đấu bot (1v1/2v2/3v3–5v5)**.
 - **Metrics Collector (`/api/admin/ops/status`, `/api/admin/ops/metrics`):**
@@ -70,16 +73,20 @@
 
 ---
 
-## 5. Rollout thử tải từng bậc & Rollback
+## 5. Rollout thử tải từng bậc & Quy trình Rollback
 
 ### Thử tải trên VPS (2 → 3 → 4 trận)
-1. Deploy với mức hiện tại (`MaxActiveMatches=2`, `MaxTotalRooms=6`, `MaxConnectedPlayers=10`, `MaxActiveBots=10`), đo 15–30 phút qua `/api/admin/ops/metrics`.
-2. Nâng lên `3` trận (`MaxActiveMatches=3`, `MaxConnectedPlayers=15`, `MaxActiveBots=15`), đo 15–30 phút.
-3. Nâng lên mục tiêu `4` trận (`MaxTotalRooms=10`, `MaxActiveMatches=4`, `MaxConnectedPlayers=20`, `MaxActiveBots=20`), đo 15–30 phút với đa dạng map/kit.
+1. Bật chế độ bảo trì (`POST /api/admin/ops/maintenance`), chờ `safeToStop=true` trên `/api/admin/ops/status`, sao lưu `deploy/.env`, giữ nguyên DB & volume.
+2. **Bậc 1 (2 trận):** khởi chạy với `MaxActiveMatches=2`, `MaxTotalRooms=6`, `MaxConnectedPlayers=10`, `MaxActiveBots=10` *(lưu ý: `MaxActiveBots=10` là chính sách giới hạn bot mới kèm luật 1h=1v1/2h=2v2, không phải cấu hình 2 người + 18 bot của bản production cũ)*. Đo 15–30 phút qua `/api/admin/ops/metrics`.
+3. **Bậc 2 (3 trận):** lặp lại quy trình bảo trì → `safeToStop=true` → nâng `MaxActiveMatches=3`, `MaxConnectedPlayers=15`, `MaxActiveBots=15`, đo 15–30 phút.
+4. **Bậc 3 (4 trận mục tiêu):** lặp lại quy trình bảo trì → `safeToStop=true` → nâng `MaxTotalRooms=10`, `MaxActiveMatches=4`, `MaxConnectedPlayers=20`, `MaxActiveBots=20`, đo 15–30 phút với đa dạng map/kit.
 
-### Rollback
-- **Hạ bậc cấu hình (không cần rebuild):** sửa `deploy/.env` về mức cũ rồi `docker compose up -d app`.
-- **Rollback code hoàn toàn:** checkout lại `main` (`3d6b25a`) và rebuild container (không cần rollback DB).
+### Quy trình Rollback (chốt theo SHA cố định, không dùng tên nhánh `main`)
+1. **Hạ bậc cấu hình (giữ nguyên image mới):** bật maintenance → chờ `safeToStop=true` → sao lưu `.env` → chỉnh lại quota trong `deploy/.env` (giữ nguyên `APP_MEM_LIMIT=1536m`, `CADDY_MEM_LIMIT=512m`, `POSTGRES_MEM_LIMIT=384m`) → recreate `app` giữ nguyên DB/volume → kiểm `/health/ready` và `/api/admin/ops/status` → tắt maintenance.
+2. **Rollback riêng phần quota (về nền BA-001 `3d6b25a`):** bật maintenance → chờ `safeToStop=true` → chuyển về image/tag xây từ SHA `3d6b25a` với cấu hình `.env` tương ứng (giữ nguyên cột `users.session_version`, giữ nguyên DB/volume và bảo toàn thu hồi phiên).
+3. **Downgrade về mốc production trước nâng cấp (`f803470195d88cc35b07cbc462bf3ea2899b6ef5`):**
+   - Bật maintenance → chờ `safeToStop=true` → dùng lại image/asset/config của đúng SHA `f803470195d88cc35b07cbc462bf3ea2899b6ef5` (giữ nguyên DB/volume).
+   - **Cảnh báo bảo mật:** `f803470` không kiểm `users.session_version`, nên cookie cũ từng bị thu hồi sau khi đổi mật khẩu vẫn có thể hợp lệ nếu cùng DataProtection key ring và chưa hết hạn `8h`. Cần áp dụng phương án làm hết hiệu lực cookie đã kiểm thử trước khi mở lại lưu lượng; **không tự xoá key hoặc restore dump DB cũ như bước mặc định**.
 
 ---
 

@@ -1,5 +1,7 @@
 using System.Buffers;
+using System.Globalization;
 using System.Net.WebSockets;
+using System.Security.Claims;
 using System.Threading.Channels;
 using BangBang.Application;
 using BangBang.Contracts;
@@ -11,8 +13,24 @@ public static class NativeGameSocket
     public static async Task Handle(HttpContext context, NativeRooms rooms, RuntimeMetrics metrics, RateLimitOptions rateLimits, ILoggerFactory logging)
     {
         if (!context.WebSockets.IsWebSocketRequest || context.Request.Query["role"] != "GATE") { context.Response.StatusCode = 400; return; }
+        string? username = context.User.Identity?.Name;
+        string? rawSessionVer = context.User.FindFirstValue("session_ver");
+        if (string.IsNullOrEmpty(username) || !long.TryParse(rawSessionVer, CultureInfo.InvariantCulture, out long sessionVer))
+        {
+            context.Response.StatusCode = 401;
+            return;
+        }
         // Cookie auth replaces captured AUTH tokens. Binary GATE framing/payloads remain native.
-        var peer = rooms.Connect(context.User.Identity!.Name!, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        NativePeer peer;
+        try
+        {
+            peer = rooms.Connect(username, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), sessionVer);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            context.Response.StatusCode = 401;
+            return;
+        }
         metrics.OnSocketConnect();
         try
         {

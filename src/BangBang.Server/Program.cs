@@ -315,12 +315,12 @@ app.MapPost("/api/auth/register", async (HttpContext ctx, LoginRequest request, 
 }).RequireRateLimiting("auth");
 app.MapPost("/api/auth/login", async (HttpContext ctx, LoginRequest request, AccountService accounts, CancellationToken ct) =>
 {
-    if (!await accounts.LoginAsync(request.Username, request.Password, ct)) return Results.Unauthorized();
-    long sessionVer = await accounts.GetSessionVersionAsync(request.Username, ct) ?? 1;
+    var auth = await accounts.AuthenticateAsync(request.Username, request.Password, ct);
+    if (!auth.Authenticated) return Results.Unauthorized();
     var principal = new ClaimsPrincipal(new ClaimsIdentity([
         new Claim(ClaimTypes.Name, request.Username),
         new Claim("game_epoch", Guid.NewGuid().ToString("N")),
-        new Claim("session_ver", sessionVer.ToString(System.Globalization.CultureInfo.InvariantCulture))
+        new Claim("session_ver", auth.SessionVersion.ToString(System.Globalization.CultureInfo.InvariantCulture))
     ], CookieAuthenticationDefaults.AuthenticationScheme));
     await ctx.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal); return Results.Ok(new { success = true, username = request.Username });
 }).RequireRateLimiting("auth");
@@ -340,9 +340,10 @@ app.MapPost("/api/auth/change-password", async (HttpContext ctx, ChangePasswordR
         logger.LogInformation("Blocked password change while in waiting room (username: {Username}).", username);
         return Results.Json(new { code = "in_room", error = "Hãy rời phòng về sảnh trước khi đổi mật khẩu." }, statusCode: 409);
     }
+    long newSessionVersion;
     try
     {
-        await accounts.ChangePasswordAsync(username, request.CurrentPassword, request.NewPassword, request.ConfirmPassword, ct);
+        newSessionVersion = await accounts.ChangePasswordAsync(username, request.CurrentPassword, request.NewPassword, request.ConfirmPassword, ct);
     }
     catch (PasswordChangeException ex)
     {
@@ -353,7 +354,7 @@ app.MapPost("/api/auth/change-password", async (HttpContext ctx, ChangePasswordR
     {
         return Results.Json(new { code = "session_expired", error = ex.Message }, statusCode: 401);
     }
-    nativeRooms.Logout(username);
+    nativeRooms.Logout(username, newSessionVersion);
     await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
     logger.LogInformation("Password changed and all sessions revoked (username: {Username}).", username);
     return Results.Ok(new { success = true, message = "Đổi mật khẩu thành công. Vui lòng đăng nhập lại bằng mật khẩu mới." });

@@ -106,7 +106,7 @@ services:
       - backend
       - proxy
     cpus: ${APP_CPUS:-1.50}
-    mem_limit: ${APP_MEM_LIMIT:-768m}
+    mem_limit: ${APP_MEM_LIMIT:-1536m}
     logging:
       driver: json-file
       options:
@@ -131,7 +131,7 @@ services:
     networks:
       - proxy
     cpus: ${CADDY_CPUS:-0.25}
-    mem_limit: ${CADDY_MEM_LIMIT:-128m}
+    mem_limit: ${CADDY_MEM_LIMIT:-512m}
     logging:
       driver: json-file
       options:

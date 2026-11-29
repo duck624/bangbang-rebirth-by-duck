@@ -6,10 +6,11 @@ using BangBang.Domain;
 
 namespace BangBang.Application;
 
-public sealed class NativePeer(PlayerProfileSnapshot profile)
+public sealed class NativePeer(PlayerProfileSnapshot profile, long? sessionVersion = null)
 {
     public PlayerProfileSnapshot Profile { get; set; } = profile;
     public long Id => Profile.AccountId;
+    public long? SessionVersion { get; } = sessionVersion;
     public string Generation { get; } = Guid.NewGuid().ToString("N");
     public NativeOutputQueue Output { get; } = new();
     internal Dictionary<string, string> Requests { get; } = [];
@@ -40,6 +41,7 @@ public sealed class NativeRooms(
     private readonly Dictionary<string, Invitation> _invites = [];
     private readonly Dictionary<int, NativeBattleSession> _matches = [];
     private readonly Dictionary<int, long> _matchFinishedAt = [];
+    private readonly Dictionary<string, long> _minSessionVersion = new(StringComparer.Ordinal);
     private long _joinOrder;
     private long _botId = 88_900_000;
     private sealed record Invitation(string Id, int RoomId, long From, long To, string Generation, string Name, int Camp, long Expires);
@@ -55,12 +57,14 @@ public sealed class NativeRooms(
         room.IsBotMode
             ? Math.Min(_beta.EffectiveMaxHumansPerBotRoom, room.MaxSlotsPerCamp)
             : Math.Min(_beta.EffectiveMaxHumansPerPvpRoom, room.MaxSlotsPerCamp * 2);
-    public NativePeer Connect(string username, long now)
+    public NativePeer Connect(string username, long now, long? sessionVersion = null)
     {
         var profile = profiles.Get(username);
         lock (_guard)
         {
             Sweep(now);
+            if (sessionVersion is { } sv && _minSessionVersion.TryGetValue(username, out long minVer) && sv < minVer)
+                throw new UnauthorizedAccessException("Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại.");
             if (_peers.TryGetValue(profile.AccountId, out var old) && old.Connected) throw new InvalidOperationException("Nhân vật đang mở trong phiên khác.");
             var room = RoomFor(profile.AccountId);
             // Players disconnected mid-match keep their reserved slot during reconnect grace;
@@ -71,7 +75,7 @@ public sealed class NativeRooms(
                 _metrics?.OnRejectedHumans();
                 throw new InvalidOperationException("Máy chủ đã đủ người chơi.");
             }
-            var peer = new NativePeer(profile); _peers[peer.Id] = peer;
+            var peer = new NativePeer(profile, sessionVersion); _peers[peer.Id] = peer;
             if (room is not null)
             {
                 var seat = room.Seat(peer.Id); seat.Connected = true;
@@ -206,10 +210,15 @@ public sealed class NativeRooms(
             return null;
         }
     }
-    public void Logout(string username)
+    public void Logout(string username, long? minSessionVersion = null)
     {
         lock (_guard)
         {
+            if (minSessionVersion is { } minVer)
+            {
+                long existing = _minSessionVersion.GetValueOrDefault(username);
+                if (minVer > existing) _minSessionVersion[username] = minVer;
+            }
             var matches = _peers.Values.Where(p => p.Profile.Username == username).ToArray();
             if (matches.Length == 0) return;
             foreach (var peer in matches)
@@ -248,7 +257,9 @@ public sealed class NativeRooms(
             { Publish(peer, NativeRoomWire.Error(frame.MessageId, e.Message)); }
         }
     }
-    private bool Current(NativePeer p) => _peers.TryGetValue(p.Id, out var current) && ReferenceEquals(p, current);
+    private bool Current(NativePeer p) =>
+        _peers.TryGetValue(p.Id, out var current) && ReferenceEquals(p, current) &&
+        !(p.SessionVersion is { } sv && _minSessionVersion.TryGetValue(p.Profile.Username, out long minVer) && sv < minVer);
     private MatchRoom? RoomFor(long id) => _membership.TryGetValue(id, out int room) ? _rooms.GetValueOrDefault(room) : null;
     private MatchRoom NeedRoom(NativePeer p) => RoomFor(p.Id) ?? throw new InvalidOperationException("Bạn chưa ở trong phòng.");
     private RoomPlayer Human(NativePeer p)

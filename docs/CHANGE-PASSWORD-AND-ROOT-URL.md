@@ -26,18 +26,20 @@
   - `409`: đang ở phòng chờ hoặc trận đấu.
   - `429`: vượt giới hạn tần suất (`Retry-After`).
 
-### Thu hồi phiên đa thiết bị (`session_version`) & Migration DB
+### Thu hồi phiên đa thiết bị (`session_version`), Chống Race & Migration DB
 - **PostgreSQL (`PostgresDatabase.cs`, `PostgresAccounts.cs`):**
-  - Thêm cột `session_version bigint NOT NULL DEFAULT 1` bằng lệnh idempotent `ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version bigint NOT NULL DEFAULT 1;` (zero-downtime, không đổi `bb_schema.version = 1`).
+  - So với production `f803470195d88cc35b07cbc462bf3ea2899b6ef5`, bản phát hành có **migration schema thêm cột `users.session_version bigint NOT NULL DEFAULT 1`** (`ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version bigint NOT NULL DEFAULT 1;`, giữ `bb_schema.version = 1`).
+  - **Lưu ý vận hành trước khi chạy trên production:** không mặc định xem `ALTER TABLE` là zero-downtime. Cần kiểm thử trước trên bản clone DB giống production để xác minh: (1) quyền `ALTER TABLE` của role runtime (`bb_game` là owner bảng hay cần chạy DDL bằng role admin trước), (2) thời gian chờ lock trên bảng `users`, và (3) hành vi fail-fast lúc khởi động nếu `ALTER` thất bại.
   - Transaction atomic: `SELECT password_hash FROM users WHERE username=@u FOR UPDATE` → kiểm mật khẩu hiện tại → `UPDATE users SET password_hash=@h, session_version=session_version+1 WHERE username=@u RETURNING session_version`.
 - **SQLite & Cutover (`SqliteAccounts.cs`, `SqliteToPostgresMigration.cs`):**
   - Tự bổ sung cột `session_version INTEGER NOT NULL DEFAULT 1` qua `PRAGMA table_info(users)` nếu DB cũ chưa có; đổi mật khẩu trong `BEGIN IMMEDIATE`.
   - `SqliteToPostgresMigration` copy & kiểm tra SHA-256 đầy đủ cột `session_version`.
-- **Cookie & WebSocket (`Program.cs`, `NativeRooms.cs`):**
-  - `POST /api/auth/login` nhúng claim `session_ver`.
-  - `CookieAuthenticationEvents.OnValidatePrincipal` đối chiếu `session_ver` trong cookie với DB; nếu lệch → `RejectPrincipal()` + `SignOutAsync()` (`401`).
-  - Sau khi đổi mật khẩu thành công → gọi `nativeRooms.Logout(username)` ngắt toàn bộ WebSocket GATE đang mở của tài khoản và `SignOutAsync()`.
-- **Rollback DB:** Bản server cũ không đọc cột `session_version`, nên rollback code về commit trước không cần xoá cột và không mất dữ liệu.
+- **Chống race Đăng nhập & WebSocket GATE (`Ports.cs`, `Program.cs`, `NativeRooms.cs`, `NativeGameSocket.cs`):**
+  - `AccountService.AuthenticateAsync` trả `LoginResult(Authenticated, SessionVersion)` gắn trực tiếp với chính snapshot `UserAccount` chứa `PasswordHash` vừa verify — không đọc lại `GetSessionVersionAsync` rời rạc. Do đó lượt đăng nhập bằng mật khẩu cũ đan xen với đổi mật khẩu chỉ nhận `session_ver` cũ và bị `OnValidatePrincipal` từ chối (`401`).
+  - `NativeRooms` lưu mốc `_minSessionVersion[username]` bảo vệ bởi `lock (_guard)`. Khi đổi mật khẩu thành công, `nativeRooms.Logout(username, newSessionVersion)` đồng thời ngắt mọi peer hiện có **và** nâng `_minSessionVersion[username] = newSessionVersion` nguyên tử. Mọi handshake WebSocket GATE vượt qua bước kiểm cookie cũ nhưng đến `rooms.Connect(username, now, cookieSessionVer)` muộn hơn đều bị từ chối `401` (`UnauthorizedAccessException`).
+- **Lưu ý Downgrade về trước BA-001 (`f803470195d88cc35b07cbc462bf3ea2899b6ef5`):**
+  - Bản `f803470` không đọc/kiểm cột `session_version`, nên các cookie cũ từng bị thu hồi bằng `session_version` có thể được chấp nhận lại nếu còn hạn (`8h` sliding) và vẫn ký bởi cùng DataProtection key ring.
+  - Nếu buộc phải downgrade về `f803470`, cần kèm bước vô hiệu cookie có kiểm soát (xoay/thu hồi key ring theo quy trình vận hành đã kiểm thử), **không tự ý xoá key hay khôi phục dump DB cũ như bước mặc định**.
 
 ### Giao diện (lớp override `wwwroot/html5/`)
 - **File:** `csharp_change_password.js`, `csharp_connection.js`, `csharp_ui.js`, `csharp_pre_match.css`, `app.js`.

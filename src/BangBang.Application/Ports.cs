@@ -4,6 +4,7 @@ using BangBang.Domain;
 namespace BangBang.Application;
 
 public sealed record UserAccount(string Username, string PasswordHash, long SessionVersion = 1);
+public sealed record LoginResult(bool Authenticated, long SessionVersion = 0);
 public enum PasswordChangeOutcome { Changed, InvalidCurrentPassword, NotFound }
 public sealed record PasswordChangeResult(PasswordChangeOutcome Outcome, long NewSessionVersion = 0);
 public sealed class PasswordChangeException(string code, string message) : InvalidOperationException(message)
@@ -36,15 +37,18 @@ public sealed class AccountService(IAccountRepository repository, IPasswordServi
         Validate(username, password);
         return await repository.CreateAsync(new(username, passwords.Hash(password)), ct);
     }
-    public async Task<bool> LoginAsync(string username, string password, CancellationToken ct)
+    public async Task<LoginResult> AuthenticateAsync(string username, string password, CancellationToken ct)
     {
-        if (!ValidName(username) || password is null || password.Length > 128) return false;
+        if (!ValidName(username) || password is null || password.Length > 128) return new(false, 0);
         var user = await repository.FindAsync(username, ct);
         // Perform equivalent work for unknown accounts; never log credentials.
+        // Bind the returned SessionVersion to the exact snapshot whose PasswordHash was verified.
         string encoded = user?.PasswordHash ?? DummyHash;
         bool verified = passwords.Verify(password, encoded);
-        return user is not null && verified;
+        return user is not null && verified ? new(true, user.SessionVersion) : new(false, 0);
     }
+    public async Task<bool> LoginAsync(string username, string password, CancellationToken ct) =>
+        (await AuthenticateAsync(username, password, ct)).Authenticated;
     private static readonly string DummyHash = new string('0', 1); // verifier still runs PBKDF2 on malformed hashes
     public Task<PlayerProfile> ProfileAsync(string username, CancellationToken ct) => repository.GetProfileAsync(username, ct);
     public Task<long?> GetSessionVersionAsync(string username, CancellationToken ct) => repository.GetSessionVersionAsync(username, ct);

@@ -1,11 +1,34 @@
 using System.Text.Json;
 using BangBang.Application;
 using BangBang.Contracts;
+using BangBang.Domain;
 using BangBang.Infrastructure;
 using Microsoft.Data.Sqlite;
 
 internal static class ChangePasswordChecks
 {
+    private sealed class BarrierPasswordService(IPasswordService inner, string pausePassword, ManualResetEventSlim enteredVerify, ManualResetEventSlim releaseVerify) : IPasswordService
+    {
+        private int _pausedOnce;
+        public string Hash(string password) => inner.Hash(password);
+        public bool Verify(string password, string encoded)
+        {
+            if (password == pausePassword && Interlocked.Exchange(ref _pausedOnce, 1) == 0)
+            {
+                enteredVerify.Set();
+                releaseVerify.Wait(TimeSpan.FromSeconds(5));
+            }
+            return inner.Verify(password, encoded);
+        }
+    }
+
+    private sealed class SingleProfileStore(PlayerProfileSnapshot snapshot) : IPlayerProfiles
+    {
+        public PlayerProfileSnapshot Get(string username) => snapshot;
+        public IReadOnlyList<NativeNotification>? Receipt(string username, string operationId) => null;
+        public ProfileCommandResult Execute(string username, ProfileCommand request, string fingerprint,
+            Func<PlayerState, IReadOnlyList<NativeNotification>> mutate) => throw new NotSupportedException();
+    }
     public static void Run(string repoRoot, Action<bool, string> check)
     {
         RunAsync(repoRoot, check).GetAwaiter().GetResult();
@@ -137,10 +160,65 @@ internal static class ChangePasswordChecks
             check(unmappedRejected,
                 "change-password [TC-PW-06 / BR-05]: ChangePasswordRequest rejects unmapped fields such as username");
 
-            // 5. Source/config guards: PG migration SQL, rate limit config, no password logging
+            // 5. P1 Race Fix #1: Login with old password interleaved with ChangePassword MUST bind to old SessionVersion (rejected on next request!)
+            {
+                const string raceUser = "race_login_u";
+                const string oldPass = "OldRaceLoginPass1!";
+                const string newPass = "NewRaceLoginPass2!";
+                check(await accounts.RegisterAsync(raceUser, oldPass, default), "change-password [P1 race login]: register race_login_u");
+                using var enteredVerify = new ManualResetEventSlim(false);
+                using var releaseVerify = new ManualResetEventSlim(false);
+                var barrierPasswords = new BarrierPasswordService(passwords, oldPass, enteredVerify, releaseVerify);
+                var loginSvc = new AccountService(repo, barrierPasswords, catalog);
+
+                var loginTask = Task.Run(() => loginSvc.AuthenticateAsync(raceUser, oldPass, default));
+                check(enteredVerify.Wait(TimeSpan.FromSeconds(5)), "change-password [P1 race login]: old-password login paused inside Verify");
+
+                long bumpedVer = await accounts.ChangePasswordAsync(raceUser, oldPass, newPass, newPass, default);
+                releaseVerify.Set();
+                var loginRes = await loginTask;
+                long? dbVerNow = await accounts.GetSessionVersionAsync(raceUser, default);
+                check(bumpedVer == 2 && dbVerNow == 2 && loginRes.SessionVersion == 1 && loginRes.SessionVersion != dbVerNow,
+                    "change-password [P1 race login]: interleaved old-password login binds strictly to stale session_version=1 (rejected against DB session_version=2)");
+            }
+
+            // 6. P1 Race Fix #2: Delayed WebSocket GATE handshake validated on stale session_version MUST be rejected after Logout(username, newSessionVersion)
+            {
+                var tables = new SourceTables(Path.Combine(repoRoot, "content", "templates"));
+                var data = new SourceCombatData(tables);
+                var builds = new FrozenBuildRules(tables, new CrystalRules(tables), new HelperRules(tables));
+                var maps = new SourceMaps(Path.Combine(repoRoot, "client", "reference", "battle-maps-source.json"), tables);
+                var st = new PlayerState { Name = "WsRace", SelectedTankId = 10000077, Tanks = [new OwnedTank { Uuid = "ws-t1", TankId = 10000077, Level = 6, ExternalId = 463 }] };
+                st.Bag(10);
+                var rooms = new NativeRooms(new SingleProfileStore(new(99101, "ws_race_u", st)), catalog, tables, maps, data, builds);
+
+                using var cookieValidated = new ManualResetEventSlim(false);
+                using var logoutCompleted = new ManualResetEventSlim(false);
+                // Simulated handshake: passed OnValidatePrincipal with session_ver=1, paused before rooms.Connect
+                var delayedHandshake = Task.Run(() =>
+                {
+                    long cookieVer = 1;
+                    cookieValidated.Set();
+                    logoutCompleted.Wait(TimeSpan.FromSeconds(5));
+                    try { rooms.Connect("ws_race_u", 2000, cookieVer); return false; }
+                    catch (UnauthorizedAccessException) { return true; }
+                });
+                check(cookieValidated.Wait(TimeSpan.FromSeconds(5)), "change-password [P1 race WS]: handshake paused between cookie check and Connect");
+                rooms.Logout("ws_race_u", minSessionVersion: 2);
+                logoutCompleted.Set();
+                bool staleRejected = await delayedHandshake;
+                check(staleRejected && rooms.MetricsSnapshot().ConnectedHumans == 0,
+                    "change-password [P1 race WS]: delayed GATE handshake with stale session_ver=1 rejected after Logout(minSessionVersion=2)");
+                var freshPeer = rooms.Connect("ws_race_u", 2100, sessionVersion: 2);
+                check(freshPeer.Connected && rooms.MetricsSnapshot().ConnectedHumans == 1,
+                    "change-password [P1 race WS]: fresh GATE handshake with new session_ver=2 admitted cleanly");
+            }
+
+            // 7. Source/config guards: PG migration SQL, rate limit config, AuthenticateAsync, atomic Logout(username, newSessionVersion)
             string pgDbCs = File.ReadAllText(Path.Combine(repoRoot, "src", "BangBang.Infrastructure", "PostgresDatabase.cs"));
             string pgAccCs = File.ReadAllText(Path.Combine(repoRoot, "src", "BangBang.Infrastructure", "PostgresAccounts.cs"));
             string serverProgram = File.ReadAllText(Path.Combine(repoRoot, "src", "BangBang.Server", "Program.cs"));
+            string gateSocketCs = File.ReadAllText(Path.Combine(repoRoot, "src", "BangBang.Server", "NativeGameSocket.cs"));
             string envExample = File.ReadAllText(Path.Combine(repoRoot, ".env.example"));
             string composeYml = File.ReadAllText(Path.Combine(repoRoot, "deploy", "docker-compose.yml"));
             check(
@@ -148,11 +226,18 @@ internal static class ChangePasswordChecks
                 pgAccCs.Contains("FOR UPDATE", StringComparison.Ordinal) &&
                 pgAccCs.Contains("session_version=session_version+1", StringComparison.Ordinal) &&
                 serverProgram.Contains("OnValidatePrincipal", StringComparison.Ordinal) &&
+                serverProgram.Contains("accounts.AuthenticateAsync(", StringComparison.Ordinal) &&
+                serverProgram.Contains("nativeRooms.Logout(username, newSessionVersion);", StringComparison.Ordinal) &&
+                gateSocketCs.Contains("session_ver", StringComparison.Ordinal) &&
                 serverProgram.Contains("app.MapPost(\"/api/auth/change-password\"", StringComparison.Ordinal) &&
                 serverProgram.Contains(".RequireRateLimiting(\"change-password\")", StringComparison.Ordinal) &&
                 envExample.Contains("BangBang__RateLimit__ChangePasswordPermitsPerMinute=5", StringComparison.Ordinal) &&
-                composeYml.Contains("BangBang__RateLimit__ChangePasswordPermitsPerMinute", StringComparison.Ordinal),
-                "change-password [Postgres + Server + Config]: idempotent PG migration, FOR UPDATE atomic update, cookie OnValidatePrincipal, and 5/min rate limit wired");
+                envExample.Contains("APP_MEM_LIMIT=1536m", StringComparison.Ordinal) &&
+                envExample.Contains("CADDY_MEM_LIMIT=512m", StringComparison.Ordinal) &&
+                composeYml.Contains("BangBang__RateLimit__ChangePasswordPermitsPerMinute", StringComparison.Ordinal) &&
+                composeYml.Contains("${APP_MEM_LIMIT:-1536m}", StringComparison.Ordinal) &&
+                composeYml.Contains("${CADDY_MEM_LIMIT:-512m}", StringComparison.Ordinal),
+                "change-password [Postgres + Server + Config]: idempotent PG migration, FOR UPDATE, atomic login/WS session_ver binding, 5/min rate limit, and VPS RAM caps wired");
         }
         finally
         {
