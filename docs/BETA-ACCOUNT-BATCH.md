@@ -95,3 +95,19 @@ Live test chạy cùng Bash HTTP exchange, thay bridge Docker bằng subprocess 
 Chưa nghiệm thu batch qua Docker → app thực tế trên VPS/PostgreSQL; test Linux dùng image có sẵn, root filesystem read-only, network none và tmpfs thử, không volume DB/game thật. Không thay code runtime C#, schema/DB, FE, asset, env hoặc full-skin tool. Chỉ khi SA chủ động chạy trên VPS, endpoint mới tạo 5 user mới bằng cơ chế hiện có.
 
 Kết quả local ngày 29/11/2026: 16/16 ca Linux PASS (không skip); kiểm API/Bash thật với dữ liệu riêng PASS; build server 0 warning/error. Log: `.run/beta-account-batch-posix.log`, `.run/beta-account-batch-live.log`, `.run/beta-account-batch-build.log`. Windows chạy cùng suite: 14 PASS, 2 ca POSIX skip có nhãn. `tools/Check.ps1` đạt **30.434 checks PASS**, build 0 warning/error tại `.run/beta-account-batch-full-check.log`. Hai bộ operator cũ cũng PASS: 11 test release/performance và 13 ca orchestration full skin (mock, không cấp đồ). Không chạy lại toàn bộ Smoke HTTP/91-kit trong đợt tools-only này; endpoint/Bash đã được kiểm riêng như trên. Không gọi các log này là nghiệm thu production.
+
+## Merge main theo yêu cầu SA
+
+Ngày 29/11/2026: đã fetch GitHub trước khi merge; main local và origin/main cùng ở `a2117681885974876e71a4241e38951281dc3af7`. Nhánh `feat/beta-account-batch` tại `615b068799735e4ca57bdf9031d5426d49f6649a` là hậu duệ trực tiếp, đã fast-forward vào main, không conflict, squash, rebase hoặc force push. Commit tài liệu sau đó chỉ cập nhật thông tin bàn giao; không đổi byte script, endpoint hoặc hasher.
+
+Lệnh SSH chính thức vẫn là khối **Cách chạy** ở đầu tài liệu. Chỉ khi SA/chủ máy chủ động chạy lệnh đó mới tạo tài khoản. Merge/push không tự gọi script, không restart app, không mở đăng ký public hoặc cấp skin.
+
+SHA256 script giữ nguyên từ 615b068: `c83824292ef0266f13fbca59da4ba9a5ebd67324444b3ddc012343ec895731af`. Cơ chế tạo thư mục 700, file 600, journal trước POST, retry 409 và không log mật khẩu giữ nguyên. Đã đối chiếu hash với bộ 16/16 ca Linux đã PASS; lượt merge này không mở Docker Desktop hoặc chạy lại container Linux. Windows unit chạy lại 14 PASS, 2 ca POSIX skip có nhãn.
+
+API nội bộ/Bash thật được build và chạy lại với SQLite cùng key ngẫu nhiên riêng: tạo 5 tài khoản sau một phản hồi 409, kiểm hash/đăng nhập, giữ nguyên tài khoản cũ, đăng ký public trả 403, không đổi PID của app và không lộ mật khẩu/key trong log. Docker bridge vẫn được mock; đây không phải nghiệm thu VPS/PostgreSQL.
+
+Không đổi runtime C#, DB/schema, FE, art/content, env hoặc công cụ full skin so với main trước merge. Chưa xuất gói phát hành, release manifest hay full-skin bundle mới. Nếu được giao chuẩn bị gói sau này, `Prepare-BetaRelease.ps1` phải lấy **HEAD cuối sạch** và `-PreviousCommit` đúng mốc VPS thực tế; không sửa SHA/hash của artifact cũ hoặc dùng 615b068 thay cho SHA phát hành cuối nếu main đã có commit mới.
+
+Kiểm lại trên bản merge: `tools/Check.ps1` **30.434 checks PASS**, build 0 warning/error; log `.run/beta-account-merge-check.log`. Windows unit 14 PASS/2 POSIX skip tại `.run/beta-account-merge-unit.log`; API/Bash thật PASS tại `.run/beta-account-merge-live.log`; 11 test release/performance và 13 ca full-skin mock PASS. Không chạy lại toàn bộ Smoke HTTP/trận, Linux container hoặc PostgreSQL trong lượt này; runtime và script đã được xác nhận không đổi byte từ615b068. Sau commit tài liệu, unit được kiểm lại trước push.
+
+Kết quả hồi quy merge, full SHA main và xác minh GitHub cuối được ghi trong biên nhận bàn giao `.run/beta-account-main-merge-receipt.json` và gửi chủ dự án. Đây là biên nhận local, không phải manifest deploy. Không deploy hoặc tạo tài khoản production trong lượt merge.

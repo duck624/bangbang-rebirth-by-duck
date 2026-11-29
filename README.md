@@ -1,4 +1,4 @@
-> **Quản trị beta:** [tạo5tài khoản một lượt qua SSH](docs/BETA-ACCOUNT-BATCH.md), giữ đăng kýpublictắt và khôngrestartapp. Công cụ chưa chạy trênproduction.
+> **Quản trị beta:** [tạo 5 tài khoản một lượt qua SSH](docs/BETA-ACCOUNT-BATCH.md) đã merge main; giữ đăng ký public tắt, không restart app. Chưa chạy tạo tài khoản trên production.
 
 > **PvE đang phát triển (29/11/2026):** [tiến độ, nguồn đối chiếu và các bước còn lại](docs/PVE-MAP-PORT.md). Combat từ nhánh `feat/pve-world-boss` đã merge main; chưa mở phụ bản trong game.
 
