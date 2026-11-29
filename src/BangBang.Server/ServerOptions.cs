@@ -83,6 +83,7 @@ public sealed class HealthOptions
 public sealed class RateLimitOptions
 {
     public int AuthPermitsPerMinute { get; set; } = 15;
+    public int ChangePasswordPermitsPerMinute { get; set; } = 5;
     public int ReadPermitsPerMinute { get; set; } = 120;
     public int WritePermitsPerMinute { get; set; } = 60;
     public int RoomPermitsPerMinute { get; set; } = 30;
@@ -91,6 +92,7 @@ public sealed class RateLimitOptions
     public void Validate()
     {
         if (AuthPermitsPerMinute is < 1 or > 1000) throw new ArgumentOutOfRangeException(nameof(AuthPermitsPerMinute));
+        if (ChangePasswordPermitsPerMinute is < 1 or > 100) throw new ArgumentOutOfRangeException(nameof(ChangePasswordPermitsPerMinute));
         if (ReadPermitsPerMinute is < 1 or > 5000) throw new ArgumentOutOfRangeException(nameof(ReadPermitsPerMinute));
         if (WritePermitsPerMinute is < 1 or > 2000) throw new ArgumentOutOfRangeException(nameof(WritePermitsPerMinute));
         if (RoomPermitsPerMinute is < 1 or > 1000) throw new ArgumentOutOfRangeException(nameof(RoomPermitsPerMinute));

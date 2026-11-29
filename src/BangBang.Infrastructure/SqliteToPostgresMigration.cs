@@ -17,7 +17,7 @@ public sealed record DatabaseMigrationReport(string DatasetSha256, string Snapsh
 public static class SqliteToPostgresMigration
 {
     private static readonly (string Name, string Columns, string Order)[] Tables = [
-        ("users","username,password_hash,created_utc","username"),
+        ("users","username,password_hash,created_utc,session_version","username"),
         ("profiles","username,selected_tank,completed_matches","username"),
         ("player_ids","id,username","id"),
         ("game_profiles","username,state_json","username"),

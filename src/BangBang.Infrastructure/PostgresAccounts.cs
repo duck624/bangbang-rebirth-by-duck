@@ -10,10 +10,39 @@ public sealed class PostgresAccounts(NpgsqlDataSource source) : IAccountReposito
     public async Task<UserAccount?> FindAsync(string username, CancellationToken ct)
     {
         await using var c = await source.OpenConnectionAsync(ct);
-        await using var command = new NpgsqlCommand("SELECT username,password_hash FROM users WHERE username=@u",c);
+        await using var command = new NpgsqlCommand("SELECT username,password_hash,session_version FROM users WHERE username=@u",c);
         command.Parameters.AddWithValue("u",username);
         await using var row = await command.ExecuteReaderAsync(ct);
-        return await row.ReadAsync(ct) ? new(row.GetString(0),row.GetString(1)) : null;
+        return await row.ReadAsync(ct) ? new(row.GetString(0),row.GetString(1),row.GetInt64(2)) : null;
+    }
+    public async Task<long?> GetSessionVersionAsync(string username, CancellationToken ct)
+    {
+        await using var c = await source.OpenConnectionAsync(ct);
+        await using var command = new NpgsqlCommand("SELECT session_version FROM users WHERE username=@u", c);
+        command.Parameters.AddWithValue("u", username);
+        var value = await command.ExecuteScalarAsync(ct);
+        return value is null or DBNull ? null : Convert.ToInt64(value, CultureInfo.InvariantCulture);
+    }
+    public async Task<PasswordChangeResult> ChangePasswordAsync(string username, string currentPassword, string newPasswordHash, IPasswordService passwords, CancellationToken ct)
+    {
+        await using var c = await source.OpenConnectionAsync(ct);
+        await using var tx = await c.BeginTransactionAsync(ct);
+        string? storedHash = null;
+        await using (var select = new NpgsqlCommand("SELECT password_hash FROM users WHERE username=@u FOR UPDATE", c, tx))
+        {
+            select.Parameters.AddWithValue("u", username);
+            var value = await select.ExecuteScalarAsync(ct);
+            if (value is null or DBNull) return new(PasswordChangeOutcome.NotFound);
+            storedHash = (string)value;
+        }
+        if (!passwords.Verify(currentPassword, storedHash))
+            return new(PasswordChangeOutcome.InvalidCurrentPassword);
+        await using var update = new NpgsqlCommand("UPDATE users SET password_hash=@h, session_version=session_version+1 WHERE username=@u RETURNING session_version", c, tx);
+        update.Parameters.AddWithValue("h", newPasswordHash);
+        update.Parameters.AddWithValue("u", username);
+        long newVersion = Convert.ToInt64(await update.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture);
+        await tx.CommitAsync(ct);
+        return new(PasswordChangeOutcome.Changed, newVersion);
     }
     public async Task<bool> CreateAsync(UserAccount account, CancellationToken ct)
     {

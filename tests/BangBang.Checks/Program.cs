@@ -43,6 +43,8 @@ if (args.Length > 1 && args[1] == "--balance-overrides")
 { BalanceOverrideChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--beta-ops")
 { BetaOpsChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
+if (args.Length > 1 && args[1] == "--change-password")
+{ ChangePasswordChecks.Run(Path.GetFullPath(args[0]), Check); Console.WriteLine($"ALL {checks} CHANGE-PASSWORD CHECKS PASSED"); return 0; }
 if (args.Length > 1 && args[1] == "--melee-batch")
 { MeleeBatchKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--blade-batch")
@@ -435,6 +437,7 @@ if (args.Length > 0) SourceKitInteractionChecks.Run(Path.GetFullPath(args[0]), C
 if (args.Length > 0) SkinEffectsChecks.Run(Path.GetFullPath(args[0]), Check);
 if (args.Length > 0) BalanceOverrideChecks.Run(Path.GetFullPath(args[0]), Check);
 if (args.Length > 0) BetaOpsChecks.Run(Path.GetFullPath(args[0]), Check);
+if (args.Length > 0) ChangePasswordChecks.Run(Path.GetFullPath(args[0]), Check);
 if (args.Length > 1)
 {
     await HttpChecks.Run(args[1], Check, args[0], args.Length > 2 ? args[2] : null);

@@ -9,15 +9,20 @@ namespace BangBang.Server;
 /// <summary>Hosts copied public art/client only; does not proxy Python or serve its web root.</summary>
 internal sealed class OriginalClientFiles : IDisposable
 {
+    private readonly string _projectRoot;
     private readonly PhysicalFileProvider _provider;
+    private readonly PhysicalFileProvider _html5Provider;
+    private PhysicalFileProvider? _webRootHtml5Provider;
     private readonly string _indexHtml;
     private readonly FileExtensionContentTypeProvider _types = new();
     public string ContentSecurityPolicy { get; }
 
     public OriginalClientFiles(string projectRoot)
     {
+        _projectRoot = projectRoot;
         string clientRoot = Path.Combine(projectRoot, "client", "www");
-        string index = Path.Combine(clientRoot, "html5", "index.html");
+        string html5Root = Path.Combine(clientRoot, "html5");
+        string index = Path.Combine(html5Root, "index.html");
         if (!File.Exists(index)) throw new InvalidDataException("Run tools/Import-Client.ps1 to install the original JavaScript client.");
         string originalHtml = File.ReadAllText(index);
         _indexHtml = Regex.Replace(originalHtml, "<title>.*?</title>", "<title>" + System.Net.WebUtility.HtmlEncode(GameBrand.Name) + "</title>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
@@ -30,6 +35,7 @@ internal sealed class OriginalClientFiles : IDisposable
         _types.Mappings[".map"] = "application/octet-stream";
         _types.Mappings[".wasm"] = "application/wasm";
         _provider = new PhysicalFileProvider(clientRoot);
+        _html5Provider = new PhysicalFileProvider(html5Root);
     }
 
     public void Use(WebApplication app, bool disableDevLab = false)
@@ -41,23 +47,48 @@ internal sealed class OriginalClientFiles : IDisposable
                 ctx.Response.StatusCode = 404;
                 return;
             }
-            if (ctx.Request.Path == "/html5/" || ctx.Request.Path == "/html5/index.html")
+            if (ctx.Request.Path == "/" || ctx.Request.Path == "/index.html")
             {
                 ctx.Response.ContentType = "text/html; charset=utf-8";
                 ctx.Response.Headers.CacheControl = "no-cache";
                 await ctx.Response.WriteAsync(_indexHtml, ctx.RequestAborted); return;
             }
-            if (ctx.Request.Path == "/") { ctx.Response.Redirect("/html5/"); return; }
+            if (ctx.Request.Path == "/html5" || ctx.Request.Path == "/html5/" || ctx.Request.Path == "/html5/index.html")
+            {
+                ctx.Response.Redirect("/" + ctx.Request.QueryString.Value);
+                return;
+            }
             if (ctx.Request.Path.StartsWithSegments("/rez") && Path.GetExtension(ctx.Request.Path.Value)?.ToLowerInvariant() is not
                 (".png" or ".jpg" or ".webp" or ".swf" or ".mp3" or ".map"))
             { ctx.Response.StatusCode = 404; return; }
             await next(ctx);
         });
+        string? webRootHtml5 = new[]
+        {
+            string.IsNullOrWhiteSpace(app.Environment.WebRootPath) ? null : Path.Combine(app.Environment.WebRootPath, "html5"),
+            Path.Combine(AppContext.BaseDirectory, "wwwroot", "html5"),
+            Path.Combine(_projectRoot, "src", "BangBang.Server", "wwwroot", "html5")
+        }.FirstOrDefault(p => p is not null && Directory.Exists(p));
+        if (webRootHtml5 is not null)
+        {
+            _webRootHtml5Provider = new PhysicalFileProvider(webRootHtml5);
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = _webRootHtml5Provider,
+                OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
+            }); // Serve C# html5 overrides at root '/' so browser URL stays clean without '/html5/'.
+        }
         app.UseDefaultFiles();
         app.UseStaticFiles(new StaticFileOptions
         {
             OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
-        }); // C# adapter overrides and explicit /dev-lab/.
+        }); // C# adapter overrides under '/html5/' and explicit '/dev-lab/'.
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = _html5Provider,
+            ContentTypeProvider = _types,
+            OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
+        }); // Serve original client html5 files at root '/' without mutating client/www.
         app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = _provider });
         app.UseStaticFiles(new StaticFileOptions
         {
@@ -71,5 +102,10 @@ internal sealed class OriginalClientFiles : IDisposable
         });
     }
 
-    public void Dispose() => _provider.Dispose();
+    public void Dispose()
+    {
+        _webRootHtml5Provider?.Dispose();
+        _html5Provider.Dispose();
+        _provider.Dispose();
+    }
 }

@@ -1,6 +1,8 @@
 namespace BangBang.Contracts;
 
 public sealed record LoginRequest(string Username, string Password);
+[System.Text.Json.Serialization.JsonUnmappedMemberHandling(System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow)]
+public sealed record ChangePasswordRequest(string? CurrentPassword, string? NewPassword, string? ConfirmPassword);
 public sealed record SelectionRequest(int TankId);
 public sealed record CreateRoomRequest(int TankId);
 public sealed record JoinRoomRequest(int TankId);

@@ -16,3 +16,22 @@
 .bb-flow .bb-button:hover:not(:disabled){filter:none}
 .bb-login-bg{position:absolute;inset:0;width:1000px;height:600px;object-fit:cover;pointer-events:none;z-index:0}
 .bb-login-card{z-index:2;background:linear-gradient(145deg,rgba(15,107,153,.82),rgba(6,61,101,.88))!important;backdrop-filter:blur(4px)}
+.bb-login-notice{margin:6px 0 10px;padding:8px 10px;border-radius:6px;background:rgba(17,74,56,.9);border:1px solid #75d6a6;color:#e9fff4;font-size:12px;line-height:1.45;text-align:center}
+.bb-lobby-pw-btn{position:absolute;right:14px;top:52px;z-index:25;min-height:28px;padding:4px 10px;font-size:12px}
+.bb-settings-pw-row{margin-top:10px;padding-top:10px;border-top:1px solid #344958;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.bb-settings-pw-note{margin:0;font-size:11px;color:#ffd0b0;line-height:1.4}
+.bb-pw-shade{position:absolute;inset:0;background:#040d19c8;z-index:140;display:grid;place-items:center}
+.bb-pw-modal{position:relative;inset:auto;width:430px;max-width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;gap:10px;padding:18px 20px}
+.bb-pw-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bb-pw-header h2{margin:0;font-size:19px;color:#fff}
+.bb-pw-close{min-width:32px;min-height:32px;padding:2px 8px;font-size:18px;line-height:1}
+.bb-pw-account{margin:0;font-size:13px;color:#f4d599;font-weight:600}
+.bb-pw-policy{margin:0}
+.bb-pw-field{display:flex;flex-direction:column;gap:4px}
+.bb-pw-label{font-size:12px;color:#d6e5ee;font-weight:600}
+.bb-pw-input-wrap{display:flex;gap:6px;align-items:center}
+.bb-pw-input-wrap input{flex:1;min-width:0}
+.bb-pw-eye{min-width:52px;padding:6px 10px;font-size:12px}
+.bb-pw-field-error{margin:2px 0 0}
+.bb-pw-alert{margin:2px 0;padding:8px 10px;border-radius:6px;background:rgba(116,40,32,.88);border:1px solid #f8ac8b;color:#fff2d8}
+.bb-pw-footer{display:flex;justify-content:flex-end;gap:10px;padding-top:8px;border-top:1px solid var(--bb-line)}

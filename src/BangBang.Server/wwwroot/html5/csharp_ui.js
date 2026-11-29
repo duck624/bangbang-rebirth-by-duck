@@ -6,6 +6,7 @@ import { element, actionButton } from './m8_ui_helpers.js';
 import { installPreMatchStyles, CreateRoomView } from './csharp_pre_match.js';
 import { matchTanks, readyCount } from './csharp_pre_match_model.js';
 import { NativeMatchLoadingView, releaseMatchArt } from './csharp_native_match.js';
+import { ChangePasswordModal, passwordChangeBlockReason } from './csharp_change_password.js';
 
 /** Keep original artwork/layout; expose only acknowledged C# capabilities. */
 export class M8UI extends OriginalUI {
@@ -25,7 +26,10 @@ export class M8UI extends OriginalUI {
       }
       return;
     }
-    if (this.screen !== screen) this.createRoomView?.dispose();
+    if (this.screen !== screen) {
+      this.createRoomView?.dispose();
+      this.changePasswordModal?.dispose(false);
+    }
     await super.navigate(screen);
   }
   update(state) {
@@ -64,7 +68,16 @@ export class M8UI extends OriginalUI {
     button.hidden = true;
     button.disabled = true;
     const note = element('p', 'Beta kín · Tài khoản do quản trị viên cấp.', 'm8-subtitle');
-    form.append(button, note);
+    const loginNotice = element('p', '', 'bb-login-notice');
+    const pendingMsg = this.state?.message || '';
+    if (pendingMsg && /Đổi mật khẩu thành công|Phiên đăng nhập đã hết hiệu lực|hết hạn/.test(pendingMsg)) {
+      loginNotice.textContent = pendingMsg;
+      loginNotice.setAttribute('role', 'status');
+      loginNotice.hidden = false;
+    } else {
+      loginNotice.hidden = true;
+    }
+    form.append(loginNotice, button, note);
     if (typeof fetch === 'function') {
       fetch('/api/auth/config', { credentials: 'same-origin', cache: 'no-store' })
         .then(r => (r.ok ? r.json() : null))
@@ -77,6 +90,51 @@ export class M8UI extends OriginalUI {
         })
         .catch(() => { });
     }
+  }
+  buildLobby() {
+    super.buildLobby();
+    const pwBtn = actionButton('Đổi mật khẩu', () => this.openChangePassword(), {
+      className: 'm8-button bb-lobby-pw-btn',
+      testId: 'bb-lobby-change-password'
+    });
+    this.content.append(pwBtn);
+  }
+  showSettings() {
+    super.showSettings();
+    if (!this.settingsDialog) return;
+    const blocked = passwordChangeBlockReason(this.state?.play?.phase);
+    const row = element('div', null, 'bb-settings-pw-row');
+    const btn = actionButton('Đổi mật khẩu', () => {
+      const currentBlock = passwordChangeBlockReason(this.state?.play?.phase);
+      if (currentBlock) {
+        if (this.state) {
+          this.state.play.error = currentBlock.message;
+          this.client.state.play.error = currentBlock.message;
+          this.client.update();
+        }
+        return;
+      }
+      this.closeSettings?.(false);
+      this.openChangePassword();
+    }, { className: 'm8-button', testId: 'bb-settings-change-password' });
+    if (blocked?.code === 'in_match') {
+      btn.disabled = true;
+      btn.title = blocked.message;
+    }
+    row.append(btn);
+    if (blocked) row.append(element('p', blocked.message, 'bb-settings-pw-note'));
+    this.settingsDialog.append(row);
+  }
+  openChangePassword() {
+    if (this.changePasswordModal || this.state?.phase !== 'ready') return;
+    const blocked = passwordChangeBlockReason(this.state?.play?.phase);
+    if (blocked) {
+      this.state.play.error = blocked.message;
+      this.client.state.play.error = blocked.message;
+      this.client.update();
+      return;
+    }
+    this.changePasswordModal = new ChangePasswordModal(this);
   }
   showCreateRoom() {
     if (this.createShade || this.state?.play.busy || this.state?.phase !== 'ready' || this.state?.play.phase !== 'lobby' || this.state?.multiplayer?.queue.active) return;

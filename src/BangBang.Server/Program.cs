@@ -68,6 +68,24 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     options.SlidingExpiration = true;
     options.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = 401; return Task.CompletedTask; };
     options.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = 403; return Task.CompletedTask; };
+    options.Events.OnValidatePrincipal = async ctx =>
+    {
+        string? name = ctx.Principal?.Identity?.Name;
+        string? claimVer = ctx.Principal?.FindFirstValue("session_ver");
+        if (string.IsNullOrEmpty(name) || !long.TryParse(claimVer, System.Globalization.CultureInfo.InvariantCulture, out long cookieVer))
+        {
+            ctx.RejectPrincipal();
+            await ctx.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return;
+        }
+        var repo = ctx.HttpContext.RequestServices.GetRequiredService<IAccountRepository>();
+        long? currentVer = await repo.GetSessionVersionAsync(name, ctx.HttpContext.RequestAborted);
+        if (currentVer is null || currentVer.Value != cookieVer)
+        {
+            ctx.RejectPrincipal();
+            await ctx.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        }
+    };
 });
 builder.Services.AddAuthorization();
 builder.Services.AddRateLimiter(options =>
@@ -82,6 +100,8 @@ builder.Services.AddRateLimiter(options =>
     };
     options.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "local",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = rateLimitOptions.AuthPermitsPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    options.AddPolicy("change-password", context => RateLimitPartition.GetFixedWindowLimiter(context.User.Identity?.Name ?? context.Connection.RemoteIpAddress?.ToString() ?? "local",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = rateLimitOptions.ChangePasswordPermitsPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     options.AddPolicy("read", context => RateLimitPartition.GetFixedWindowLimiter(context.User.Identity?.Name ?? "anonymous",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = rateLimitOptions.ReadPermitsPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     options.AddPolicy("write", context => RateLimitPartition.GetFixedWindowLimiter(context.User.Identity?.Name ?? "anonymous",
@@ -175,7 +195,7 @@ app.Use(async (context, next) =>
     }
     context.Response.Headers.XContentTypeOptions = "nosniff";
     context.Response.Headers["Referrer-Policy"] = "no-referrer";
-    context.Response.Headers.ContentSecurityPolicy = context.Request.Path.StartsWithSegments("/html5") ? originalClient.ContentSecurityPolicy : "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'";
+    context.Response.Headers.ContentSecurityPolicy = (context.Request.Path == "/" || context.Request.Path == "/index.html" || context.Request.Path.StartsWithSegments("/html5")) ? originalClient.ContentSecurityPolicy : "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'";
     if (context.Request.Path.StartsWithSegments("/health"))
         context.Response.Headers.CacheControl = "no-store";
     if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/ws") || context.Request.Path == "/html5/ws")
@@ -296,9 +316,48 @@ app.MapPost("/api/auth/register", async (HttpContext ctx, LoginRequest request, 
 app.MapPost("/api/auth/login", async (HttpContext ctx, LoginRequest request, AccountService accounts, CancellationToken ct) =>
 {
     if (!await accounts.LoginAsync(request.Username, request.Password, ct)) return Results.Unauthorized();
-    var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, request.Username), new Claim("game_epoch", Guid.NewGuid().ToString("N"))], CookieAuthenticationDefaults.AuthenticationScheme));
+    long sessionVer = await accounts.GetSessionVersionAsync(request.Username, ct) ?? 1;
+    var principal = new ClaimsPrincipal(new ClaimsIdentity([
+        new Claim(ClaimTypes.Name, request.Username),
+        new Claim("game_epoch", Guid.NewGuid().ToString("N")),
+        new Claim("session_ver", sessionVer.ToString(System.Globalization.CultureInfo.InvariantCulture))
+    ], CookieAuthenticationDefaults.AuthenticationScheme));
     await ctx.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal); return Results.Ok(new { success = true, username = request.Username });
 }).RequireRateLimiting("auth");
+app.MapPost("/api/auth/change-password", async (HttpContext ctx, ChangePasswordRequest request, AccountService accounts, NativeRooms nativeRooms, RoomRegistry labRooms, ILoggerFactory loggerFactory, CancellationToken ct) =>
+{
+    string username = ctx.User.Identity!.Name!;
+    var logger = loggerFactory.CreateLogger("AccountPassword");
+    string? nativePhase = nativeRooms.ActiveRoomPhase(username);
+    var labPresence = labRooms.Presence(username);
+    if (labPresence.Running || nativePhase is "selecting" or "loading" or "battle")
+    {
+        logger.LogInformation("Blocked password change while in match (username: {Username}, phase: {Phase}).", username, nativePhase ?? "lab-running");
+        return Results.Json(new { code = "in_match", error = "Không thể đổi mật khẩu khi đang chọn tank, tải trận hoặc trong trận. Hãy hoàn tất hoặc rời trận rồi thử lại." }, statusCode: 409);
+    }
+    if (labPresence.InRoom || nativePhase == "waiting")
+    {
+        logger.LogInformation("Blocked password change while in waiting room (username: {Username}).", username);
+        return Results.Json(new { code = "in_room", error = "Hãy rời phòng về sảnh trước khi đổi mật khẩu." }, statusCode: 409);
+    }
+    try
+    {
+        await accounts.ChangePasswordAsync(username, request.CurrentPassword, request.NewPassword, request.ConfirmPassword, ct);
+    }
+    catch (PasswordChangeException ex)
+    {
+        logger.LogWarning("Rejected password change (username: {Username}, code: {Code}).", username, ex.Code);
+        return Results.Json(new { code = ex.Code, error = ex.Message }, statusCode: 400);
+    }
+    catch (UnauthorizedAccessException ex)
+    {
+        return Results.Json(new { code = "session_expired", error = ex.Message }, statusCode: 401);
+    }
+    nativeRooms.Logout(username);
+    await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    logger.LogInformation("Password changed and all sessions revoked (username: {Username}).", username);
+    return Results.Ok(new { success = true, message = "Đổi mật khẩu thành công. Vui lòng đăng nhập lại bằng mật khẩu mới." });
+}).RequireAuthorization().RequireRateLimiting("change-password");
 app.MapPost("/api/auth/logout", async (HttpContext ctx, NativeRooms rooms) =>
 { rooms.Logout(ctx.User.Identity!.Name!); await ctx.SignOutAsync(); return Results.Ok(new { success = true }); }).RequireAuthorization();
 
@@ -355,5 +414,6 @@ if (!betaOptions.DisableLabEndpoints)
 
 AdminBalanceEndpoints.Map(app);
 AdminOpsEndpoints.Map(app);
+app.MapGet("/ws", NativeGameSocket.Handle).RequireAuthorization();
 app.MapGet("/html5/ws", NativeGameSocket.Handle).RequireAuthorization();
 app.Run();

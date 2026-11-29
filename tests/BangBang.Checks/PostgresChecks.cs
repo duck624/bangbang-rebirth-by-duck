@@ -57,7 +57,11 @@ static class PostgresChecks
         }
         var registered=await Task.WhenAll(Enumerable.Range(0,8).Select(_=>accounts.CreateAsync(new("duplicate",passwords.Hash("Local-PG-test-891")),default)));
         check(registered.Count(r=>r)==1,"PG parallel duplicate registration creates one complete account");
-        check(await new AccountService(accounts,passwords,catalog).LoginAsync("duplicate","Local-PG-test-891",default),"PG PBKDF2 account login works without changed hashing");
+        var accountService=new AccountService(accounts,passwords,catalog);
+        check(await accountService.LoginAsync("duplicate","Local-PG-test-891",default),"PG PBKDF2 account login works without changed hashing");
+        async Task<string> TryPgChange(string next){try{_=await accountService.ChangePasswordAsync("duplicate","Local-PG-test-891",next,next,default);return "ok";}catch(PasswordChangeException ex){return ex.Code;}}
+        var pgPwRace=await Task.WhenAll(Task.Run(()=>TryPgChange("PgRacePass-Alpha1!")),Task.Run(()=>TryPgChange("PgRacePass-Beta22!")));
+        check(pgPwRace.Count(r=>r=="ok")==1&&pgPwRace.Count(r=>r=="invalid_current_password")==1&&await accountService.GetSessionVersionAsync("duplicate",default)==2,"PG atomic ChangePasswordAsync allows exactly one concurrent winner and bumps session_version");
         await Migration(root,check,catalog,tables,passwords);
     }
     private static async Task Migration(string root,Action<bool,string> check,IContentRepository catalog,ISourceTables tables,PasswordService passwords)

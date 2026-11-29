@@ -3,13 +3,21 @@ using BangBang.Domain;
 
 namespace BangBang.Application;
 
-public sealed record UserAccount(string Username, string PasswordHash);
+public sealed record UserAccount(string Username, string PasswordHash, long SessionVersion = 1);
+public enum PasswordChangeOutcome { Changed, InvalidCurrentPassword, NotFound }
+public sealed record PasswordChangeResult(PasswordChangeOutcome Outcome, long NewSessionVersion = 0);
+public sealed class PasswordChangeException(string code, string message) : InvalidOperationException(message)
+{
+    public string Code { get; } = code;
+}
 public interface IAccountRepository
 {
     Task<UserAccount?> FindAsync(string username, CancellationToken ct);
     Task<bool> CreateAsync(UserAccount account, CancellationToken ct);
     Task<PlayerProfile> GetProfileAsync(string username, CancellationToken ct);
     Task SetSelectionAsync(string username, int tankId, CancellationToken ct);
+    Task<long?> GetSessionVersionAsync(string username, CancellationToken ct);
+    Task<PasswordChangeResult> ChangePasswordAsync(string username, string currentPassword, string newPasswordHash, IPasswordService passwords, CancellationToken ct);
 }
 public interface IPasswordService
 {
@@ -39,6 +47,29 @@ public sealed class AccountService(IAccountRepository repository, IPasswordServi
     }
     private static readonly string DummyHash = new string('0', 1); // verifier still runs PBKDF2 on malformed hashes
     public Task<PlayerProfile> ProfileAsync(string username, CancellationToken ct) => repository.GetProfileAsync(username, ct);
+    public Task<long?> GetSessionVersionAsync(string username, CancellationToken ct) => repository.GetSessionVersionAsync(username, ct);
+    public async Task<long> ChangePasswordAsync(string username, string? currentPassword, string? newPassword, string? confirmPassword, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword) || string.IsNullOrEmpty(confirmPassword))
+            throw new PasswordChangeException("missing_fields", "Vui lòng nhập đầy đủ mật khẩu hiện tại, mật khẩu mới và ô nhập lại.");
+        if (newPassword.Length is < 8 or > 128)
+            throw new PasswordChangeException("invalid_password_length", "Mật khẩu mới phải dài từ 8 đến 128 ký tự.");
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Any(char.IsControl))
+            throw new PasswordChangeException("invalid_password_characters", "Mật khẩu mới không được chỉ gồm khoảng trắng hoặc chứa ký tự điều khiển không hỗ trợ.");
+        if (!string.Equals(newPassword, confirmPassword, StringComparison.Ordinal))
+            throw new PasswordChangeException("password_mismatch", "Mật khẩu nhập lại không khớp với mật khẩu mới.");
+        if (string.Equals(newPassword, currentPassword, StringComparison.Ordinal))
+            throw new PasswordChangeException("password_unchanged", "Mật khẩu mới phải khác mật khẩu hiện tại.");
+
+        string newHash = passwords.Hash(newPassword);
+        var result = await repository.ChangePasswordAsync(username, currentPassword, newHash, passwords, ct);
+        return result.Outcome switch
+        {
+            PasswordChangeOutcome.Changed => result.NewSessionVersion,
+            PasswordChangeOutcome.InvalidCurrentPassword => throw new PasswordChangeException("invalid_current_password", "Mật khẩu hiện tại không đúng. Vui lòng kiểm tra lại."),
+            _ => throw new UnauthorizedAccessException("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại trước khi đổi mật khẩu.")
+        };
+    }
     public Task SelectAsync(string username, int tankId, CancellationToken ct)
     {
         _ = content.GetTank(tankId);

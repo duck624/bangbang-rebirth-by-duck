@@ -63,20 +63,88 @@ public sealed class SqliteAccounts
         using var cmd = c.CreateCommand();
         cmd.CommandText = """
             PRAGMA journal_mode=WAL;
-            CREATE TABLE IF NOT EXISTS users(username TEXT PRIMARY KEY COLLATE BINARY, password_hash TEXT NOT NULL, created_utc TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS users(username TEXT PRIMARY KEY COLLATE BINARY, password_hash TEXT NOT NULL, created_utc TEXT NOT NULL, session_version INTEGER NOT NULL DEFAULT 1);
             CREATE TABLE IF NOT EXISTS profiles(username TEXT PRIMARY KEY REFERENCES users(username), selected_tank INTEGER NOT NULL DEFAULT 10000077,
                 completed_matches INTEGER NOT NULL DEFAULT 0);
             CREATE TABLE IF NOT EXISTS player_ids(id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE REFERENCES users(username));
             INSERT OR IGNORE INTO player_ids(username) SELECT username FROM users ORDER BY rowid;
             PRAGMA user_version=2;
             """; cmd.ExecuteNonQuery();
+        bool hasSessionVersion = false;
+        using (var pragma = c.CreateCommand())
+        {
+            pragma.CommandText = "PRAGMA table_info(users)";
+            using var reader = pragma.ExecuteReader();
+            while (reader.Read())
+                if (string.Equals(reader.GetString(1), "session_version", StringComparison.OrdinalIgnoreCase))
+                    hasSessionVersion = true;
+        }
+        if (!hasSessionVersion)
+        {
+            using var alter = c.CreateCommand();
+            alter.CommandText = "ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 1;";
+            alter.ExecuteNonQuery();
+        }
     }
     public async Task<UserAccount?> FindAsync(string username, CancellationToken ct)
     {
-        using var c = Open(); using var cmd = c.CreateCommand(); cmd.CommandText = "SELECT username,password_hash FROM users WHERE username=$name";
+        using var c = Open(); using var cmd = c.CreateCommand(); cmd.CommandText = "SELECT username,password_hash,session_version FROM users WHERE username=$name";
         cmd.Parameters.AddWithValue("$name", username);
         using var r = await cmd.ExecuteReaderAsync(ct);
-        return await r.ReadAsync(ct) ? new(r.GetString(0), r.GetString(1)) : null;
+        return await r.ReadAsync(ct) ? new(r.GetString(0), r.GetString(1), r.GetInt64(2)) : null;
+    }
+    public async Task<long?> GetSessionVersionAsync(string username, CancellationToken ct)
+    {
+        using var c = Open(); using var cmd = c.CreateCommand(); cmd.CommandText = "SELECT session_version FROM users WHERE username=$name";
+        cmd.Parameters.AddWithValue("$name", username);
+        var value = await cmd.ExecuteScalarAsync(ct);
+        return value is null or DBNull ? null : Convert.ToInt64(value, CultureInfo.InvariantCulture);
+    }
+    public async Task<PasswordChangeResult> ChangePasswordAsync(string username, string currentPassword, string newPasswordHash, IPasswordService passwords, CancellationToken ct)
+    {
+        using var c = Open();
+        using var begin = c.CreateCommand();
+        begin.CommandText = "BEGIN IMMEDIATE;";
+        await begin.ExecuteNonQueryAsync(ct);
+        try
+        {
+            string? storedHash = null;
+            long currentVersion = 1;
+            using (var select = c.CreateCommand())
+            {
+                select.CommandText = "SELECT password_hash, session_version FROM users WHERE username=$name";
+                select.Parameters.AddWithValue("$name", username);
+                using var r = await select.ExecuteReaderAsync(ct);
+                if (!await r.ReadAsync(ct))
+                {
+                    using var rb = c.CreateCommand(); rb.CommandText = "ROLLBACK;"; await rb.ExecuteNonQueryAsync(ct);
+                    return new(PasswordChangeOutcome.NotFound);
+                }
+                storedHash = r.GetString(0);
+                currentVersion = r.GetInt64(1);
+            }
+            if (!passwords.Verify(currentPassword, storedHash))
+            {
+                using var rb = c.CreateCommand(); rb.CommandText = "ROLLBACK;"; await rb.ExecuteNonQueryAsync(ct);
+                return new(PasswordChangeOutcome.InvalidCurrentPassword);
+            }
+            long nextVersion = currentVersion + 1;
+            using (var update = c.CreateCommand())
+            {
+                update.CommandText = "UPDATE users SET password_hash=$hash, session_version=$ver WHERE username=$name";
+                update.Parameters.AddWithValue("$hash", newPasswordHash);
+                update.Parameters.AddWithValue("$ver", nextVersion);
+                update.Parameters.AddWithValue("$name", username);
+                await update.ExecuteNonQueryAsync(ct);
+            }
+            using (var commit = c.CreateCommand()) { commit.CommandText = "COMMIT;"; await commit.ExecuteNonQueryAsync(ct); }
+            return new(PasswordChangeOutcome.Changed, nextVersion);
+        }
+        catch
+        {
+            try { using var rb = c.CreateCommand(); rb.CommandText = "ROLLBACK;"; rb.ExecuteNonQuery(); } catch { }
+            throw;
+        }
     }
     public async Task<bool> CreateAsync(UserAccount account, CancellationToken ct)
     {

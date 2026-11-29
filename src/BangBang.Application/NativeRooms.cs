@@ -178,14 +178,34 @@ public sealed class NativeRooms(
             }
         }
     }
+    public string? ActiveRoomPhase(string username)
+    {
+        lock (_guard)
+        {
+            foreach (var peer in _peers.Values.Where(p => p.Profile.Username == username))
+            {
+                var room = RoomFor(peer.Id);
+                if (room is not null)
+                    return room.Phase;
+            }
+            return null;
+        }
+    }
     public void Logout(string username)
     {
         lock (_guard)
         {
-            var peer = _peers.Values.SingleOrDefault(p => p.Profile.Username == username);
-            if (peer is null) return; Detach(peer.Id); peer.Connected = false; peer.Output.TryComplete();
-            _peers.Remove(peer.Id);
-            foreach (string key in _invites.Where(i => i.Value.From == peer.Id || i.Value.To == peer.Id).Select(i => i.Key).ToArray()) _invites.Remove(key);
+            var matches = _peers.Values.Where(p => p.Profile.Username == username).ToArray();
+            if (matches.Length == 0) return;
+            foreach (var peer in matches)
+            {
+                Detach(peer.Id);
+                peer.Connected = false;
+                peer.Output.TryComplete();
+                _peers.Remove(peer.Id);
+                foreach (string key in _invites.Where(i => i.Value.From == peer.Id || i.Value.To == peer.Id).Select(i => i.Key).ToArray())
+                    _invites.Remove(key);
+            }
             Notify();
         }
     }

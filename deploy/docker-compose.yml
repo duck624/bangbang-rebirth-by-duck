@@ -78,6 +78,7 @@ services:
       BangBang__Beta__AllowRegistration: ${BangBang__Beta__AllowRegistration:-false}
       BangBang__Beta__RegistrationInviteCode: ${BangBang__Beta__RegistrationInviteCode:-}
       BangBang__RateLimit__AuthPermitsPerMinute: ${BangBang__RateLimit__AuthPermitsPerMinute:-15}
+      BangBang__RateLimit__ChangePasswordPermitsPerMinute: ${BangBang__RateLimit__ChangePasswordPermitsPerMinute:-5}
       BangBang__RateLimit__ReadPermitsPerMinute: ${BangBang__RateLimit__ReadPermitsPerMinute:-120}
       BangBang__RateLimit__WritePermitsPerMinute: ${BangBang__RateLimit__WritePermitsPerMinute:-60}
       BangBang__RateLimit__RoomPermitsPerMinute: ${BangBang__RateLimit__RoomPermitsPerMinute:-30}

@@ -32,10 +32,53 @@ export class M81337Connection extends M81337ConnectionBase {
       body:body === undefined ? undefined : JSON.stringify(body)});
     if (!response.ok) {
       let detail; try { detail = await response.json(); } catch {}
+      if (response.status === 401 && this.state?.phase === 'ready' && !path.startsWith('/api/auth/')) {
+        this.revokeLocalSession('Phiên đăng nhập đã hết hiệu lực. Nếu bạn vừa đổi mật khẩu trên thiết bị khác, vui lòng đăng nhập lại bằng mật khẩu mới.');
+      }
       const message = detail?.error || (response.status === 401 ? 'Sai tài khoản, mật khẩu hoặc phiên đã hết hạn.' : `Không thực hiện được yêu cầu (${response.status}).`);
-      const error = new Error(message); error.status = response.status; throw error;
+      const error = new Error(message); error.status = response.status; error.code = detail?.code || ''; throw error;
     }
     return response.status === 204 ? null : response.json();
+  }
+  revokeLocalSession(message) {
+    this.generation++;
+    clearInterval(this.heartbeat); this.heartbeat = null;
+    const gate = this.gate; this.gate = null;
+    if (gate) { try { gate.close(); } catch {} }
+    this.state = this.emptyState();
+    this.safeViews.clear();
+    this.combat = null; this.sceneAssets = null; this.preparation = null; this.loadingScene = null;
+    this.lastClock = null; this.hallAfter = null; this.roomRequests?.clear();
+    this.update({ phase: 'idle', message: message || 'Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại.' });
+  }
+  async changePassword(currentPassword, newPassword, confirmPassword) {
+    let response;
+    try {
+      response = await fetch('/api/auth/change-password', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword, newPassword, confirmPassword })
+      });
+    } catch {
+      return { ok: false, networkError: true, status: 0 };
+    }
+    let detail = null;
+    try { detail = await response.json(); } catch {}
+    if (response.ok) {
+      const msg = detail?.message || 'Đổi mật khẩu thành công. Vui lòng đăng nhập lại bằng mật khẩu mới.';
+      this.revokeLocalSession(msg);
+      return { ok: true, status: response.status, message: msg };
+    }
+    const retryAfter = response.headers?.get?.('Retry-After') || '';
+    return {
+      ok: false,
+      status: response.status,
+      code: detail?.code || '',
+      error: detail?.error || '',
+      retryAfter
+    };
   }
   async withSession(operation) {
     if (this.sessionBusy) throw new Error('Đang xử lý tài khoản, vui lòng chờ.');
