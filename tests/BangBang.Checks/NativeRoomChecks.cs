@@ -59,6 +59,11 @@ static class NativeRoomChecks
             var reply = new NativeReader((await Receive(60007)).Payload); using var doc = JsonDocument.Parse(reply.String(60000));
             check(doc.RootElement.GetProperty("room").ValueKind == JsonValueKind.Null, "native room socket authenticates own cookie without captured AUTH");
         }
+        // The public transport must reject PvE before creating membership or consuming room quota.
+        using (var w = new NativeWriter()) await Send(600, w.U8(4).U8(1).U32(201).U32(0).String("PvE pending").U32(0));
+        var pveRejected = new NativeReader((await Receive(1501)).Payload);
+        check(pveRejected.U32() == 600 && pveRejected.I32() == 3997,
+            "public C600 rejects PvE room before allocation; ordinary PvP can still be created next");
         // A fresh isolated profile has the original 4+5 bot setup. This creates real seats only; battle is not fabricated.
         using (var w = new NativeWriter()) { await Send(600, w.U8(1).U8(1).U32(101).U32(0).String("Phòng kiểm thử").U32(0)); }
         var enter = new NativeReader((await Receive(1700)).Payload); int roomId = enter.Id(); uint owner = enter.U32();

@@ -1,3 +1,5 @@
+> **Main29/11/2026:** đã merge combat backend201 từ66f3618 theo yêu cầu SA; vẫn0phụ bản public. Luồng vào/rời, persistence/thưởng và các chương còn thiếu không được xem là hoàn tất. [Bàn giao merge/deltaVPS](PVE-MAIN-MERGE-2026-11-29.md).
+
 # Chuyển phụ bản PvE và boss thế giới
 
 Ngày bắt đầu: **28/11/2026**. Nhánh phát triển: `feat/pve-world-boss`, tách từ `8f23c72bc49687741b181f798a66098a6019f7bf`. Chủ dự án yêu cầu hoàn thiện toàn bộ phụ bản, ghi tài liệu trong quá trình làm; chỉ push/merge phần đạt kiểm thử, không tự deploy VPS.

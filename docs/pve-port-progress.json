@@ -840,7 +840,7 @@
     "npcCampRows": 2312,
     "buildWarnings": 0,
     "buildErrors": 0,
-    "fullRegression": "PASS final full Smoke30391C#/HTTP plus Node/Python/account/persistence-restart/session/91kits89matches/23PvPmapcycles; no PvE-native/browser/PG/VPS acceptance",
+    "fullRegression": "PASS main-merge full Smoke30486C#/HTTP plus Node/Python/account/restart/session/91kits89matches/23PvPmapcycles; PvE remains closed",
     "browser": "not-run",
     "chapterOneWaveChecks": 244,
     "chapterTwoToNineWaveChecks": 4480,
@@ -863,7 +863,11 @@
     "earlierController201FullLogicChecks": 18844,
     "latestSmokeCSharpHttpChecks": 30391,
     "latestSmoke": ".run/smoke-8d6534c45ffc45a2bc3927a019afdd6b/result.json",
-    "earlierStandaloneFullLogicChecks": 18844
+    "earlierStandaloneFullLogicChecks": 18844,
+    "mainMergePreflightGuards": 94,
+    "mainMergeTransportGuards": 1,
+    "mainMergeSmokeCSharpHttpChecks": 30486,
+    "mainMergeSmoke": ".run/smoke-01ea0162a71a45daa11ecbb68537c455/result.json"
   },
   "mode": "solo, confirmed by project owner",
   "date": "2026-11-29"

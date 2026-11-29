@@ -1,6 +1,6 @@
 # Cân chỉnh bot và đạn trụ — 28/11/2026
 
-Theo yêu cầu chủ dự án: tăng nhẹ mức Vừa, tăng tiếp mức Khó và giảm **35% tốc độ bay** đạn trụ trên map. Nhánh `feat/bot-difficulty-tuning` tách từ commit local `0a8692b`; không push, merge, đóng gói hoặc triển khai trong đợt này.
+Theo yêu cầu chủ dự án: tăng nhẹ mức Vừa, tăng tiếp mức Khó và giảm **35% tốc độ bay** đạn trụ trên map. Nhánh `feat/bot-difficulty-tuning` tách từ `0a8692b`; đã commit/merge/push tại `8f23c72bc49687741b181f798a66098a6019f7bf`. Đây là thay đổi trước nhánh PvE, không giảm tốc thêm lần nữa khi merge PvE. Chưa có xác nhận triển khai VPS cho cân chỉnh này.
 
 ## Bot
 

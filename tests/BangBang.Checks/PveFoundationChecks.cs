@@ -21,6 +21,17 @@ static class PveFoundationChecks
             fixtures.RootElement.GetProperty("sourceSha256").GetProperty("pve_balance_config.json").GetString(), StringComparison.OrdinalIgnoreCase), "PvE source balance config bytes remain exact");
         check(SourcePveCatalog.Stages.Count == 49 && SourcePveCatalog.RequestIds.Count == 93, "PvE catalog preserves49layouts44hard aliases");
         check(!NativeBattleSession.MapIds.Intersect(SourcePveCatalog.RequestIds).Any(), "PvE foundation never silently enables unfinished native controllers");
+        // Combat factories are internal building blocks, not permission to enter an unfinished public mode.
+        foreach (int mapId in SourcePveCatalog.RequestIds.Append(40002))
+        {
+            var room = new MatchRoom(888888, "PvE closed guard", mapId, 3, 4, 1);
+            room.Add(new RoomPlayer(1, "Guard A", 0, new() { TankId = 10000064, Level = 6 }, 0), 1);
+            room.Add(new RoomPlayer(2, "Guard B", 0, new() { TankId = 10000077, Level = 6 }, 0), 2);
+            bool rejected = false;
+            try { NativeBattleSession.Preflight(room); }
+            catch (InvalidOperationException) { rejected = true; }
+            check(rejected, $"PvE public preflight rejects pending request{mapId} even with two valid tank owners");
+        }
         foreach (var stage in SourcePveCatalog.Stages)
         {
             var entry = inventory.Resolve(stage.MapId);

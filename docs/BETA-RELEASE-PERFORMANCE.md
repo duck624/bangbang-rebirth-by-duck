@@ -1,6 +1,6 @@
 # Bàn giao cập nhật và đo hiệu năng beta — 28/11/2026
 
-Mục 1 và 2 được làm tại nhánh riêng `feat/beta-release-performance`. **Chưa push phần này, chưa triển khai VPS, chưa gửi sang chat SA.** Chủ dự án tự chuyển gói để SA kiểm. Bản icon/quota đã merge và push `main` tại `0587f4a7a2e6a9dcb35802602500adc5bd5026bf` là mốc trước công cụ mới. Không lấy SHA đó gắn vào tool được build từ commit khác.
+Mục1/2 được làm tại `feat/beta-release-performance`, commit `0a8692bf00b71010a4aee6e222ce1756f1950e78`, đã push và nằm trong main. Các bước bên dưới là quy trình chuẩn bị/triển khai do SA thực hiện; không chứng nhận đã deploy. Gói `beta-0a8692b...` là artifact lịch sử của đúng commit đó, không dùng cho main mới. Bàn giao merge hiện tại: [PVE-MAIN-MERGE-2026-11-29.md](PVE-MAIN-MERGE-2026-11-29.md). Luôn lấy full SHA cuối để xuất manifest và publish lại full-skin tool.
 
 ## Phạm vi thay đổi
 
@@ -56,7 +56,7 @@ Giữ một replica app, không mở đăng ký public; không mở `/api/admin*
 5. Checkout đúng commit đã được chủ dự án cho push/đã bàn giao; cập nhật các biến nêu trên, build image với cùng full `GIT_SHA`/OCI revision. Recreate **app** với asset path mới, không scale thêm replica hoặc xóa volume. Backend hiện lưu trận trong RAM; restart không bảo toàn trận đang chạy.
 6. Kiểm readiness PostgreSQL, đăng nhập/cookie, phòng/reconnect/kết quả/lobby, icon Sasuke/Ghost Rider; public `/api/admin/ops/metrics` vẫn phải bị chặn. Tắt maintenance khi sẵn sàng. Full skin là thao tác tùy chọn riêng; không tự cấp trong deploy.
 
-Phần source công cụ mới đang local theo yêu cầu chủ dự án; nếu GitHub chưa có commit của `handoff-manifest.json`, SA chỉ review gói, **chưa checkout/deploy commit đó**. Chủ dự án sẽ cho push sau.
+Source công cụ đã push. Gói deploy phải được tạo lại từ HEAD sạch/full SHA cuối sau merge; không sửa nhãn/hash của gói lịch sử. Merge/push không đồng nghĩa đã được phép deploy VPS.
 
 ## Quay lui
 
