@@ -160,34 +160,47 @@ public sealed class MatchStatsService(
         }
     }
 
-    public async Task DrainQueueAsync(CancellationToken ct)
+    public void CompleteAdding() => _queue.Writer.TryComplete();
+
+    /// <summary>
+    /// Continuously drains queued match results until the channel is completed (via CompleteAdding)
+    /// or <paramref name="flushCt"/> expires. Passes <paramref name="flushCt"/> into DB writes so
+    /// a single shutdown deadline bounds BOTH any in-flight DB write AND remaining queued items.
+    /// </summary>
+    public async Task DrainQueueAsync(CancellationToken flushCt)
     {
         try
         {
-            while (await _queue.Reader.WaitToReadAsync(ct))
+            await foreach (var record in _queue.Reader.ReadAllAsync(flushCt))
             {
-                while (_queue.Reader.TryRead(out var record))
-                {
-                    await ProcessQueuedRecordAsync(record, CancellationToken.None);
-                }
+                await ProcessQueuedRecordAsync(record, flushCt);
             }
         }
         catch (OperationCanceledException)
         {
-            // Graceful shutdown: remaining queued items will be flushed by CompleteAndFlushAsync.
+            // Shutdown deadline expired: log how many queued records remain unpersisted.
+            int remaining = PendingWrites;
+            if (remaining > 0)
+                onError?.Invoke(null, $"Match stats shutdown flush timed out with {remaining} unpersisted match record(s) remaining.");
         }
     }
 
     /// <summary>
-    /// Marks the queue complete and synchronously flushes any remaining queued match results
-    /// before process exit so matches that just finished are never lost during maintenance stop.
+    /// Closes the queue and applies a single total <paramref name="timeout"/> covering both
+    /// any currently in-flight DB write and all remaining queued items before app shutdown.
     /// </summary>
-    public async Task CompleteAndFlushAsync(CancellationToken flushCt)
+    public async Task ShutdownAndFlushAsync(Task drainTask, CancellationTokenSource drainCts, TimeSpan timeout)
     {
-        _queue.Writer.TryComplete();
-        while (_queue.Reader.TryRead(out var record))
+        CompleteAdding();
+        drainCts.CancelAfter(timeout);
+        var completed = await Task.WhenAny(drainTask, Task.Delay(timeout + TimeSpan.FromMilliseconds(250)));
+        if (completed == drainTask)
         {
-            await ProcessQueuedRecordAsync(record, flushCt);
+            try { await drainTask; } catch (OperationCanceledException) { }
+        }
+        else
+        {
+            onError?.Invoke(null, $"Match stats shutdown flush exceeded hard cap ({timeout.TotalSeconds:0.#}s) with {PendingWrites} pending record(s).");
         }
     }
 
@@ -209,7 +222,12 @@ public sealed class MatchStatsService(
         {
             return await repo.RecordMatchAsync(record, ct);
         }
-        catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            onError?.Invoke(null, $"Match stats write cancelled by shutdown deadline for {record.MatchId}; record not persisted.");
+            return false;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             onError?.Invoke(ex, $"Failed to persist match stats for {record.MatchId}; battle session unaffected.");
             return false;

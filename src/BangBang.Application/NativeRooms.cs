@@ -567,7 +567,6 @@ public sealed class NativeRooms(
     public (double SimMs, double PresentMs) TickWithMetrics(long now, Action<Exception>? fault = null)
     {
         double simMs = 0, presentMs = 0;
-        List<MatchHistoryRecord>? completedMatches = null;
         lock (_guard)
         {
             Sweep(now); bool changed = false;
@@ -600,8 +599,10 @@ public sealed class NativeRooms(
                         if (_matchFinishedAt.TryAdd(room.Id, now))
                         {
                             changed = true;
+                            // Enqueue atomically under _guard (pure in-memory non-blocking channel write, zero DB I/O)
+                            // so PendingWrites increments before ActiveMatches drops to 0 (no safeToStop race gap).
                             if (_matchStats is not null && match.BuildHistoryRecord(room, now) is { } rec)
-                                (completedMatches ??= []).Add(rec);
+                                _matchStats.EnqueueMatch(rec);
                         }
                     }
                 }
@@ -610,9 +611,6 @@ public sealed class NativeRooms(
             }
             if (changed) Notify();
         }
-        if (completedMatches is not null && _matchStats is not null)
-            foreach (var rec in completedMatches)
-                _matchStats.EnqueueMatch(rec);
         return (simMs, presentMs);
     }
     private void RefillCoopBots(MatchRoom room)

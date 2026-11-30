@@ -1,7 +1,7 @@
 # Lịch sử đấu & Bảng xếp hạng PvP (BA-004)
 
 - **Nhánh:** `feat/match-history-leaderboard` (đã tích hợp `main` `18f304b`, giữ nguyên bản sửa Chat/Mời phòng trên Edge)
-- **Đặc tả gốc (BA-004):** [BA-004-LICH-SU-DAU-VA-BXH-PVP.md](ba/BA-004-LICH-SU-DAU-VA-BXH-PVP.md) (`docs/ba/BA-004-LICH-SU-DAU-VA-BXH-PVP.md`)
+- **Đặc tả gốc (BA-004):** `docs/ba/BA-004-LICH-SU-DAU-VA-BXH-PVP.md` *(tài liệu hồ sơ BA quản lý trên ổ D)*
 - **Tài nguyên game (`client/www/`):** **Không thay đổi** (`0` byte sửa trong `client/www/`, giữ nguyên `assetSetSha256`, độc lập với nhánh PvE `feat/pve-next-twenty`).
 
 ---
@@ -10,9 +10,9 @@
 
 ### Backend (`StatsMessages.cs`, `MatchStatsService.cs`, `NativeBattleSession.cs`, `NativeRooms.cs`, `NativeBattleWorker.cs`, `Program.cs`)
 - **Ghi nhận kết quả authoritative ngoài vòng tick 50 Hz (BR-ST-01..05):**
-  - Khi trận đấu trong `NativeBattleSession` kết thúc (`World.Match.Finished == true`), `NativeRooms.TickWithMetrics` trích xuất snapshot `MatchHistoryRecord` thuần trong RAM rồi đẩy vào hàng đợi bounded channel `MatchStatsService.EnqueueMatch` **sau khi nhả lock `_guard`**.
+  - Khi trận đấu trong `NativeBattleSession` kết thúc (`World.Match.Finished == true`), `NativeRooms.TickWithMetrics` trích xuất snapshot `MatchHistoryRecord` (với `team_size` tính từ quy mô thực tế mỗi phe lúc vào trận khi phòng PvP linh hoạt có `TeamSize=0`, nên trận 1v1 luôn ghi `PvP 1v1`) và đẩy vào hàng đợi bộ nhớ `MatchStatsService.EnqueueMatch` **ngay dưới cùng lock `_guard`** với `_matchFinishedAt.TryAdd` (thuần bộ nhớ không I/O, triệt tiêu hoàn toàn kẽ hở `safeToStop`).
   - `NativeBattleWorker` chạy tác vụ nền `DrainQueueAsync` ghi DB bất đồng bộ — không bao giờ làm trễ vòng tick 50 Hz; nếu DB tạm lỗi sẽ ghi log an toàn và **không** làm treo `C613` về sảnh.
-  - **Bảo toàn dữ liệu khi bảo trì / dừng app:** `MatchStatsService.PendingWrites` được cộng vào điều kiện `safeToStop` trên `/api/admin/ops/status` và `/api/admin/ops/maintenance` (`safeToStop = SelectingRooms == 0 && ActiveMatches == 0 && pendingStatsWrites == 0`), đồng thời `NativeBattleWorker` gọi `CompleteAndFlushAsync(10s)` khi shutdown để ghi nốt toàn bộ kết quả còn trong hàng đợi trước khi tắt tiến trình.
+  - **Bảo toàn dữ liệu khi bảo trì / dừng app:** `MatchStatsService.PendingWrites` được cộng vào điều kiện `safeToStop` trên `/api/admin/ops/status` và `/api/admin/ops/maintenance` (`safeToStop = SelectingRooms == 0 && ActiveMatches == 0 && pendingStatsWrites == 0`). Khi nhận tín hiệu dừng, `NativeBattleWorker` gọi `ShutdownAndFlushAsync(10s)` áp **1 thời hạn tổng 10 giây duy nhất** cho cả lần ghi DB đang chạy dở lẫn phần còn lại trong hàng đợi; nếu hết hạn hoặc DB lỗi, hệ thống ghi log rõ mã trận/số bản ghi chưa lưu để vận hành đối soát.
 - **Quy tắc phân loại & lọc (BR-ST-02, BR-ST-03):**
   - Bỏ qua hoàn toàn trận `< 60 giây`, map thử `101`, và map PvE (`>= 200`).
   - `room_mode = "pvp"`: `botCount == 0` và cả 2 phe đều có ít nhất 1 người thật trên 22 map PvP chính thức → ghi `match_history` **và** cập nhật `player_pvp_stats` trong **1 transaction duy nhất**.
@@ -27,7 +27,7 @@
 ### Frontend (`csharp_stats_modal.js`, `csharp_ui.js`, `csharp_connection.js`, `app.js`, `csharp_pre_match.css`)
 - Nối thẳng nút **Bảng xếp hạng** gốc ở màn Sảnh (`m81-leaderboard` → `navigate('leaderboard')`) để mở modal 2 Tab (**Bảng xếp hạng PvP** + **Lịch sử đấu**), không sửa `client/www/`.
 - Tab BXH: đủ 6 cột (`Hạng`, `Người chơi`, `Thắng`, `Số trận`, `Tỉ lệ thắng`, `KDA`), thanh ghim **"Hạng của bạn"**, nút **Làm mới** có debounce.
-- Tab Lịch sử: 20 trận gần nhất + bộ lọc `Tất cả / PvP / Đấu Bot`, dùng chung danh mục tên bản đồ chuẩn `BATTLE_MAPS` từ `m810_modes.js` (đồng nhất 100% với màn Tạo phòng, vd. Map 17 = `Quán Ăn Vui Vẻ`), định dạng `mm:ss` và giờ địa phương.
+- Tab Lịch sử: 20 trận gần nhất + bộ lọc `Tất cả / PvP / Đấu Bot`, dùng chung danh mục tên bản đồ chuẩn `BATTLE_MAPS` từ `m810_modes.js` (Map 17 = `Quán Ăn Vui Vẻ`) và hàm tên tank `M8UIAssets.tankName()` (`m8_garage_catalog.json`, Tank `10000077` = `Zoro`), định dạng `mm:ss` và giờ địa phương.
 - Tự động đóng modal khi vào pha `selecting`/`loading`/`scene`; toàn bộ dữ liệu render thuần bằng `textContent` (`0` `innerHTML`).
 
 ---

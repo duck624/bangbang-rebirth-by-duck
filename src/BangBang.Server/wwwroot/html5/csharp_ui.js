@@ -44,7 +44,7 @@ export class M8UI extends OriginalUI {
         host: document.body,
         client: this.client,
         getState: () => this.state,
-        resolveTankName: id => this.assets?.tanks?.[id]?.name || `Tank #${id}`
+        resolveTankName: id => this.assets?.tankName?.(id) || this.assets?.garage?.tanks?.[id]?.name || `Tank #${id}`
       });
     }
     this.statsModal.open(tab);

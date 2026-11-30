@@ -111,30 +111,101 @@ static class MatchStatsChecks
             bool safeResult = await failingService.RecordMatchSafeAsync(pvp1, default);
             check(!safeResult && logged, "BR-ST-05: DB write error caught & logged safely without throwing");
 
-            // Maintenance / graceful shutdown flush: pending queued match must block safeToStop (PendingWrites > 0)
-            // and be flushed completely to DB on CompleteAndFlushAsync even if stoppingToken was already cancelled!
+            // Maintenance / graceful shutdown flush (Case A: completes within budget)
             var shutdownService = new MatchStatsService(statsRepo, new DummyProfiles());
             var shutRec = MatchStatsRules.TryBuildRecord("match-shutdown-flush", 17, 1, 1, 130, 1_700_009_000, [
                 new(301, "sh_w", "Shutdown Winner", 10000077, 1, 6, 1, 1, "win"),
                 new(302, "sh_l", "Shutdown Loser", 10000077, 2, 1, 6, 0, "loss")
             ], 0)!;
-            shutdownService.EnqueueMatch(shutRec);
-            check(shutdownService.PendingWrites == 1,
-                "BR-ST-05 [maintenance]: PendingWrites=1 while match result is queued (blocks safeToStop)");
-            using var cancelledStop = new CancellationTokenSource();
-            cancelledStop.Cancel();
-            await shutdownService.DrainQueueAsync(cancelledStop.Token);
-            await shutdownService.CompleteAndFlushAsync(CancellationToken.None);
+            using (var drainCts = new CancellationTokenSource())
+            {
+                shutdownService.EnqueueMatch(shutRec);
+                check(shutdownService.PendingWrites == 1,
+                    "BR-ST-05 [maintenance]: PendingWrites=1 while match result is queued (blocks safeToStop)");
+                var drainTask = Task.Run(() => shutdownService.DrainQueueAsync(drainCts.Token));
+                await shutdownService.ShutdownAndFlushAsync(drainTask, drainCts, TimeSpan.FromSeconds(5));
+            }
             var shutHist = await statsRepo.GetHistoryAsync(301, 20, "pvp", default);
             var shutLb = await statsRepo.GetLeaderboardAsync(301, 20, default);
             check(shutdownService.PendingWrites == 0 && shutHist.Any(m => m.MatchId == "match-shutdown-flush") && shutLb.Self?.Wins == 1,
                 "BR-ST-05 [shutdown flush]: queued match flushed to DB before app exit without data loss");
+
+            // Case B: Slow in-flight DB write + queued 2nd match bounded by single shutdown deadline (never hangs!)
+            var slowLogs = new List<string>();
+            var startedInFlight = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var slowRepo = new SlowStatsRepo(startedInFlight);
+            var slowService = new MatchStatsService(slowRepo, new DummyProfiles(), (_, msg) => { lock (slowLogs) slowLogs.Add(msg); });
+            using (var slowCts = new CancellationTokenSource())
+            {
+                var slowDrain = Task.Run(() => slowService.DrainQueueAsync(slowCts.Token));
+                slowService.EnqueueMatch(shutRec with { MatchId = "slow-1" });
+                slowService.EnqueueMatch(shutRec with { MatchId = "slow-2" });
+                await startedInFlight.Task.WaitAsync(TimeSpan.FromSeconds(3));
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                await slowService.ShutdownAndFlushAsync(slowDrain, slowCts, TimeSpan.FromMilliseconds(250));
+                sw.Stop();
+                check(sw.ElapsedMilliseconds < 1500 && slowLogs.Count > 0,
+                    $"BR-ST-05 [shutdown timeout]: single deadline bounded in-flight + queued DB writes ({sw.ElapsedMilliseconds}ms) and logged unpersisted records");
+            }
+
+            // Flexible PvP room (TeamSize=0, 1 human Camp 1 vs 1 human Camp 2, 0 bots) must record team_size=1 (PvP 1v1), NOT 5!
+            {
+                var tables = new SourceTables(Path.Combine(repoRoot, "content", "templates"));
+                tables.Reload();
+                var combatData = new SourceCombatData(tables);
+                var builds = new FrozenBuildRules(tables, new CrystalRules(tables), new HelperRules(tables));
+                var maps = new SourceMaps(Path.Combine(repoRoot, "client", "reference", "battle-maps-source.json"), tables);
+
+                var flexProfiles = new Dictionary<string, PlayerProfileSnapshot>();
+                for (int i = 1; i <= 2; i++)
+                {
+                    var st = new PlayerState
+                    {
+                        Name = $"Flex{i}",
+                        SelectedTankId = 10000077,
+                        Tanks = [new OwnedTank { Uuid = $"flex-t-{i}", TankId = 10000077, Level = 6, ExternalId = 463 }],
+                        BotSetup = new BotSetup { Mode = "pk_robo", RoomMode = "pvp", TeamSize = 0, Allies = [], Enemies = [] }
+                    };
+                    st.Bag(10);
+                    flexProfiles[$"flex_{i}"] = new(97_000 + i, $"flex_{i}", st);
+                }
+                var flexRoom = new MatchRoom(999111, "Flex PvP", 19, 3, 2, 97_001) { RoomMode = "pvp", TeamSize = 0 };
+                flexRoom.Add(new(97_001, "Flex1", 0, flexProfiles["flex_1"].State.Tanks[0], 1), 1);
+                flexRoom.Add(new(97_002, "Flex2", 0, flexProfiles["flex_2"].State.Tanks[0], 2), 2);
+                flexRoom.Ready(97_002, true);
+                flexRoom.Begin(97_001, 1_000);
+                flexRoom.Lock(97_001);
+                flexRoom.Lock(97_002);
+                var session = new NativeBattleSession(flexRoom, flexProfiles.Values.ToDictionary(p => p.AccountId), maps, combatData, builds, 1_000);
+                flexRoom.Start(1_000);
+                session.Loaded(97_001, 0, 100);
+                session.Loaded(97_002, 0, 100);
+                session.Enter(97_001, 1_000);
+                session.Enter(97_002, 1_000);
+                ((SourcePkController)session.World!.Match!).Finish(1_000 + 210_000); // 210s (>=60s) draw
+                var flexRec = session.BuildHistoryRecord(flexRoom, 1_000 + 210_000);
+                check(flexRec is not null && flexRec.RoomMode == "pvp" && flexRec.TeamSize == 1 && flexRec.WinnerCamp == 0,
+                    "TC-ST-01 [flexible PvP 1v1]: TeamSize=0 room with 1v1 humans records room_mode=pvp and team_size=1 (not 5)");
+            }
         }
         finally
         {
             SqliteConnection.ClearAllPools();
             try { Directory.Delete(tempDir, true); } catch { }
         }
+    }
+
+    private sealed class SlowStatsRepo(TaskCompletionSource started) : IMatchStatsRepository
+    {
+        public void Initialize() { }
+        public async Task<bool> RecordMatchAsync(MatchHistoryRecord record, CancellationToken ct)
+        {
+            started.TrySetResult();
+            await Task.Delay(TimeSpan.FromSeconds(30), ct);
+            return true;
+        }
+        public Task<IReadOnlyList<PlayerMatchHistoryEntryDto>> GetHistoryAsync(long accountId, int limit, string filter, CancellationToken ct) => throw new NotImplementedException();
+        public Task<LeaderboardResponseDto> GetLeaderboardAsync(long selfAccountId, int limit, CancellationToken ct) => throw new NotImplementedException();
     }
 
     private sealed class FailingStatsRepo : IMatchStatsRepository

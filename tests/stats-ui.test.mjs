@@ -9,10 +9,13 @@ const uiPath = path.join(root, 'src', 'BangBang.Server', 'wwwroot', 'html5', 'cs
 const statsSource = await fs.readFile(statsPath, 'utf8');
 const uiSource = await fs.readFile(uiPath, 'utf8');
 
-// 1. Static XSS audit & leaderboard hook audit
+// 1. Static XSS audit & leaderboard + tankName hook audit
 assert.equal(/\b(innerHTML|outerHTML|insertAdjacentHTML)\b/.test(statsSource), false, 'csharp_stats_modal.js must never use innerHTML/outerHTML/insertAdjacentHTML');
 assert.match(uiSource, /screen === 'leaderboard'/, 'csharp_ui.js must wire leaderboard screen to StatsModal');
 assert.match(uiSource, /openStatsModal/, 'csharp_ui.js must expose openStatsModal');
+assert.match(uiSource, /this\.assets\?\.tankName\?\.\(id\)/, 'csharp_ui.js must resolve tank names via M8UIAssets.tankName()');
+const garageCatalog = JSON.parse(await fs.readFile(path.join(root, 'client', 'www', 'html5', 'm8_garage_catalog.json'), 'utf8'));
+assert.equal(garageCatalog.tanks['10000077']?.name, 'Zoro', 'Tank 10000077 must resolve to Zoro in m8_garage_catalog.json');
 
 // Minimal DOM stub
 class FakeNode {

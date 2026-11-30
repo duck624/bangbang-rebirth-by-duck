@@ -17,6 +17,8 @@ public sealed class NativeBattleSession
     private readonly SourcePvpBotDifficulty _botDifficulty;
     private readonly Dictionary<long, (string Username, string DisplayName, int TankId, int Camp)> _humanMeta;
     private readonly int _initialBotCount;
+    private readonly int _initialCamp1Count;
+    private readonly int _initialCamp2Count;
     private SourceBattleMap? _botMap;
     private bool _closed;
 
@@ -57,6 +59,8 @@ public sealed class NativeBattleSession
         _map = maps.Get(room.MapId);
         _botDifficulty = SourcePvpBotDifficulty.Parse(room.BotDifficulty);
         _initialBotCount = room.Bots.Count();
+        _initialCamp1Count = room.Occupied.Count(s => s.Camp == 1);
+        _initialCamp2Count = room.Occupied.Count(s => s.Camp == 2);
         _humanMeta = room.Humans.ToDictionary(
             seat => seat.Player.AccountId,
             seat =>
@@ -92,10 +96,14 @@ public sealed class NativeBattleSession
                 MatchStatsRules.ResultForCamp(meta.Camp, res.Winner)));
         }
 
+        int actualTeamSize = room.TeamSize is >= 1 and <= 5
+            ? room.TeamSize
+            : Math.Clamp(Math.Max(_initialCamp1Count, _initialCamp2Count), 1, 5);
+
         return MatchStatsRules.TryBuildRecord(
             MatchId,
             res.MapId,
-            room.TeamSize is >= 1 and <= 5 ? room.TeamSize : room.MaxSlotsPerCamp,
+            actualTeamSize,
             res.Winner,
             res.Seconds,
             finishedAtMs / 1000L,

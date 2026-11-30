@@ -7,7 +7,8 @@ public sealed class NativeBattleWorker(NativeRooms rooms, RuntimeMetrics metrics
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var statsDrain = Task.Run(() => matchStats.DrainQueueAsync(stoppingToken), stoppingToken);
+        using var drainCts = new CancellationTokenSource();
+        var statsDrain = Task.Run(() => matchStats.DrainQueueAsync(drainCts.Token));
         using var tick = new PeriodicTimer(TimeSpan.FromMilliseconds(20));
         long lastTickStamp = Stopwatch.GetTimestamp();
         try
@@ -36,13 +37,8 @@ public sealed class NativeBattleWorker(NativeRooms rooms, RuntimeMetrics metrics
         }
         finally
         {
-            try { await statsDrain; } catch (OperationCanceledException) { }
-            using var flushTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            try { await matchStats.CompleteAndFlushAsync(flushTimeout.Token); }
-            catch (Exception error) when (error is not OutOfMemoryException)
-            {
-                log.LogError(error, "Failed to flush pending match stats during graceful shutdown.");
-            }
+            // Single total 10s budget covering BOTH any in-flight DB write AND remaining queued items.
+            await matchStats.ShutdownAndFlushAsync(statsDrain, drainCts, TimeSpan.FromSeconds(10));
         }
     }
 }
