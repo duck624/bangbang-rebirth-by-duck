@@ -1,4 +1,5 @@
 import {M81337Connection as M81337ConnectionBase} from './m81337_connection.js';
+import {encodeRoomsRequest} from './m81337_rooms_protocol.js';
 import {NativeChannel} from './net.js';
 import {createFlowPresentation} from './m8_flow_state.js';
 import {encodeTick} from './protocol.js';
@@ -284,6 +285,54 @@ export class M81337Connection extends M81337ConnectionBase {
     }
   }
   roomCommand(action,values={}) {return super.roomCommand(action,values);}
+  receive(packet,role,generation){
+    if(generation!==this.generation)return;
+    if(packet?.msgId===60010){
+      try{
+        const payload=packet.payload;
+        if(payload&&payload.byteLength>=2){
+          const view=new DataView(payload.buffer,payload.byteOffset,payload.byteLength);
+          const len=view.getUint16(0,true);
+          const text=new TextDecoder().decode(new Uint8Array(payload.buffer,payload.byteOffset+2,Math.min(len,payload.byteLength-2)));
+          this.onChatEvent?.(JSON.parse(text));
+        }
+      }catch{}
+      return;
+    }
+    super.receive(packet,role,generation);
+  }
+  async sendChatExtension(action,values={},timeout=8000){
+    const gate=this.gate,generation=this.generation;
+    if(!gate||this.state.phase!=='ready')throw new Error('Kết nối chưa sẵn sàng. Vui lòng đăng nhập lại.');
+    const requestId=`chat-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+    const frame=encodeRoomsRequest({v:1,action,request_id:requestId,...values});
+    const packet=await this.request(gate,frame,p=>p.type==='roomsReply'&&p.requestId===requestId,`chat ${action}`,timeout);
+    if(generation!==this.generation)return null;
+    if(packet?.ok===false){
+      const err=new Error(packet.error?.message||'Thao tác chat bị từ chối.');
+      err.code=packet.error?.code||'';
+      throw err;
+    }
+    return packet;
+  }
+  sendChatMessage(channel,text){return this.sendChatExtension('chat_send',{channel,text});}
+  requestChatHistory(channel){return this.sendChatExtension('chat_history',{channel});}
+  sendRoomInvite(){return this.sendChatExtension('chat_invite');}
+  async joinRoomByInvite(roomId){
+    const gate=this.gate,generation=this.generation;
+    if(!gate||this.state.phase!=='ready')throw new Error('Kết nối chưa sẵn sàng. Vui lòng đăng nhập lại.');
+    if(this.state.play.phase!=='lobby')throw new Error('Hãy rời phòng hiện tại trước.');
+    const requestId=`invj-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+    const frame=encodeRoomsRequest({v:1,action:'chat_join_invite',request_id:requestId,room_id:Number(roomId)});
+    const packet=await this.request(gate,frame,p=>p.type==='roomsReply'&&p.requestId===requestId,'vào phòng qua lời mời',10000);
+    if(generation!==this.generation)return null;
+    if(packet?.ok===false){
+      const err=new Error(packet.error?.message||'Không thể tham gia phòng.');
+      err.code=packet.error?.code||'';
+      throw err;
+    }
+    return packet;
+  }
   async ensureRoomSupport(){
     const generation=this.generation;
     await super.ensureRoomSupport();

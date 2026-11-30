@@ -38,6 +38,7 @@ public sealed class MatchRoom(int id, string name, int mapId, int mode, int room
         set => AutoFillTeamSize = value ? 5 : 0;
     }
     public string BotDifficulty { get; set; } = "normal";
+    public bool HasPassword { get; set; }
     public IEnumerable<RoomSeat> Occupied => Seats.OfType<RoomSeat>();
     public IEnumerable<RoomSeat> Humans => Occupied.Where(s => !s.Player.Bot);
     public IEnumerable<RoomSeat> Bots => Occupied.Where(s => s.Player.Bot);

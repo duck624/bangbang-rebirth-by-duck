@@ -1,8 +1,9 @@
-import { M81337Connection as M8Connection } from './csharp_connection.js?v=change-password-20261129';
+import { M81337Connection as M8Connection } from './csharp_connection.js?v=ba003-20261130';
 import { M8BattleAssets, M8UIAssets } from './m8_assets.js';
 import { M7Assets } from './m7_assets.js';
 import { installSourceSkillIconLoader } from './csharp_skill_icons.js';
-import { M8UI } from './csharp_ui.js?v=change-password-20261129';
+import { M8UI } from './csharp_ui.js?v=ba003-20261130';
+import { ChatPanelController } from './csharp_chat_panel.js?v=ba003-20261130';
 import { BattleView } from './battle_view.js';
 import { NATIVE_TANK_IDS } from './m6_control_contract.js';
 
@@ -12,7 +13,7 @@ let renderingKey = '', hallKey = '', rosterKey = '', sceneKey = '', settingsKey 
 let queuedState = null, renderTimer = null;
 installSourceSkillIconLoader(M7Assets, M8UIAssets);
 const battleAssets = new M8BattleAssets();
-let battleView = null, outsideUI = null;
+let battleView = null, outsideUI = null, chatPanel = null;
 // Keep the accepted battle DOM independent of the replaced outside shell.
 document.body.append(byId('battle-panel'));
 const nativeTankIds = new Set(NATIVE_TANK_IDS);
@@ -182,6 +183,7 @@ function renderPlay(state) {
 
 function render(state) {
   lastState = state;
+  chatPanel?.sync(state);
   if (outsideUI) { outsideUI.update(state); battleView?.update(state); return; }
   const busy = ['web', 'auth', 'gate', 'sync', 'reconnecting'].includes(state.phase), ready = state.phase === 'ready';
   byId('status-badge').textContent = phaseNames[state.phase] || state.phase;
@@ -243,6 +245,9 @@ client.prepareDynamicAssets = packet => battleAssets.preparePacket(packet);
 battleView.update(client.snapshot());
 outsideUI = new M8UI({ host: byId('m8-shell'), client, run, getBattleView: () => battleView });
 outsideUI.ready.then(() => { if (outsideUI.loaded) battleView.postmatch.setUI(outsideUI); });
+chatPanel = new ChatPanelController({ host: document.body, client, getState: () => lastState });
+client.onChatEvent = event => chatPanel.handleChatEvent(event);
+chatPanel.sync(client.snapshot());
 battleView.onOpenSettings = () => outsideUI.showSettings();
 outsideUI.update(client.snapshot());
 byId('login-form').addEventListener('submit', event => {
