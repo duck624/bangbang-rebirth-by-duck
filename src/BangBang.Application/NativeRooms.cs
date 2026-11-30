@@ -850,9 +850,15 @@ public sealed class NativeRooms(
         };
         if (data.EnumerateObject().Any(p => p.Name is not ("v" or "action" or "request_id") && !fields.Contains(p.Name))) throw new ArgumentException("Gói phòng chứa trường không được phép.");
         string fingerprint = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+        bool isChatAction = action is "chat_history" or "chat_send" or "chat_invite" or "chat_join_invite";
         if (peer.Requests.TryGetValue(request, out string? previous))
         {
-            Publish(peer, Snapshot(peer, request, action, now, previous == fingerprint ? null : "Mã yêu cầu đã dùng cho thao tác khác.")); return;
+            string? dupErr = previous == fingerprint ? null : "Mã yêu cầu đã dùng cho thao tác khác.";
+            if (isChatAction)
+                Publish(peer, ChatPushFrame(new { type = "reply", v = 1, request_id = request, action, ok = dupErr is null, room = PublicRoom(RoomFor(peer.Id)), error = dupErr is null ? null : new { code = "room_rejected", message = dupErr } }));
+            else
+                Publish(peer, Snapshot(peer, request, action, now, dupErr));
+            return;
         }
         string? error = null;
         string? errorCode = null;
@@ -1120,7 +1126,24 @@ public sealed class NativeRooms(
         }
         catch (ChatValidationException ce) { error = ce.Message; errorCode = ce.Code; }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or UnauthorizedAccessException or KeyNotFoundException or FormatException or OverflowException) { error = e.Message; }
-        Publish(peer, Snapshot(peer, request, action, now, error, errorCode));
+        if (isChatAction)
+        {
+            Publish(peer, ChatPushFrame(new
+            {
+                type = "reply",
+                v = 1,
+                request_id = request,
+                action,
+                ok = error is null,
+                room = PublicRoom(RoomFor(peer.Id)),
+                server_time_ms = now,
+                error = error is null ? null : new { code = errorCode ?? "room_rejected", message = error }
+            }));
+        }
+        else
+        {
+            Publish(peer, Snapshot(peer, request, action, now, error, errorCode));
+        }
         if (shouldNotify) Notify();
     }
 }

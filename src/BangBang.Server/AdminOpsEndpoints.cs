@@ -30,9 +30,10 @@ public static class AdminOpsEndpoints
             return await next(context);
         });
 
-        group.MapGet("/status", (NativeRooms rooms, MaintenanceState maintenance, BetaRuntimeOptions beta) =>
+        group.MapGet("/status", (NativeRooms rooms, MaintenanceState maintenance, BetaRuntimeOptions beta, MatchStatsService matchStats) =>
         {
             var snap = rooms.MetricsSnapshot();
+            int pendingStatsWrites = matchStats.PendingWrites;
             return Results.Ok(new
             {
                 maintenance = maintenance.Snapshot(),
@@ -53,24 +54,27 @@ public static class AdminOpsEndpoints
                     inviteCodeRequired = !string.IsNullOrEmpty(beta.RegistrationInviteCode)
                 },
                 rooms = snap,
-                safeToStop = snap.SelectingRooms == 0 && snap.ActiveMatches == 0
+                pendingStatsWrites,
+                safeToStop = snap.SelectingRooms == 0 && snap.ActiveMatches == 0 && pendingStatsWrites == 0
             });
         });
 
         group.MapGet("/metrics", (NativeRooms rooms, MaintenanceState maintenance, RuntimeMetrics metrics, BetaRuntimeOptions beta) =>
             Results.Ok(metrics.Snapshot(rooms.MetricsSnapshot(), maintenance.Snapshot(), beta)));
 
-        group.MapPost("/maintenance", (MaintenanceUpdateRequest request, MaintenanceState maintenance, NativeRooms rooms, BetaRuntimeOptions beta) =>
+        group.MapPost("/maintenance", (MaintenanceUpdateRequest request, MaintenanceState maintenance, NativeRooms rooms, BetaRuntimeOptions beta, MatchStatsService matchStats) =>
         {
             var state = maintenance.Set(request.Enabled, request.Reason, request.DrainTimeoutSeconds ?? beta.MaintenanceDrainTimeoutSeconds);
             var snap = rooms.MetricsSnapshot();
+            int pendingStatsWrites = matchStats.PendingWrites;
             return Results.Ok(new
             {
                 maintenance = state,
                 activeMatches = snap.ActiveMatches,
                 selectingRooms = snap.SelectingRooms,
                 postMatchRooms = snap.PostMatchRooms,
-                safeToStop = snap.SelectingRooms == 0 && snap.ActiveMatches == 0
+                pendingStatsWrites,
+                safeToStop = snap.SelectingRooms == 0 && snap.ActiveMatches == 0 && pendingStatsWrites == 0
             });
         });
 

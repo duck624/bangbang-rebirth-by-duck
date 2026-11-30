@@ -37,6 +37,12 @@ public sealed class NativeBattleWorker(NativeRooms rooms, RuntimeMetrics metrics
         finally
         {
             try { await statsDrain; } catch (OperationCanceledException) { }
+            using var flushTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            try { await matchStats.CompleteAndFlushAsync(flushTimeout.Token); }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                log.LogError(error, "Failed to flush pending match stats during graceful shutdown.");
+            }
         }
     }
 }

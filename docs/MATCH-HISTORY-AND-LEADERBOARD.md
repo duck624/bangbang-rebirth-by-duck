@@ -1,6 +1,6 @@
 # Lịch sử đấu & Bảng xếp hạng PvP (BA-004)
 
-- **Nhánh:** `feat/match-history-leaderboard` (tách từ `main` `a39d7cc`)
+- **Nhánh:** `feat/match-history-leaderboard` (đã tích hợp `main` `18f304b`, giữ nguyên bản sửa Chat/Mời phòng trên Edge)
 - **Đặc tả gốc (BA-004):** [BA-004-LICH-SU-DAU-VA-BXH-PVP.md](ba/BA-004-LICH-SU-DAU-VA-BXH-PVP.md) (`docs/ba/BA-004-LICH-SU-DAU-VA-BXH-PVP.md`)
 - **Tài nguyên game (`client/www/`):** **Không thay đổi** (`0` byte sửa trong `client/www/`, giữ nguyên `assetSetSha256`, độc lập với nhánh PvE `feat/pve-next-twenty`).
 
@@ -12,6 +12,7 @@
 - **Ghi nhận kết quả authoritative ngoài vòng tick 50 Hz (BR-ST-01..05):**
   - Khi trận đấu trong `NativeBattleSession` kết thúc (`World.Match.Finished == true`), `NativeRooms.TickWithMetrics` trích xuất snapshot `MatchHistoryRecord` thuần trong RAM rồi đẩy vào hàng đợi bounded channel `MatchStatsService.EnqueueMatch` **sau khi nhả lock `_guard`**.
   - `NativeBattleWorker` chạy tác vụ nền `DrainQueueAsync` ghi DB bất đồng bộ — không bao giờ làm trễ vòng tick 50 Hz; nếu DB tạm lỗi sẽ ghi log an toàn và **không** làm treo `C613` về sảnh.
+  - **Bảo toàn dữ liệu khi bảo trì / dừng app:** `MatchStatsService.PendingWrites` được cộng vào điều kiện `safeToStop` trên `/api/admin/ops/status` và `/api/admin/ops/maintenance` (`safeToStop = SelectingRooms == 0 && ActiveMatches == 0 && pendingStatsWrites == 0`), đồng thời `NativeBattleWorker` gọi `CompleteAndFlushAsync(10s)` khi shutdown để ghi nốt toàn bộ kết quả còn trong hàng đợi trước khi tắt tiến trình.
 - **Quy tắc phân loại & lọc (BR-ST-02, BR-ST-03):**
   - Bỏ qua hoàn toàn trận `< 60 giây`, map thử `101`, và map PvE (`>= 200`).
   - `room_mode = "pvp"`: `botCount == 0` và cả 2 phe đều có ít nhất 1 người thật trên 22 map PvP chính thức → ghi `match_history` **và** cập nhật `player_pvp_stats` trong **1 transaction duy nhất**.
@@ -26,7 +27,7 @@
 ### Frontend (`csharp_stats_modal.js`, `csharp_ui.js`, `csharp_connection.js`, `app.js`, `csharp_pre_match.css`)
 - Nối thẳng nút **Bảng xếp hạng** gốc ở màn Sảnh (`m81-leaderboard` → `navigate('leaderboard')`) để mở modal 2 Tab (**Bảng xếp hạng PvP** + **Lịch sử đấu**), không sửa `client/www/`.
 - Tab BXH: đủ 6 cột (`Hạng`, `Người chơi`, `Thắng`, `Số trận`, `Tỉ lệ thắng`, `KDA`), thanh ghim **"Hạng của bạn"**, nút **Làm mới** có debounce.
-- Tab Lịch sử: 20 trận gần nhất + bộ lọc `Tất cả / PvP / Đấu Bot`, định dạng `mm:ss` và giờ địa phương.
+- Tab Lịch sử: 20 trận gần nhất + bộ lọc `Tất cả / PvP / Đấu Bot`, dùng chung danh mục tên bản đồ chuẩn `BATTLE_MAPS` từ `m810_modes.js` (đồng nhất 100% với màn Tạo phòng, vd. Map 17 = `Quán Ăn Vui Vẻ`), định dạng `mm:ss` và giờ địa phương.
 - Tự động đóng modal khi vào pha `selecting`/`loading`/`scene`; toàn bộ dữ liệu render thuần bằng `textContent` (`0` `innerHTML`).
 
 ---
@@ -38,8 +39,8 @@
     2. `player_pvp_stats(account_id, username, display_name, wins, losses, draws, kills, deaths, assists, rating, updated_at)` + index `player_pvp_stats_rank_idx`.
   - **Kiểm trước khi chạy production:** kiểm quyền `CREATE TABLE` của role runtime `bb_game` trên schema `public` (hoặc chạy trước DDL 2 bảng mới bằng role admin trên bản clone DB giống production).
 - **Rollback Plan:**
-  - Bật maintenance (`POST /api/admin/ops/maintenance`) → chờ `safeToStop=true` → quay lại image từ SHA `a39d7ccb053b11e7ec1ea6191798368ce441bff8` (giữ nguyên DB/volume, giữ nguyên cấu hình RAM `1536m`/`512m`/`384m`).
-  - Bản `a39d7cc` không đọc 2 bảng mới nên không cần `DROP TABLE` và không mất dữ liệu tài khoản/hồ sơ người chơi.
+  - Bật maintenance (`POST /api/admin/ops/maintenance`) → chờ `safeToStop=true` (tức `ActiveMatches == 0`, `SelectingRooms == 0`, và `pendingStatsWrites == 0`) → quay lại **image bản ổn định đang chạy trên VPS ngay trước đợt nâng cấp** (ví dụ `18f304b5971934b6db76be15ee02db6ed510bde1` nếu đã lên BA-003, hoặc `1b5d20afd6e445350ea28b06e41882a8540556e4` nếu nâng cấp trực tiếp từ `1b5d20a`; **không** dùng `a39d7cc` làm mốc rollback vì bản đó còn lỗi Chat trên Edge).
+  - Giữ nguyên DB/volume và cấu hình RAM `1536m`/`512m`/`384m`; các bản trước không đọc 2 bảng mới nên không cần `DROP TABLE` và không mất dữ liệu tài khoản/hồ sơ người chơi.
 
 ---
 

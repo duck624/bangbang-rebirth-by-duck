@@ -1,16 +1,16 @@
 // BA-004: Match History & PvP Leaderboard Modal (2 tabs).
 // Strictly renders all text via textContent (plain text nodes only).
+import { BATTLE_MAPS } from './m810_modes.js';
 
 export const STATS_REFRESH_DEBOUNCE_MS = 1200;
 
-export const MAP_NAMES_VI = Object.freeze({
-  1: 'Đền Maya', 4: 'Pháo đài cổ', 7: 'Sân tập sa mạc', 9: 'Trạm vũ trụ',
-  10: 'Hẻm núi', 12: 'Thành phố tuyết', 14: 'Thung lũng xanh', 17: 'Cảng biển',
-  18: 'Nhà máy', 19: 'Robo', 20: 'Dắt bò', 21: 'Đấu trường cổ',
-  30: 'Khu rừng', 34: 'Thành cổ', 35: 'Vùng băng giá', 36: 'Mê cung',
-  37: 'Sa mạc lửa', 40: 'Cổng không gian', 50: 'Vườn treo', 70: 'Tháp cổ',
-  169: 'Đảo rồng', 170: 'Thánh địa'
-});
+export const MAP_NAMES_BY_ID = Object.freeze(
+  Object.fromEntries(BATTLE_MAPS.map(m => [Number(m.mapId), m.name]))
+);
+
+export function mapDisplayName(mapId) {
+  return MAP_NAMES_BY_ID[Number(mapId)] || `Bản đồ #${mapId}`;
+}
 
 export function isStatsModalAllowed(state) {
   if (!state || state.phase !== 'ready') return false;
@@ -50,7 +50,7 @@ function el(tag, className, text) {
 }
 
 export class StatsModalController {
-  constructor({ host, client, getState, resolveTankName = id => `Tank #${id}`, resolveMapName = id => MAP_NAMES_VI[id] || `Bản đồ #${id}`, now = () => Date.now() }) {
+  constructor({ host, client, getState, resolveTankName = id => `Tank #${id}`, resolveMapName = mapDisplayName, now = () => Date.now() }) {
     this.host = host;
     this.client = client;
     this.getState = getState;

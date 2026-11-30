@@ -46,11 +46,22 @@ const context = vm.createContext({
   Date, Number, String, Array, Object, Math
 });
 
+const realModes = await import('../client/www/html5/m810_modes.js');
+const modesMod = new vm.SyntheticModule(['BATTLE_MAPS'], function () {
+  this.setExport('BATTLE_MAPS', realModes.BATTLE_MAPS);
+}, { context, identifier: 'm810_modes.js' });
+await modesMod.evaluate();
+
 const mod = new vm.SourceTextModule(statsSource, { context, identifier: 'csharp_stats_modal.js' });
-await mod.link(() => { throw new Error('Unexpected import'); });
+await mod.link(specifier => {
+  if (specifier === './m810_modes.js') return modesMod;
+  throw new Error('Unexpected import: ' + specifier);
+});
 await mod.evaluate();
 
-const { isStatsModalAllowed, formatDuration, resultLabelVi, StatsModalController } = mod.namespace;
+const { isStatsModalAllowed, formatDuration, resultLabelVi, mapDisplayName, StatsModalController } = mod.namespace;
+
+assert.equal(mapDisplayName(17), 'Quán Ăn Vui Vẻ', 'Map 17 must match canonical Create Room catalog (Quán Ăn Vui Vẻ)');
 
 assert.equal(formatDuration(125), '02:05');
 assert.equal(resultLabelVi('win'), 'Thắng');

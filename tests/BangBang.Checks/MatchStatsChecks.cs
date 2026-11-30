@@ -110,6 +110,25 @@ static class MatchStatsChecks
             var failingService = new MatchStatsService(new FailingStatsRepo(), new DummyProfiles(), (_, _) => logged = true);
             bool safeResult = await failingService.RecordMatchSafeAsync(pvp1, default);
             check(!safeResult && logged, "BR-ST-05: DB write error caught & logged safely without throwing");
+
+            // Maintenance / graceful shutdown flush: pending queued match must block safeToStop (PendingWrites > 0)
+            // and be flushed completely to DB on CompleteAndFlushAsync even if stoppingToken was already cancelled!
+            var shutdownService = new MatchStatsService(statsRepo, new DummyProfiles());
+            var shutRec = MatchStatsRules.TryBuildRecord("match-shutdown-flush", 17, 1, 1, 130, 1_700_009_000, [
+                new(301, "sh_w", "Shutdown Winner", 10000077, 1, 6, 1, 1, "win"),
+                new(302, "sh_l", "Shutdown Loser", 10000077, 2, 1, 6, 0, "loss")
+            ], 0)!;
+            shutdownService.EnqueueMatch(shutRec);
+            check(shutdownService.PendingWrites == 1,
+                "BR-ST-05 [maintenance]: PendingWrites=1 while match result is queued (blocks safeToStop)");
+            using var cancelledStop = new CancellationTokenSource();
+            cancelledStop.Cancel();
+            await shutdownService.DrainQueueAsync(cancelledStop.Token);
+            await shutdownService.CompleteAndFlushAsync(CancellationToken.None);
+            var shutHist = await statsRepo.GetHistoryAsync(301, 20, "pvp", default);
+            var shutLb = await statsRepo.GetLeaderboardAsync(301, 20, default);
+            check(shutdownService.PendingWrites == 0 && shutHist.Any(m => m.MatchId == "match-shutdown-flush") && shutLb.Self?.Wins == 1,
+                "BR-ST-05 [shutdown flush]: queued match flushed to DB before app exit without data loss");
         }
         finally
         {

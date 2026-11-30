@@ -145,19 +145,61 @@ public sealed class MatchStatsService(
     Action<Exception?, string>? onError = null)
 {
     private readonly Channel<MatchHistoryRecord> _queue = Channel.CreateBounded<MatchHistoryRecord>(
-        new BoundedChannelOptions(256) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
+        new BoundedChannelOptions(256) { FullMode = BoundedChannelFullMode.Wait, SingleReader = true });
+    private int _pendingWrites;
+
+    public int PendingWrites => Math.Max(0, Volatile.Read(ref _pendingWrites));
 
     public void EnqueueMatch(MatchHistoryRecord record)
     {
+        Interlocked.Increment(ref _pendingWrites);
         if (!_queue.Writer.TryWrite(record))
-            onError?.Invoke(null, $"Match stats queue full; dropped record {record.MatchId}.");
+        {
+            Interlocked.Decrement(ref _pendingWrites);
+            onError?.Invoke(null, $"Match stats queue full or closed; dropped record {record.MatchId}.");
+        }
     }
 
     public async Task DrainQueueAsync(CancellationToken ct)
     {
-        await foreach (var record in _queue.Reader.ReadAllAsync(ct))
+        try
+        {
+            while (await _queue.Reader.WaitToReadAsync(ct))
+            {
+                while (_queue.Reader.TryRead(out var record))
+                {
+                    await ProcessQueuedRecordAsync(record, CancellationToken.None);
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Graceful shutdown: remaining queued items will be flushed by CompleteAndFlushAsync.
+        }
+    }
+
+    /// <summary>
+    /// Marks the queue complete and synchronously flushes any remaining queued match results
+    /// before process exit so matches that just finished are never lost during maintenance stop.
+    /// </summary>
+    public async Task CompleteAndFlushAsync(CancellationToken flushCt)
+    {
+        _queue.Writer.TryComplete();
+        while (_queue.Reader.TryRead(out var record))
+        {
+            await ProcessQueuedRecordAsync(record, flushCt);
+        }
+    }
+
+    private async Task ProcessQueuedRecordAsync(MatchHistoryRecord record, CancellationToken ct)
+    {
+        try
         {
             await RecordMatchSafeAsync(record, ct);
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _pendingWrites);
         }
     }
 
