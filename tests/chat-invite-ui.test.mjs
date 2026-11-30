@@ -188,4 +188,37 @@ assert.equal(ctrl.root.hidden, true);
 assert.equal(ctrl.roomMessages.length, 0);
 
 console.log('PASS chat panel DOM: XSS-safe textContent, invite card join, cooldowns, room cleanup');
+
+// 5. Real binary wire-protocol test using actual client/www/html5/protocol_m8.js + sixcube.js
+const { encodeFrame, SixcubeStream } = await import('../client/www/html5/sixcube.js');
+const { Reader, Writer } = await import('../client/www/html5/protocol.js');
+const { decodePacket } = await import('../client/www/html5/protocol_m8.js');
+
+const reqBytes = encodeFrame(60006, new Writer().string(JSON.stringify({ v: 1, action: 'chat_send', request_id: 'w1', channel: 'lobby', text: 'Xin chào B!' })).finish());
+assert.ok(reqBytes instanceof Uint8Array && reqBytes.byteLength > 8, '60006 chat frame must encode cleanly');
+
+const pushPayload = { type: 'message', channel: 'lobby', message: { id: 'm1', channel: 'lobby', kind: 'text', sender_account_id: 1, sender_name: 'A', text: 'Xin chào B!', created_at: 12345 } };
+const pushBytes = encodeFrame(60010, new Writer().string(JSON.stringify(pushPayload)).finish());
+const replyPayload = { type: 'reply', v: 1, request_id: 'w1', action: 'chat_send', ok: true, error: null };
+const replyBytes = encodeFrame(60010, new Writer().string(JSON.stringify(replyPayload)).finish());
+
+const decodedFrames = [];
+const stream = new SixcubeStream(frame => decodedFrames.push(decodePacket(frame)), () => {});
+stream.push(new Uint8Array([0, 0]));
+stream.push(pushBytes);
+stream.push(replyBytes);
+
+assert.equal(decodedFrames.length, 2, 'SixcubeStream + real decodePacket must decode both 60010 frames without throwing');
+assert.equal(decodedFrames[0].msgId, 60010);
+assert.ok(decodedFrames[0].raw instanceof Uint8Array, 'real decodePacket places 60010 payload in packet.raw');
+const parsedPush = JSON.parse(new Reader(decodedFrames[0].raw, 60010).string());
+assert.equal(parsedPush.type, 'message');
+assert.equal(parsedPush.message.text, 'Xin chào B!');
+
+const parsedReply = JSON.parse(new Reader(decodedFrames[1].raw, 60010).string());
+assert.equal(parsedReply.type, 'reply');
+assert.equal(parsedReply.request_id, 'w1');
+assert.equal(parsedReply.ok, true);
+
+console.log('PASS real wire decoder: 60006 encode + SixcubeStream/decodePacket 60010 raw Reader decode');
 console.log('ALL BA-003 CHAT & INVITE UI CHECKS PASSED');

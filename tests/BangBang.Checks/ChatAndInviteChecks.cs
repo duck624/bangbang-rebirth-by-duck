@@ -51,10 +51,11 @@ static class ChatAndInviteChecks
         }
         static JsonElement? LastReply(List<SixcubeFrame> frames, string reqId)
         {
-            foreach (var f in frames.Where(x => x.MessageId == 60007))
+            foreach (var f in frames.Where(x => x.MessageId == NativeChatRules.ChatPushMessageId))
             {
                 var doc = JsonDocument.Parse(new NativeReader(f.Payload).String(65535));
-                if (doc.RootElement.TryGetProperty("request_id", out var r) && r.GetString() == reqId)
+                if (doc.RootElement.TryGetProperty("type", out var tp) && tp.GetString() == "reply"
+                    && doc.RootElement.TryGetProperty("request_id", out var r) && r.GetString() == reqId)
                     return doc.RootElement.Clone();
             }
             return null;
@@ -65,7 +66,8 @@ static class ChatAndInviteChecks
             foreach (var f in frames.Where(x => x.MessageId == NativeChatRules.ChatPushMessageId))
             {
                 var doc = JsonDocument.Parse(new NativeReader(f.Payload).String(65535));
-                res.Add(doc.RootElement.Clone());
+                if (doc.RootElement.TryGetProperty("type", out var tp) && tp.GetString() is "history" or "message")
+                    res.Add(doc.RootElement.Clone());
             }
             return res;
         }
