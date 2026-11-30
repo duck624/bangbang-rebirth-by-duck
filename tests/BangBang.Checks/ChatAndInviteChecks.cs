@@ -207,6 +207,19 @@ static class ChatAndInviteChecks
         check(goneAck is not null && !goneAck.Value.GetProperty("ok").GetBoolean() && goneAck.Value.GetProperty("error").GetProperty("code").GetString() == "CH-08",
             "TC-CH-06 [CH-08]: joining dissolved room via old invite returns CH-08");
 
+        // TC-CH-06 [CH-07]: Password-locked room blocks BOTH public invite AND joining via public invite
+        rooms.SetRoomPasswordForTests(roomB, true);
+        SendExt(p4, new { v = 1, action = "chat_invite", request_id = "inv-pw" }, t += 11_000);
+        var pwInv = LastReply(Drain(p4), "inv-pw");
+        check(pwInv is not null && !pwInv.Value.GetProperty("ok").GetBoolean() && pwInv.Value.GetProperty("error").GetProperty("code").GetString() == "CH-07",
+            "TC-CH-06 [CH-07 invite]: password-locked room host cannot send public lobby invite");
+
+        SendExt(p3, new { v = 1, action = "chat_join_invite", request_id = "join-pw", room_id = roomB }, t += 100);
+        var pwJoin = LastReply(Drain(p3), "join-pw");
+        check(pwJoin is not null && !pwJoin.Value.GetProperty("ok").GetBoolean() && pwJoin.Value.GetProperty("error").GetProperty("code").GetString() == "CH-07",
+            "TC-CH-06 [CH-07 join]: lobby player cannot join password-locked room via public invite");
+        rooms.SetRoomPasswordForTests(roomB, false);
+
         // TC-CH-06 [CH-06, CH-09, CH-10] & TC-CH-07: Room B (PvP 1v1, capacity 2)
         // p3 joins Room B -> now Room B is full (2/2) -> host p4 invite returns CH-06; p1 join returns CH-09
         SendExt(p3, new { v = 1, action = "chat_join_invite", request_id = "join-b", room_id = roomB }, t += 100);

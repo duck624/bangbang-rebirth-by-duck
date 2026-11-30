@@ -1,6 +1,9 @@
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json.Serialization;
 using BangBang.Domain;
+
+[assembly: InternalsVisibleTo("BangBang.Checks")]
 
 namespace BangBang.Application;
 

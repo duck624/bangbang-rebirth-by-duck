@@ -1,7 +1,7 @@
 # Chat Sảnh / Phòng chờ & Mời phòng (BA-003)
 
 - **Nhánh:** `feat/lobby-room-chat-invite` (tách từ `main` `1b5d20a`)
-- **Đặc tả gốc:** `docs/ba/BA-003-CHAT-VA-MOI-PHONG.md`
+- **Đặc tả gốc (BA-003):** [BA-003-CHAT-VA-MOI-PHONG.md](ba/BA-003-CHAT-VA-MOI-PHONG.md) (`docs/ba/BA-003-CHAT-VA-MOI-PHONG.md`)
 - **Tài nguyên game (`client/www/`):** **Không thay đổi** (`0` byte sửa trong `client/www/`, giữ nguyên `assetSetSha256`, độc lập với nhánh PvE `feat/pve-next-twenty` và nhánh Hòm thư `feat/mailbox-and-settings`).
 - **Database / Schema:** **Không thêm bảng DB, không migration** (toàn bộ lịch sử chat lưu tạm trong RAM bằng ring-buffer cố định; khởi động lại server sẽ xóa lịch sử RAM).
 
@@ -42,7 +42,7 @@
 | **TC-CH-03** | Chặn rỗng (`CH-01`), chặn 201 ký tự (`CH-02`), cho phép 200 ký tự, cooldown 2s (`CH-03`) & 10s mời phòng (`CH-05`) | **PASS** | `--chat-invite`, `chat-invite-ui.test.mjs` |
 | **TC-CH-04** | Chuỗi XSS `<img src=x onerror=alert(1)>` & `<script>` hiển thị nguyên văn dạng text, không tạo thẻ/chạy JS; ký tự điều khiển bị loại | **PASS** | `--chat-invite`, `chat-invite-ui.test.mjs` |
 | **TC-CH-05** | Chủ phòng `5v5` Bot bấm Mời vào phòng → Sảnh nhận thẻ chuẩn → Người B bấm Vào phòng → vào Phe 1 thế chỗ 1 bot đồng minh | **PASS** | `--chat-invite`, `chat-invite-ui.test.mjs` |
-| **TC-CH-06** | Khách không gửi được lời mời (`CH-04`); phòng đầy (`CH-06`/`CH-09`), đã bắt đầu (`CH-10`), đã giải tán (`CH-08`), có mật khẩu (`CH-07`) trả lỗi chuẩn, không rớt GATE | **PASS** | `--chat-invite`, `chat-invite-ui.test.mjs` |
+| **TC-CH-06** | Khách không gửi được lời mời (`CH-04`); phòng đầy (`CH-06`/`CH-09`), đã bắt đầu (`CH-10`), đã giải tán (`CH-08`) trả lỗi chuẩn, không rớt GATE. Riêng guard phòng có mật khẩu (`CH-07`, `MatchRoom.HasPassword`) đã được kiểm tự động cho cả `chat_invite` và `chat_join_invite` (lưu ý: luồng tạo phòng `C600` hiện chưa mở đặt mật khẩu trên UI) | **PASS** *(22/22 ca)* | `--chat-invite`, `chat-invite-ui.test.mjs` |
 | **TC-CH-07** | Ẩn/chặn chat trong trận; không thêm bảng DB; `0` byte sửa trong `client/www/`; hồi quy đầy đủ PASS | **PASS** | `--chat-invite`, `--change-password`, `--community-quota`, `--beta-ops`, `--postgres`, 5/5 JS tests |
 
 ---

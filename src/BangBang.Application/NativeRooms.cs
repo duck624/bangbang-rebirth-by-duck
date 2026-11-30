@@ -397,6 +397,14 @@ public sealed class NativeRooms(
     }
     public bool HasRoomChatBuffer(int roomId) { lock (_guard) return _roomChats.ContainsKey(roomId); }
     public int LobbyChatCount() { lock (_guard) return _lobbyChat.Count; }
+    internal void SetRoomPasswordForTests(int roomId, bool hasPassword)
+    {
+        lock (_guard)
+        {
+            if (_rooms.TryGetValue(roomId, out var room))
+                room.HasPassword = hasPassword;
+        }
+    }
     private string MapDisplayName(int mapId)
     {
         if (mapId == 7) return "Sân tập sa mạc";
