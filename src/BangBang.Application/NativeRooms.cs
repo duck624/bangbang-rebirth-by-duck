@@ -42,6 +42,8 @@ public sealed class NativeRooms(
     private readonly Dictionary<int, NativeBattleSession> _matches = [];
     private readonly Dictionary<int, long> _matchFinishedAt = [];
     private readonly Dictionary<string, long> _minSessionVersion = new(StringComparer.Ordinal);
+    private readonly Dictionary<long, long> _lastSignalAt = [];
+    public const long SignalCooldownMs = 2500;
     private long _joinOrder;
     private long _botId = 88_900_000;
     private sealed record Invitation(string Id, int RoomId, long From, long To, string Generation, string Name, int Camp, long Expires);
@@ -763,6 +765,7 @@ public sealed class NativeRooms(
             "bot_policy" => ["camp", "bot_ai", "revision"],
             "bot_difficulty" => ["difficulty", "revision"],
             "room_config" => ["room_mode", "team_size", "revision"],
+            "signal" => ["kind"],
             "invite" => ["account_id", "camp", "revision"],
             "accept" or "decline" => ["invite_id"],
             _ => throw new ArgumentException("Thao tác phòng không hợp lệ.")
@@ -883,6 +886,33 @@ public sealed class NativeRooms(
                     {
                         var room = Waiting(true, true); string difficulty = data.GetProperty("difficulty").GetString() ?? "";
                         if (!SourcePvpBotDifficulty.IsValid(difficulty)) throw new ArgumentException("Độ khó bot không hợp lệ."); room.BotDifficulty = difficulty; room.Changed(true); break;
+                    }
+                case "signal":
+                    {
+                        var room = NeedRoom(peer);
+                        if (room.Phase != "battle") throw new InvalidOperationException("Chỉ gửi tín hiệu chiến thuật khi đang trong trận.");
+                        string kind = data.GetProperty("kind").GetString() ?? "";
+                        if (kind is not ("attack" or "retreat" or "rally")) throw new ArgumentException("Loại tín hiệu chiến thuật không hợp lệ.");
+                        if (_lastSignalAt.TryGetValue(peer.Id, out long lastAt) && now - lastAt < SignalCooldownMs)
+                            throw new InvalidOperationException("Bạn gửi tín hiệu quá nhanh. Hãy chờ vài giây.");
+                        _lastSignalAt[peer.Id] = now;
+                        var senderSeat = room.Seat(peer.Id);
+                        var payload = JsonSerializer.Serialize(new
+                        {
+                            v = 1,
+                            kind,
+                            sender_id = peer.Id,
+                            sender_name = senderSeat.Player.Name,
+                            camp = senderSeat.Camp,
+                            server_time_ms = now
+                        }, CatalogJson.Options);
+                        using var sw = new NativeWriter();
+                        var signalFrame = new SixcubeFrame(60009, sw.String(payload).Bytes());
+                        // Strictly team-only broadcast: never leak tactical signals to enemy camp.
+                        foreach (var ally in room.Humans.Where(s => s.Camp == senderSeat.Camp))
+                            if (_peers.TryGetValue(ally.Player.AccountId, out var allyPeer))
+                                Publish(allyPeer, signalFrame);
+                        break;
                     }
                 case "invite":
                     {

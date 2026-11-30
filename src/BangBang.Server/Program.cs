@@ -148,6 +148,13 @@ else
         sp.GetRequiredService<IContentRepository>(), sp.GetRequiredService<ISourceTables>()));
     builder.Services.AddSingleton<IPlayerProfiles>(sp => sp.GetRequiredService<SqlitePlayerProfiles>());
 }
+if (postgres) builder.Services.AddSingleton<IMailboxRepository, PostgresMailbox>();
+else
+{
+    builder.Services.AddSingleton<SqliteMailbox>(_ => new(Path.Combine(data, "bangbang-csharp.sqlite3")));
+    builder.Services.AddSingleton<IMailboxRepository>(sp => sp.GetRequiredService<SqliteMailbox>());
+}
+builder.Services.AddSingleton<MailboxService>();
 builder.Services.AddSingleton<PlayerProfileCommands>();
 builder.Services.AddSingleton<NativeRooms>();
 builder.Services.AddSingleton<SourceCombatData>();
@@ -165,6 +172,7 @@ else
     app.Services.GetRequiredService<SqliteAccounts>().Initialize();
     app.Services.GetRequiredService<SqlitePlayerProfiles>().Initialize();
     app.Services.GetRequiredService<SqliteBalanceOverrideStore>().Initialize();
+    app.Services.GetRequiredService<SqliteMailbox>().Initialize();
 }
 app.Services.GetRequiredService<SourceTables>().Reload();
 app.Services.GetRequiredService<SourceCombatData>().Preload();
@@ -207,10 +215,10 @@ app.Use(async (context, next) =>
         { context.Response.StatusCode = 403; return; }
     }
     try { await next(context); }
-    catch (Exception e) when (e is ArgumentException or KeyNotFoundException or InvalidOperationException or UnauthorizedAccessException or StaleProfileException or OverflowException or FormatException or System.Text.Json.JsonException)
+    catch (Exception e) when (e is ArgumentException or KeyNotFoundException or InvalidOperationException or UnauthorizedAccessException or StaleProfileException or MailConflictException or OverflowException or FormatException or System.Text.Json.JsonException)
     {
         if (context.Response.HasStarted) throw;
-        context.Response.StatusCode = e switch { UnauthorizedAccessException => 403, KeyNotFoundException => 404, StaleProfileException => 409, _ => 400 };
+        context.Response.StatusCode = e switch { UnauthorizedAccessException => 403, KeyNotFoundException => 404, StaleProfileException or MailConflictException => 409, _ => 400 };
         await context.Response.WriteAsJsonAsync(new { error = e.Message });
     }
 });
@@ -401,6 +409,38 @@ api.MapGet("/game/shop/catalog", (ShopTransactions shop) => shop.PublicCatalog()
 api.MapGet("/profile", (HttpContext ctx, AccountService service, CancellationToken ct) => service.ProfileAsync(ctx.User.Identity!.Name!, ct)).RequireRateLimiting("read");
 api.MapPut("/profile/selection", async (HttpContext ctx, SelectionRequest request, AccountService service, CancellationToken ct) =>
 { await service.SelectAsync(ctx.User.Identity!.Name!, request.TankId, ct); return Results.NoContent(); }).RequireRateLimiting("write");
+api.MapGet("/mail", async (HttpContext ctx, MailboxService mailbox, int? offset, int? limit, string? filter, CancellationToken ct) =>
+    Results.Ok(await mailbox.ListAsync(ctx.User.Identity!.Name!, offset ?? 0, limit ?? 5, filter ?? "all", ct))).RequireRateLimiting("read");
+api.MapGet("/mail/{id}", async (HttpContext ctx, string id, MailboxService mailbox, CancellationToken ct) =>
+{
+    var (mail, unread) = await mailbox.ReadAsync(ctx.User.Identity!.Name!, id, ct);
+    return Results.Ok(new { mail, unread });
+}).RequireRateLimiting("read");
+api.MapPost("/mail/{id}/claim", async (HttpContext ctx, string id, MailboxService mailbox, NativeRooms nativeRooms, RoomRegistry labRooms, CancellationToken ct) =>
+{
+    string username = ctx.User.Identity!.Name!;
+    var labPresence = labRooms.Presence(username);
+    string? nativePhase = nativeRooms.ActiveRoomPhase(username);
+    if (labPresence.Running || nativePhase is "selecting" or "battle")
+        return Results.Json(new { error = "Không thể nhận quà hòm thư khi đang chọn tank, tải trận hoặc trong trận." }, statusCode: 409);
+    var result = await mailbox.ClaimAsync(username, id, ct);
+    try { nativeRooms.Refresh(username); } catch (InvalidOperationException) { }
+    return Results.Ok(new
+    {
+        ok = true,
+        mail = result.Mail,
+        already_claimed = result.AlreadyClaimed,
+        removed = result.Removed,
+        profile = result.Profile
+    });
+}).RequireRateLimiting("write");
+api.MapDelete("/mail/{id}", async (HttpContext ctx, string id, MailboxService mailbox, CancellationToken ct) =>
+{
+    await mailbox.DeleteAsync(ctx.User.Identity!.Name!, id, ct);
+    return Results.Ok(new { ok = true });
+}).RequireRateLimiting("write");
+api.MapPost("/mail/delete-read", async (HttpContext ctx, MailboxService mailbox, CancellationToken ct) =>
+    Results.Ok(await mailbox.DeleteReadAsync(ctx.User.Identity!.Name!, ct))).RequireRateLimiting("write");
 
 if (!betaOptions.DisableLabEndpoints)
 {

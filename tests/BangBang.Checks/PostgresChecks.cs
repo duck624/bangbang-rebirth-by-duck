@@ -62,6 +62,14 @@ static class PostgresChecks
         async Task<string> TryPgChange(string next){try{_=await accountService.ChangePasswordAsync("duplicate","Local-PG-test-891",next,next,default);return "ok";}catch(PasswordChangeException ex){return ex.Code;}}
         var pgPwRace=await Task.WhenAll(Task.Run(()=>TryPgChange("PgRacePass-Alpha1!")),Task.Run(()=>TryPgChange("PgRacePass-Beta22!")));
         check(pgPwRace.Count(r=>r=="ok")==1&&pgPwRace.Count(r=>r=="invalid_current_password")==1&&await accountService.GetSessionVersionAsync("duplicate",default)==2,"PG atomic ChangePasswordAsync allows exactly one concurrent winner and bumps session_version");
+        var pgMailRepo=new PostgresMailbox(source);var pgMailbox=new MailboxService(pgMailRepo,accounts,store,tables);
+        var pgMailReq=new AdminSendMailRequest("pg-mail-req-1","duplicate",null,"Quà PG","Test PG mail",[new("currency","cash",250)]);
+        var pgSend1=await pgMailbox.AdminSendAsync(pgMailReq,default);var pgSend2=await pgMailbox.AdminSendAsync(pgMailReq,default);
+        check(!pgSend1.Replayed&&pgSend2.Replayed&&pgSend1.MailId==pgSend2.MailId,"PG mailbox send request_id is idempotent");
+        int pgCashBefore=store.Get("duplicate").State.Currency[0];
+        var pgClaim1=await pgMailbox.ClaimAsync("duplicate",pgSend1.MailId,default);
+        var pgClaim2=await pgMailbox.ClaimAsync("duplicate",pgSend1.MailId,default);
+        check(!pgClaim1.AlreadyClaimed&&pgClaim2.AlreadyClaimed&&store.Get("duplicate").State.Currency[0]==pgCashBefore+250,"PG mailbox atomic claim credits once and blocks replay");
         await Migration(root,check,catalog,tables,passwords);
     }
     private static async Task Migration(string root,Action<bool,string> check,IContentRepository catalog,ISourceTables tables,PasswordService passwords)

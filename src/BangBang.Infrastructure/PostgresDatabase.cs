@@ -29,6 +29,25 @@ public static class PostgresDatabase
             CREATE TABLE IF NOT EXISTS balance_overrides(table_name text COLLATE "C" NOT NULL, row_key text COLLATE "C" NOT NULL,
                 patch_json text NOT NULL, updated_by text NOT NULL DEFAULT 'admin', updated_utc text NOT NULL DEFAULT CURRENT_TIMESTAMP::text,
                 PRIMARY KEY(table_name, row_key));
+            CREATE TABLE IF NOT EXISTS player_mails(
+                id text COLLATE "C" PRIMARY KEY,
+                username text COLLATE "C" NOT NULL REFERENCES users(username),
+                sender text NOT NULL,
+                subject text NOT NULL,
+                body text NOT NULL,
+                rewards_json text NOT NULL,
+                created_at bigint NOT NULL,
+                read_at bigint NULL,
+                claimed_at bigint NULL,
+                claim_receipt text COLLATE "C" NULL);
+            CREATE INDEX IF NOT EXISTS player_mails_user_idx ON player_mails(username, created_at DESC, id DESC);
+            CREATE INDEX IF NOT EXISTS player_mails_claimed_idx ON player_mails(claimed_at) WHERE claimed_at IS NOT NULL;
+            CREATE TABLE IF NOT EXISTS player_mail_sends(
+                request_id text COLLATE "C" PRIMARY KEY,
+                payload_hash text COLLATE "C" NOT NULL,
+                username text COLLATE "C" NOT NULL,
+                mail_id text COLLATE "C" NOT NULL UNIQUE,
+                created_at bigint NOT NULL);
             INSERT INTO bb_schema(id,version) VALUES(1,1) ON CONFLICT(id) DO NOTHING;
             """;
         command.ExecuteNonQuery(); tx.Commit();

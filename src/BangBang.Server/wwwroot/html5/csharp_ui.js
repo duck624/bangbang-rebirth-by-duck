@@ -7,6 +7,7 @@ import { installPreMatchStyles, CreateRoomView } from './csharp_pre_match.js';
 import { matchTanks, readyCount } from './csharp_pre_match_model.js';
 import { NativeMatchLoadingView, releaseMatchArt } from './csharp_native_match.js';
 import { ChangePasswordModal, passwordChangeBlockReason } from './csharp_change_password.js';
+import { SUPPORTED_SETTINGS_ACTIONS } from './csharp_battle_controls.js';
 
 /** Keep original artwork/layout; expose only acknowledged C# capabilities. */
 export class M8UI extends OriginalUI {
@@ -17,7 +18,7 @@ export class M8UI extends OriginalUI {
     if (title) title.textContent = 'BANG BANG REBIRTH';
   }
   async navigate(screen) {
-    if (!['login', 'lobby', 'hall', 'room', 'selecting', 'loading', 'garage', 'crystals', 'inventory', 'shop', 'military', 'profile', 'companions', 'boot'].includes(screen)) {
+    if (!['login', 'lobby', 'hall', 'room', 'selecting', 'loading', 'garage', 'crystals', 'inventory', 'shop', 'military', 'profile', 'companions', 'mailbox', 'boot'].includes(screen)) {
       if (this.state) {
         this.state.play.error = 'Mục này chưa chuyển sang C#. Trận gốc, PvE và Guild đang được chuyển tiếp.';
         this.renderCurrent();
@@ -93,37 +94,45 @@ export class M8UI extends OriginalUI {
   }
   buildLobby() {
     super.buildLobby();
-    const pwBtn = actionButton('Đổi mật khẩu', () => this.openChangePassword(), {
-      className: 'm8-button bb-lobby-pw-btn',
-      testId: 'bb-lobby-change-password'
-    });
-    this.content.append(pwBtn);
   }
   showSettings() {
     super.showSettings();
-    if (!this.settingsDialog) return;
-    const blocked = passwordChangeBlockReason(this.state?.play?.phase);
-    const row = element('div', null, 'bb-settings-pw-row');
-    const btn = actionButton('Đổi mật khẩu', () => {
-      const currentBlock = passwordChangeBlockReason(this.state?.play?.phase);
-      if (currentBlock) {
-        if (this.state) {
-          this.state.play.error = currentBlock.message;
-          this.client.state.play.error = currentBlock.message;
-          this.client.update();
+    const ctrl = this.settingsController;
+    if (!ctrl) return;
+    ctrl.supportedActions = [...SUPPORTED_SETTINGS_ACTIONS];
+    const baseRender = ctrl.render.bind(ctrl);
+    ctrl.render = () => {
+      baseRender();
+      if (!ctrl.content) return;
+      // BA-002: Clear tooltips for the 2 intentionally locked keys (Q Guild, F Spray).
+      const qBtn = ctrl.content.querySelector('[data-testid="m81-key-81"]');
+      if (qBtn) qBtn.title = 'Skill Guild: Mở khi có hệ thống Guild.';
+      const fBtn = ctrl.content.querySelector('[data-testid="m81-key-70"]');
+      if (fBtn) fBtn.title = 'Phun sơn xe: Chưa mở trong bản beta.';
+      // BA-002 Section 3.2: Place Change Password cleanly inside Tab "Khác" (other).
+      if (ctrl.tab === 'other') {
+        const body = ctrl.content.querySelector('.m81-settings-body');
+        if (body && !body.querySelector('[data-testid="bb-settings-change-password"]')) {
+          const blocked = passwordChangeBlockReason(this.state?.play?.phase);
+          const row = element('div', null, 'bb-settings-pw-row');
+          const btn = actionButton('Đổi mật khẩu', () => {
+            const currentBlock = passwordChangeBlockReason(this.state?.play?.phase);
+            if (currentBlock) return;
+            this.closeSettings?.(false);
+            this.openChangePassword();
+          }, { className: 'm8-button', testId: 'bb-settings-change-password' });
+          if (blocked) {
+            btn.disabled = true;
+            btn.title = 'Hãy rời phòng / hoàn tất trận để đổi mật khẩu';
+          }
+          row.append(btn);
+          if (blocked) row.append(element('p', 'Hãy rời phòng / hoàn tất trận để đổi mật khẩu.', 'bb-settings-pw-note'));
+          body.append(row);
         }
-        return;
       }
-      this.closeSettings?.(false);
-      this.openChangePassword();
-    }, { className: 'm8-button', testId: 'bb-settings-change-password' });
-    if (blocked?.code === 'in_match') {
-      btn.disabled = true;
-      btn.title = blocked.message;
-    }
-    row.append(btn);
-    if (blocked) row.append(element('p', blocked.message, 'bb-settings-pw-note'));
-    this.settingsDialog.append(row);
+    };
+    ctrl.lastRenderKey = '';
+    ctrl.render();
   }
   openChangePassword() {
     if (this.changePasswordModal || this.state?.phase !== 'ready') return;

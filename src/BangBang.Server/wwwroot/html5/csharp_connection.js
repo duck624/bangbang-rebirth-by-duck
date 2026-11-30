@@ -115,6 +115,7 @@ export class M81337Connection extends M81337ConnectionBase {
         await this.roomCommand('status');
         if(this.state.play.phase==='lobby')await this.refreshHall();
       }
+      this.listMailbox(0, 5, 'all').catch(() => {});
       return true;
     } catch (error) {
       if (generation !== this.generation) return false;
@@ -156,7 +157,19 @@ export class M81337Connection extends M81337ConnectionBase {
   }
   async refreshProfile() { this.acceptProfile(await this.api('/api/game/profile')); }
   async openGameChannel(generation){
-    const channel=new NativeChannel('GATE',(packet,role)=>this.receive(packet,role,generation),(error,intentional)=>{
+    const channel=new NativeChannel('GATE',(packet,role)=>{
+      if(packet?.id===60009 && packet.payload && packet.payload.length>=2){
+        try{
+          const view=new DataView(packet.payload.buffer,packet.payload.byteOffset,packet.payload.byteLength);
+          const len=view.getUint16(0,true);
+          const text=new TextDecoder().decode(packet.payload.subarray(2,2+len));
+          const signal=JSON.parse(text);
+          if(generation===this.generation)this.onBattleSignal?.(signal);
+        }catch{}
+        return;
+      }
+      this.receive(packet,role,generation);
+    },(error,intentional)=>{
       if(generation!==this.generation||intentional||this.gate!==channel)return;
       clearInterval(this.heartbeat);this.heartbeat=null;
       this.gate=null;this.state.stages.gate=false;this.state.play.error=error.message;
@@ -302,6 +315,85 @@ export class M81337Connection extends M81337ConnectionBase {
       if(generation!==this.generation)return null;
       this.state.play.setup=result.setup;this.state.play.hallReceived=false;this.state.play.rooms=[];this.update();
     });
+  }
+  async sendBattleSignal(kind){
+    if(this.state.phase!=='ready'||this.state.play.phase!=='scene'||!this.gate)return null;
+    return this.roomCommand('signal',{kind});
+  }
+  ensureMailboxState(){
+    if(!this.state.mailbox){
+      this.state.mailbox={rows:[],details:{},offset:0,limit:5,total:0,total_inbox:0,unread:0,pending:0,clockOffset:0,revision:0};
+    }
+    return this.state.mailbox;
+  }
+  async listMailbox(offset=0,limit=5,filter='all'){
+    const generation=this.generation;
+    const data=await this.api(`/api/mail?offset=${encodeURIComponent(offset)}&limit=${encodeURIComponent(limit)}&filter=${encodeURIComponent(filter)}`);
+    if(generation!==this.generation||!data)return null;
+    const mb=this.ensureMailboxState();
+    mb.rows=data.rows||[];
+    mb.offset=data.offset??offset;
+    mb.limit=data.limit??limit;
+    mb.total=data.total??mb.rows.length;
+    mb.total_inbox=data.total_inbox??mb.total;
+    mb.unread=data.unread??0;
+    mb.pending=data.pending??0;
+    mb.clockOffset=data.server_time?data.server_time*1000-Date.now():0;
+    mb.revision=(mb.revision||0)+1;
+    this.update();
+    return data;
+  }
+  async readMailbox(mailId){
+    const generation=this.generation;
+    const data=await this.api(`/api/mail/${encodeURIComponent(mailId)}`);
+    if(generation!==this.generation||!data?.mail)return null;
+    const mb=this.ensureMailboxState();
+    mb.details[mailId]=data.mail;
+    mb.unread=data.unread??mb.unread;
+    mb.rows=mb.rows.map(r=>r.id===mailId?{...r,read:true}:r);
+    mb.revision=(mb.revision||0)+1;
+    this.update();
+    return data.mail;
+  }
+  async claimMailbox(mailId){
+    const generation=this.generation;
+    let data;
+    try{ data=await this.api(`/api/mail/${encodeURIComponent(mailId)}/claim`,'POST'); }
+    catch(error){
+      if([400,403,404,409].includes(error.status))error.serverRejected=true;
+      throw error;
+    }
+    if(generation!==this.generation||!data)return null;
+    if(data.profile)this.acceptProfile(data.profile);
+    const mb=this.ensureMailboxState();
+    if(data.mail){
+      mb.details[mailId]=data.mail;
+      mb.rows=mb.rows.map(r=>r.id===mailId?{...r,read:true,claimed:data.mail.claimed,claimed_at:data.mail.claimed_at,expires_at:data.mail.expires_at}:r);
+    }
+    mb.revision=(mb.revision||0)+1;
+    this.update();
+    return data;
+  }
+  async deleteMailbox(mailId){
+    const generation=this.generation;
+    const data=await this.api(`/api/mail/${encodeURIComponent(mailId)}`,'DELETE');
+    if(generation!==this.generation)return null;
+    const mb=this.ensureMailboxState();
+    delete mb.details[mailId];
+    mb.rows=mb.rows.filter(r=>r.id!==mailId);
+    mb.revision=(mb.revision||0)+1;
+    this.update();
+    return data;
+  }
+  async deleteReadMailbox(){
+    const generation=this.generation;
+    const data=await this.api('/api/mail/delete-read','POST');
+    if(generation!==this.generation||!data)return null;
+    const mb=this.ensureMailboxState();
+    for(const id of data.deleted||[])delete mb.details[id];
+    mb.revision=(mb.revision||0)+1;
+    this.update();
+    return data;
   }
   async publicQuery(route,params={}) {
     if(route==='capi/normalshopquery.php')return this.api('/api/game/shop/catalog');

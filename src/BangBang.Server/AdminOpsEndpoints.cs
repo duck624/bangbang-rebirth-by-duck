@@ -108,6 +108,35 @@ public static class AdminOpsEndpoints
             logger.LogInformation("Admin account created successfully (username: {Username}).", request.Username);
             return Results.Created($"/api/admin/accounts/{Uri.EscapeDataString(request.Username)}", new { success = true, username = request.Username });
         });
+
+        // Internal-only admin mail dispatch: requires BOTH direct loopback connection AND valid X-Admin-Key.
+        app.MapPost("/api/admin/mail/send", async (HttpContext ctx, AdminSendMailRequest request, MailboxService mailbox, ILoggerFactory loggerFactory, CancellationToken ct) =>
+        {
+            var logger = loggerFactory.CreateLogger("AdminMailbox");
+            bool isDirectLoopback = ctx.Items.TryGetValue("DirectLoopback", out var raw) && raw is true;
+            if (!isDirectLoopback)
+            {
+                logger.LogWarning("Rejected admin mail send from non-loopback origin.");
+                return Results.Problem(statusCode: 403, detail: "Admin mail API chỉ chấp nhận kết nối loopback trực tiếp.");
+            }
+
+            string? configured = ctx.RequestServices.GetRequiredService<IConfiguration>()["BangBang:AdminKey"];
+            if (string.IsNullOrWhiteSpace(configured) || configured.Length < 16)
+                return Results.Problem(statusCode: 403, detail: "Admin API đang tắt (chưa cấu hình BangBang:AdminKey >= 16 ký tự).");
+
+            if (!ctx.Request.Headers.TryGetValue("X-Admin-Key", out var provided) ||
+                provided.Count != 1 ||
+                !FixedTimeEquals(provided[0] ?? "", configured))
+            {
+                logger.LogWarning("Rejected admin mail send due to missing or invalid X-Admin-Key.");
+                return Results.Problem(statusCode: 401, detail: "Sai hoặc thiếu X-Admin-Key.");
+            }
+
+            var result = await mailbox.AdminSendAsync(request, ct);
+            logger.LogInformation("Admin mail dispatched (username: {Username}, mailId: {MailId}, replayed: {Replayed}).",
+                request.Username, result.MailId, result.Replayed);
+            return Results.Ok(new { success = true, mailId = result.MailId, replayed = result.Replayed, createdAt = result.CreatedAt });
+        });
     }
 
     private static bool FixedTimeEquals(string a, string b)
