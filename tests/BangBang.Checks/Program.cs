@@ -49,6 +49,8 @@ if (args.Length > 1 && args[1] == "--community-quota")
 { CommunityQuotaChecks.Run(Path.GetFullPath(args[0]), Check); Console.WriteLine($"ALL {checks} COMMUNITY QUOTA CHECKS PASSED"); return 0; }
 if (args.Length > 1 && args[1] == "--chat-invite")
 { ChatAndInviteChecks.Run(Path.GetFullPath(args[0]), Check); Console.WriteLine($"ALL {checks} CHAT & INVITE CHECKS PASSED"); return 0; }
+if (args.Length > 1 && args[1] == "--match-stats")
+{ MatchStatsChecks.Run(Path.GetFullPath(args[0]), Check); Console.WriteLine($"ALL {checks} MATCH STATS CHECKS PASSED"); return 0; }
 if (args.Length > 1 && args[1] == "--melee-batch")
 { MeleeBatchKitChecks.Run(Path.GetFullPath(args[0]), Check); return 0; }
 if (args.Length > 1 && args[1] == "--blade-batch")

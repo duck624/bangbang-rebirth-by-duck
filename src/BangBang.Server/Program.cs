@@ -149,6 +149,20 @@ else
     builder.Services.AddSingleton<IPlayerProfiles>(sp => sp.GetRequiredService<SqlitePlayerProfiles>());
 }
 builder.Services.AddSingleton<PlayerProfileCommands>();
+if (postgres) builder.Services.AddSingleton<IMatchStatsRepository, PostgresMatchStats>();
+else
+{
+    builder.Services.AddSingleton<SqliteMatchStats>(_ => new(Path.Combine(data, "bangbang-csharp.sqlite3")));
+    builder.Services.AddSingleton<IMatchStatsRepository>(sp => sp.GetRequiredService<SqliteMatchStats>());
+}
+builder.Services.AddSingleton<MatchStatsService>(sp =>
+{
+    var logger = sp.GetRequiredService<ILoggerFactory>().CreateLogger("MatchStats");
+    return new MatchStatsService(
+        sp.GetRequiredService<IMatchStatsRepository>(),
+        sp.GetRequiredService<IPlayerProfiles>(),
+        (ex, msg) => { if (ex is null) logger.LogWarning("{Message}", msg); else logger.LogError(ex, "{Message}", msg); });
+});
 builder.Services.AddSingleton<NativeRooms>();
 builder.Services.AddSingleton<SourceCombatData>();
 builder.Services.AddSingleton<FrozenBuildRules>();
@@ -165,6 +179,7 @@ else
     app.Services.GetRequiredService<SqliteAccounts>().Initialize();
     app.Services.GetRequiredService<SqlitePlayerProfiles>().Initialize();
     app.Services.GetRequiredService<SqliteBalanceOverrideStore>().Initialize();
+    app.Services.GetRequiredService<SqliteMatchStats>().Initialize();
 }
 app.Services.GetRequiredService<SourceTables>().Reload();
 app.Services.GetRequiredService<SourceCombatData>().Preload();
@@ -401,6 +416,10 @@ api.MapGet("/game/shop/catalog", (ShopTransactions shop) => shop.PublicCatalog()
 api.MapGet("/profile", (HttpContext ctx, AccountService service, CancellationToken ct) => service.ProfileAsync(ctx.User.Identity!.Name!, ct)).RequireRateLimiting("read");
 api.MapPut("/profile/selection", async (HttpContext ctx, SelectionRequest request, AccountService service, CancellationToken ct) =>
 { await service.SelectAsync(ctx.User.Identity!.Name!, request.TankId, ct); return Results.NoContent(); }).RequireRateLimiting("write");
+api.MapGet("/stats/history", async (HttpContext ctx, MatchStatsService stats, int? limit, string? filter, CancellationToken ct) =>
+    Results.Ok(await stats.GetHistoryAsync(ctx.User.Identity!.Name!, limit, filter, ct))).RequireRateLimiting("read");
+api.MapGet("/stats/leaderboard", async (HttpContext ctx, MatchStatsService stats, int? limit, CancellationToken ct) =>
+    Results.Ok(await stats.GetLeaderboardAsync(ctx.User.Identity!.Name!, limit, ct))).RequireRateLimiting("read");
 
 if (!betaOptions.DisableLabEndpoints)
 {

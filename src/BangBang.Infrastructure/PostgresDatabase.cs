@@ -29,6 +29,30 @@ public static class PostgresDatabase
             CREATE TABLE IF NOT EXISTS balance_overrides(table_name text COLLATE "C" NOT NULL, row_key text COLLATE "C" NOT NULL,
                 patch_json text NOT NULL, updated_by text NOT NULL DEFAULT 'admin', updated_utc text NOT NULL DEFAULT CURRENT_TIMESTAMP::text,
                 PRIMARY KEY(table_name, row_key));
+            CREATE TABLE IF NOT EXISTS match_history(
+                match_id text COLLATE "C" PRIMARY KEY,
+                room_mode text COLLATE "C" NOT NULL,
+                team_size integer NOT NULL,
+                map_id integer NOT NULL,
+                winner_camp integer NOT NULL,
+                duration_sec integer NOT NULL,
+                finished_at bigint NOT NULL,
+                participant_ids text COLLATE "C" NOT NULL,
+                participants_json text NOT NULL);
+            CREATE INDEX IF NOT EXISTS match_history_finished_idx ON match_history(finished_at DESC, match_id DESC);
+            CREATE TABLE IF NOT EXISTS player_pvp_stats(
+                account_id bigint PRIMARY KEY,
+                username text COLLATE "C" NOT NULL,
+                display_name text NOT NULL,
+                wins integer NOT NULL DEFAULT 0,
+                losses integer NOT NULL DEFAULT 0,
+                draws integer NOT NULL DEFAULT 0,
+                kills integer NOT NULL DEFAULT 0,
+                deaths integer NOT NULL DEFAULT 0,
+                assists integer NOT NULL DEFAULT 0,
+                rating integer NOT NULL DEFAULT 1000,
+                updated_at bigint NOT NULL);
+            CREATE INDEX IF NOT EXISTS player_pvp_stats_rank_idx ON player_pvp_stats(wins DESC, updated_at ASC);
             INSERT INTO bb_schema(id,version) VALUES(1,1) ON CONFLICT(id) DO NOTHING;
             """;
         command.ExecuteNonQuery(); tx.Commit();

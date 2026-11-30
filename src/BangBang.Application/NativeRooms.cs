@@ -29,11 +29,13 @@ public sealed class NativeRooms(
     IPresentationCatalog? visuals = null,
     BetaRuntimeOptions? beta = null,
     MaintenanceState? maintenance = null,
-    RuntimeMetrics? metrics = null)
+    RuntimeMetrics? metrics = null,
+    MatchStatsService? matchStats = null)
 {
     private readonly BetaRuntimeOptions _beta = beta ?? new();
     private readonly MaintenanceState _maintenance = maintenance ?? new();
     private readonly RuntimeMetrics? _metrics = metrics;
+    private readonly MatchStatsService? _matchStats = matchStats;
     private readonly object _guard = new();
     private readonly Dictionary<long, NativePeer> _peers = [];
     private readonly Dictionary<int, MatchRoom> _rooms = [];
@@ -565,6 +567,7 @@ public sealed class NativeRooms(
     public (double SimMs, double PresentMs) TickWithMetrics(long now, Action<Exception>? fault = null)
     {
         double simMs = 0, presentMs = 0;
+        List<MatchHistoryRecord>? completedMatches = null;
         lock (_guard)
         {
             Sweep(now); bool changed = false;
@@ -594,7 +597,12 @@ public sealed class NativeRooms(
                     _metrics?.RecordMatchTick(mSim + mPres);
                     if (match.World?.Match?.Finished == true)
                     {
-                        if (_matchFinishedAt.TryAdd(room.Id, now)) changed = true;
+                        if (_matchFinishedAt.TryAdd(room.Id, now))
+                        {
+                            changed = true;
+                            if (_matchStats is not null && match.BuildHistoryRecord(room, now) is { } rec)
+                                (completedMatches ??= []).Add(rec);
+                        }
                     }
                 }
                 catch (Exception e) when (e is not OutOfMemoryException)
@@ -602,6 +610,9 @@ public sealed class NativeRooms(
             }
             if (changed) Notify();
         }
+        if (completedMatches is not null && _matchStats is not null)
+            foreach (var rec in completedMatches)
+                _matchStats.EnqueueMatch(rec);
         return (simMs, presentMs);
     }
     private void RefillCoopBots(MatchRoom room)

@@ -7,6 +7,7 @@ import { installPreMatchStyles, CreateRoomView } from './csharp_pre_match.js';
 import { matchTanks, readyCount } from './csharp_pre_match_model.js';
 import { NativeMatchLoadingView, releaseMatchArt } from './csharp_native_match.js';
 import { ChangePasswordModal, passwordChangeBlockReason } from './csharp_change_password.js';
+import { StatsModalController } from './csharp_stats_modal.js';
 
 /** Keep original artwork/layout; expose only acknowledged C# capabilities. */
 export class M8UI extends OriginalUI {
@@ -17,6 +18,10 @@ export class M8UI extends OriginalUI {
     if (title) title.textContent = 'BANG BANG REBIRTH';
   }
   async navigate(screen) {
+    if (screen === 'leaderboard') {
+      this.openStatsModal('leaderboard');
+      return;
+    }
     if (!['login', 'lobby', 'hall', 'room', 'selecting', 'loading', 'garage', 'crystals', 'inventory', 'shop', 'military', 'profile', 'companions', 'boot'].includes(screen)) {
       if (this.state) {
         this.state.play.error = 'Mục này chưa chuyển sang C#. Trận gốc, PvE và Guild đang được chuyển tiếp.';
@@ -29,11 +34,24 @@ export class M8UI extends OriginalUI {
     if (this.screen !== screen) {
       this.createRoomView?.dispose();
       this.changePasswordModal?.dispose(false);
+      this.statsModal?.close();
     }
     await super.navigate(screen);
   }
+  openStatsModal(tab = 'leaderboard') {
+    if (!this.statsModal) {
+      this.statsModal = new StatsModalController({
+        host: document.body,
+        client: this.client,
+        getState: () => this.state,
+        resolveTankName: id => this.assets?.tanks?.[id]?.name || `Tank #${id}`
+      });
+    }
+    this.statsModal.open(tab);
+  }
   update(state) {
     super.update(state);
+    this.statsModal?.sync(state);
     // Never hide the outside/error surface when the renderer rejected the scene.
     // Native scene acknowledgement alone does not establish drawable assets.
     if (state?.play.phase === 'scene' && !state.play.render?.supported) {

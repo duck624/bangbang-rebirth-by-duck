@@ -62,6 +62,18 @@ static class PostgresChecks
         async Task<string> TryPgChange(string next){try{_=await accountService.ChangePasswordAsync("duplicate","Local-PG-test-891",next,next,default);return "ok";}catch(PasswordChangeException ex){return ex.Code;}}
         var pgPwRace=await Task.WhenAll(Task.Run(()=>TryPgChange("PgRacePass-Alpha1!")),Task.Run(()=>TryPgChange("PgRacePass-Beta22!")));
         check(pgPwRace.Count(r=>r=="ok")==1&&pgPwRace.Count(r=>r=="invalid_current_password")==1&&await accountService.GetSessionVersionAsync("duplicate",default)==2,"PG atomic ChangePasswordAsync allows exactly one concurrent winner and bumps session_version");
+        var pgStats=new PostgresMatchStats(source);
+        var pgPvp=MatchStatsRules.TryBuildRecord("pg-match-1",19,1,1,120,1_700_000_500,[
+            new(9001,"pg_w","PG Winner",10000077,1,4,1,2,"win"),
+            new(9002,"pg_l","PG Loser",10000077,2,1,4,0,"loss")
+        ],0)!;
+        check(await pgStats.RecordMatchAsync(pgPvp,default)&&!await pgStats.RecordMatchAsync(pgPvp,default),"PG match_history idempotency by match_id prevents duplicate stats credit");
+        var pgBot=MatchStatsRules.TryBuildRecord("pg-bot-1",19,5,1,120,1_700_000_600,[new(9001,"pg_w","PG Winner",10000077,1,9,0,1,"win")],9)!;
+        await pgStats.RecordMatchAsync(pgBot,default);
+        var pgStatsReloaded=new PostgresMatchStats(source);
+        var pgLb=await pgStatsReloaded.GetLeaderboardAsync(9001,20,default);
+        var pgHist=await pgStatsReloaded.GetHistoryAsync(9001,20,"all",default);
+        check(pgLb.Entries.Count==2&&pgLb.Entries[0].AccountId==9001&&pgLb.Entries[0].Wins==1&&pgHist.Count==2,"PG match_history & player_pvp_stats persist across repository reload and exclude bot matches from leaderboard");
         await Migration(root,check,catalog,tables,passwords);
     }
     private static async Task Migration(string root,Action<bool,string> check,IContentRepository catalog,ISourceTables tables,PasswordService passwords)

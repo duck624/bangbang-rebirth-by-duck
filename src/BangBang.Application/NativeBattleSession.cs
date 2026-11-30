@@ -15,9 +15,12 @@ public sealed class NativeBattleSession
     private readonly SourceMapDefinition _map;
     private readonly List<SourcePvpBotRuntime> _bots = [];
     private readonly SourcePvpBotDifficulty _botDifficulty;
+    private readonly Dictionary<long, (string Username, string DisplayName, int TankId, int Camp)> _humanMeta;
+    private readonly int _initialBotCount;
     private SourceBattleMap? _botMap;
     private bool _closed;
 
+    public string MatchId { get; } = $"match-{Guid.NewGuid():N}";
     public SourceBattleArena? World { get; private set; }
     public int SceneId { get; }
     public long Created { get; }
@@ -53,8 +56,51 @@ public sealed class NativeBattleSession
         _data = data;
         _map = maps.Get(room.MapId);
         _botDifficulty = SourcePvpBotDifficulty.Parse(room.BotDifficulty);
+        _initialBotCount = room.Bots.Count();
+        _humanMeta = room.Humans.ToDictionary(
+            seat => seat.Player.AccountId,
+            seat =>
+            {
+                string uname = profiles.TryGetValue(seat.Player.AccountId, out var prof) ? prof.Username : seat.Player.Name;
+                string dname = !string.IsNullOrWhiteSpace(seat.Player.Name) ? seat.Player.Name.Trim() : uname;
+                return (uname, dname, seat.Player.Tank.TankId, seat.Camp);
+            });
 
         _participants = new(room, profiles, _map, builds);
+    }
+
+    public MatchHistoryRecord? BuildHistoryRecord(MatchRoom room, long finishedAtMs)
+    {
+        if (World?.Match is not SourcePkController pk || pk.Result is not { } res) return null;
+        var rowsByAccount = res.Rows.ToDictionary(r => r.Account);
+        var humans = new List<MatchParticipantRecord>(_humanMeta.Count);
+        foreach (var (accountId, meta) in _humanMeta)
+        {
+            rowsByAccount.TryGetValue(accountId, out var row);
+            int deaths = row?.Stats[0] ?? 0;
+            int kills = row?.Stats[1] ?? 0;
+            int assists = row?.Stats[3] ?? 0;
+            humans.Add(new(
+                accountId,
+                meta.Username,
+                meta.DisplayName,
+                meta.TankId,
+                meta.Camp,
+                kills,
+                deaths,
+                assists,
+                MatchStatsRules.ResultForCamp(meta.Camp, res.Winner)));
+        }
+
+        return MatchStatsRules.TryBuildRecord(
+            MatchId,
+            res.MapId,
+            room.TeamSize is >= 1 and <= 5 ? room.TeamSize : room.MaxSlotsPerCamp,
+            res.Winner,
+            res.Seconds,
+            finishedAtMs / 1000L,
+            humans,
+            _initialBotCount);
     }
 
     public static void Preflight(MatchRoom room)

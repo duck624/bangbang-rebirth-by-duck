@@ -1,9 +1,9 @@
-import { M81337Connection as M8Connection } from './csharp_connection.js?v=ba003-20261130';
+import { M81337Connection as M8Connection } from './csharp_connection.js?v=ba004-20261130';
 import { M8BattleAssets, M8UIAssets } from './m8_assets.js';
 import { M7Assets } from './m7_assets.js';
 import { installSourceSkillIconLoader } from './csharp_skill_icons.js';
-import { M8UI } from './csharp_ui.js?v=ba003-20261130';
-import { ChatPanelController } from './csharp_chat_panel.js?v=ba003-20261130';
+import { M8UI } from './csharp_ui.js?v=ba004-20261130';
+import { ChatPanelController } from './csharp_chat_panel.js?v=ba004-20261130';
 import { BattleView } from './battle_view.js';
 import { NATIVE_TANK_IDS } from './m6_control_contract.js';
 

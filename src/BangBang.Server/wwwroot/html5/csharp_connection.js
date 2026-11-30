@@ -156,6 +156,13 @@ export class M81337Connection extends M81337ConnectionBase {
     this.update({phase:'ready',message:'Backend C# · Ví, kho, garage, tinh thể và thiết lập lưu trên server. Trận gốc đang chuyển tiếp.'});
   }
   async refreshProfile() { this.acceptProfile(await this.api('/api/game/profile')); }
+  getMatchHistory(limit=20,filter='all'){
+    const params=new URLSearchParams({limit:String(limit),filter:String(filter||'all')});
+    return this.api('/api/stats/history?'+params.toString());
+  }
+  getLeaderboard(limit=20){
+    return this.api('/api/stats/leaderboard?limit='+encodeURIComponent(String(limit)));
+  }
   async openGameChannel(generation){
     const channel=new NativeChannel('GATE',(packet,role)=>this.receive(packet,role,generation),(error,intentional)=>{
       if(generation!==this.generation||intentional||this.gate!==channel)return;
